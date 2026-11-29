@@ -37,7 +37,7 @@ jobs:
         run: python scripts/pbx_lab.py faults
       - name: Show the run logs
         if: always()
-        run: tail -n 40 docs/test-runs/*-pbx-*.txt
+        run: cat docs/test-runs/*-pbx-baseline.txt docs/test-runs/*-pbx-faults.txt
       - name: Remove the lab
         if: always()
         run: python scripts/pbx_lab.py down
