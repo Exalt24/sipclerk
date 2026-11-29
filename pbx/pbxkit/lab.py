@@ -184,8 +184,18 @@ class Lab:
                           until=({"phone_answer": "BYE sip:", "phone_ring_only": "CANCEL sip:"}[kind] if uas else ""),
                           max_calls=(500 if uas else 1))
         if kind in ("phone_answer", "phone_ring_only"):
+            self.wait_listening(container, port)
             self.wait_contact_available(ext)
         return phone
+
+    def wait_listening(self, container: str, port: int, timeout: float = 20.0) -> None:
+        """A call placed before SIPp has bound its port is refused at once, and the PBX falls back to voicemail: wait for the socket."""
+        end = time.time() + timeout
+        while time.time() < end:
+            if f":{port} " in sh(["docker", "exec", container, "ss", "-lun"], check=False).stdout:
+                return
+            time.sleep(0.2)
+        raise TimeoutError(f"nothing is listening on UDP {port} in {container}")
 
     def wait_contact_available(self, ext: str, timeout: float = 20.0) -> None:
         """The PBX qualifies a contact every few seconds; a call to it works once the answer to that OPTIONS was seen."""
