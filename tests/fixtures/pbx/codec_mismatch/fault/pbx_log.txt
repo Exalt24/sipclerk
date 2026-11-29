@@ -1,0 +1,11 @@
+[2026-11-29 08:47:38.679] VERBOSE[43] res_pjsip_registrar.c: Added contact 'sip:1002@10.77.10.41:5072' to AOR '1002' with expiration of 300 seconds
+[2026-11-29 08:47:38.682] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1002 is now Reachable
+[2026-11-29 08:47:38.682] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1002/sip:1002@10.77.10.41:5072 is now Reachable.  RTT: 2.909 msec
+[2026-11-29 08:47:39.101] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:47:39.101] VERBOSE[140] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:47:39.162] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1001/sip:1001@10.77.10.41:5071 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:47:39.373] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1005/sip:1005@10.77.10.100:63867;x-ast-orig-host=10.77.20.51:5075 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:47:40.778] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1004/sip:1004@10.77.10.41:5074 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:47:42.765] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1003/sip:1003@10.77.10.41:5073 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:47:52.160] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint carrier is now Reachable
+[2026-11-29 08:47:52.160] VERBOSE[43] res_pjsip/pjsip_options.c: Contact carrier/sip:10.77.30.20:5060 is now Reachable.  RTT: 0.895 msec

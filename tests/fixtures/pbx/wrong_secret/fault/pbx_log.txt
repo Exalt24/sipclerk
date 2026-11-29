@@ -1,0 +1,1 @@
+[2026-11-29 08:46:48.827] NOTICE[43] res_pjsip/pjsip_distributor.c: Request 'REGISTER' from '<sip:1001@10.77.10.10>' failed for '10.77.10.41:5071' (callid: 1-3473@10.77.10.41) - Failed to authenticate

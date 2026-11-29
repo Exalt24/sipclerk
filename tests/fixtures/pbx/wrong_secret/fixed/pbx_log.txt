@@ -1,0 +1,4 @@
+[2026-11-29 08:46:51.220] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint carrier is now Reachable
+[2026-11-29 08:46:51.220] VERBOSE[43] res_pjsip/pjsip_options.c: Contact carrier/sip:10.77.30.20:5060 is now Reachable.  RTT: 501.238 msec
+[2026-11-29 08:46:52.168] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1001 is now Reachable
+[2026-11-29 08:46:52.168] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1001/sip:1001@10.77.10.41:5071 is now Reachable.  RTT: 1501.070 msec

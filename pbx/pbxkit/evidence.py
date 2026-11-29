@@ -29,8 +29,8 @@ class Evidence:
             packets = getattr(self, name)
             if packets:
                 write_pcap(packets, folder / f"{name}.pcap", max_rtp_per_flow)
-        (folder / "pbx.log").write_text(self.log, encoding="utf-8", newline="\n")
-        (folder / "security.log").write_text(self.security_log, encoding="utf-8", newline="\n")
+        (folder / "pbx_log.txt").write_text(self.log, encoding="utf-8", newline="\n")
+        (folder / "security_log.txt").write_text(self.security_log, encoding="utf-8", newline="\n")
         (folder / "meta.json").write_text(json.dumps({"probe": self.probe, "ok": self.ok, "symptom": self.symptom, "meta": self.meta}, indent=2) + "\n",
                                           encoding="utf-8", newline="\n")
 
@@ -45,4 +45,4 @@ class Evidence:
             return (folder / name).read_text(encoding="utf-8") if (folder / name).exists() else ""
 
         return cls(meta["probe"], meta["ok"], meta.get("symptom", ""), pk("pbx"), pk("router"), pk("phone"),
-                   txt("pbx.log"), txt("security.log"), meta.get("meta", {}))
+                   txt("pbx_log.txt"), txt("security_log.txt"), meta.get("meta", {}))

@@ -1,0 +1,24 @@
+[2026-11-29 08:49:02.792] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1001 is now Reachable
+[2026-11-29 08:49:02.792] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1001/sip:1001@10.77.10.41:5071 is now Reachable.  RTT: 1501.842 msec
+[2026-11-29 08:49:02.912] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1005/sip:1005@10.77.10.100:47730;x-ast-orig-host=10.77.20.51:5075 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:49:02.998] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1002/sip:1002@10.77.10.41:5072 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:1] Set("PJSIP/1001-00000000", "OUTNUM=2025550123") in new stack
+[2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:2] GotoIf("PJSIP/1001-00000000", "0?barred") in new stack
+[2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:3] Set("PJSIP/1001-00000000", "CDR(userfield)=outbound") in new stack
+[2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:4] Set("PJSIP/1001-00000000", "CDR(accountcode)=1001") in new stack
+[2026-11-29 08:49:03.737] WARNING[134][C-00000001] func_cdr.c: Using the CDR function to set 'accountcode' is deprecated. Please use the CHANNEL function instead.
+[2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:5] Set("PJSIP/1001-00000000", "CALLERID(name)=Alice") in new stack
+[2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:6] Set("PJSIP/1001-00000000", "CALLERID(num)=2025550100") in new stack
+[2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:7] MixMonitor("PJSIP/1001-00000000", "/var/spool/asterisk/monitor/out-2025550123-1795942143.0.wav,b") in new stack
+[2026-11-29 08:49:03.738] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:8] Dial("PJSIP/1001-00000000", "PJSIP/2025550123@carrier,45") in new stack
+[2026-11-29 08:49:03.738] VERBOSE[135][C-00000001] app_mixmonitor.c: Begin MixMonitor Recording PJSIP/1001-00000000
+[2026-11-29 08:49:03.739] VERBOSE[134][C-00000001] app_dial.c: Called PJSIP/2025550123@carrier
+[2026-11-29 08:49:03.740] VERBOSE[134][C-00000001] app_dial.c: PJSIP/carrier-00000001 answered PJSIP/1001-00000000
+[2026-11-29 08:49:03.741] VERBOSE[136][C-00000001] bridge_channel.c: Channel PJSIP/carrier-00000001 joined 'simple_bridge' basic-bridge <321837e7-7608-4021-abc1-df038a00c369>
+[2026-11-29 08:49:03.741] VERBOSE[134][C-00000001] bridge_channel.c: Channel PJSIP/1001-00000000 joined 'simple_bridge' basic-bridge <321837e7-7608-4021-abc1-df038a00c369>
+[2026-11-29 08:49:06.807] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1003/sip:1003@10.77.10.41:5073 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:49:07.250] VERBOSE[134][C-00000001] bridge_channel.c: Channel PJSIP/1001-00000000 left 'simple_bridge' basic-bridge <321837e7-7608-4021-abc1-df038a00c369>
+[2026-11-29 08:49:07.250] VERBOSE[136][C-00000001] bridge_channel.c: Channel PJSIP/carrier-00000001 left 'simple_bridge' basic-bridge <321837e7-7608-4021-abc1-df038a00c369>
+[2026-11-29 08:49:07.250] VERBOSE[134][C-00000001] pbx.c: Spawn extension (from-internal, 92025550123, 8) exited non-zero on 'PJSIP/1001-00000000'
+[2026-11-29 08:49:07.250] VERBOSE[135][C-00000001] app_mixmonitor.c: MixMonitor close filestream (mixed)
+[2026-11-29 08:49:07.250] VERBOSE[135][C-00000001] app_mixmonitor.c: End MixMonitor Recording PJSIP/1001-00000000

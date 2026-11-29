@@ -1,0 +1,31 @@
+[2026-11-29 08:48:17.641] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:17.641] VERBOSE[141] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:18.019] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1003 is now Reachable
+[2026-11-29 08:48:18.019] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1003/sip:1003@10.77.10.41:5073 is now Reachable.  RTT: 1.071 msec
+[2026-11-29 08:48:18.109] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:18.110] VERBOSE[148] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:18.295] VERBOSE[43] res_pjsip_registrar.c: Added contact 'sip:1005@10.77.10.100:47730;x-ast-orig-host=10.77.20.51:5075' to AOR '1005' with expiration of 300 seconds
+[2026-11-29 08:48:18.298] VERBOSE[44] res_pjsip/pjsip_configuration.c: Endpoint 1005 is now Reachable
+[2026-11-29 08:48:18.298] VERBOSE[44] res_pjsip/pjsip_options.c: Contact 1005/sip:1005@10.77.10.100:47730;x-ast-orig-host=10.77.20.51:5075 is now Reachable.  RTT: 2.694 msec
+[2026-11-29 08:48:18.298] VERBOSE[43] res_pjsip_registrar.c: Removed contact 'sip:1005@10.77.10.100:63867;x-ast-orig-host=10.77.20.51:5075' from AOR '1005' due to remove existing
+[2026-11-29 08:48:18.298] VERBOSE[26] res_pjsip/pjsip_options.c: Contact 1005/sip:1005@10.77.10.100:63867;x-ast-orig-host=10.77.20.51:5075 has been deleted
+[2026-11-29 08:48:19.805] VERBOSE[149][C-00000001] pbx.c: Executing [1003@from-internal:1] NoOp("PJSIP/1005-00000000", "extension call 1005 to 1003") in new stack
+[2026-11-29 08:48:19.805] VERBOSE[149][C-00000001] pbx.c: Executing [1003@from-internal:2] Set("PJSIP/1005-00000000", "CDR(userfield)=internal") in new stack
+[2026-11-29 08:48:19.805] VERBOSE[149][C-00000001] pbx.c: Executing [1003@from-internal:3] MixMonitor("PJSIP/1005-00000000", "/var/spool/asterisk/monitor/int-1005-1003-1795942099.0.wav,b") in new stack
+[2026-11-29 08:48:19.805] VERBOSE[149][C-00000001] pbx.c: Executing [1003@from-internal:4] Dial("PJSIP/1005-00000000", "PJSIP/1003,20") in new stack
+[2026-11-29 08:48:19.805] VERBOSE[150][C-00000001] app_mixmonitor.c: Begin MixMonitor Recording PJSIP/1005-00000000
+[2026-11-29 08:48:19.806] VERBOSE[149][C-00000001] app_dial.c: Called PJSIP/1003
+[2026-11-29 08:48:19.807] VERBOSE[149][C-00000001] app_dial.c: PJSIP/1003-00000001 is ringing
+[2026-11-29 08:48:20.110] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1002/sip:1002@10.77.10.41:5072 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:48:20.195] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1001/sip:1001@10.77.10.41:5071 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:48:20.314] VERBOSE[149][C-00000001] app_dial.c: PJSIP/1003-00000001 answered PJSIP/1005-00000000
+[2026-11-29 08:48:20.314] WARNING[43] acl.c: Cannot connect to 10.77.20.51: Invalid argument
+[2026-11-29 08:48:20.315] VERBOSE[151][C-00000001] bridge_channel.c: Channel PJSIP/1003-00000001 joined 'simple_bridge' basic-bridge <e54b42e0-b96b-4a8c-b715-302cf56d78b2>
+[2026-11-29 08:48:20.315] VERBOSE[149][C-00000001] bridge_channel.c: Channel PJSIP/1005-00000000 joined 'simple_bridge' basic-bridge <e54b42e0-b96b-4a8c-b715-302cf56d78b2>
+[2026-11-29 08:48:21.015] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint carrier is now Reachable
+[2026-11-29 08:48:21.015] VERBOSE[43] res_pjsip/pjsip_options.c: Contact carrier/sip:10.77.30.20:5060 is now Reachable.  RTT: 0.754 msec
+[2026-11-29 08:48:24.321] VERBOSE[149][C-00000001] bridge_channel.c: Channel PJSIP/1005-00000000 left 'simple_bridge' basic-bridge <e54b42e0-b96b-4a8c-b715-302cf56d78b2>
+[2026-11-29 08:48:24.321] VERBOSE[151][C-00000001] bridge_channel.c: Channel PJSIP/1003-00000001 left 'simple_bridge' basic-bridge <e54b42e0-b96b-4a8c-b715-302cf56d78b2>
+[2026-11-29 08:48:24.321] VERBOSE[149][C-00000001] pbx.c: Spawn extension (from-internal, 1003, 4) exited non-zero on 'PJSIP/1005-00000000'
+[2026-11-29 08:48:24.322] VERBOSE[150][C-00000001] app_mixmonitor.c: MixMonitor close filestream (mixed)
+[2026-11-29 08:48:24.322] VERBOSE[150][C-00000001] app_mixmonitor.c: End MixMonitor Recording PJSIP/1005-00000000

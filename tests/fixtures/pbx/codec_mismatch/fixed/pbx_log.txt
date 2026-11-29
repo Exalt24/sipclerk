@@ -1,0 +1,35 @@
+[2026-11-29 08:47:59.646] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1002/sip:1002@10.77.10.41:5072 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:47:59.732] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:47:59.732] VERBOSE[141] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:00.200] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:00.201] VERBOSE[148] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:00.682] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:00.682] VERBOSE[155] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:01.152] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:01.152] VERBOSE[162] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:01.288] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1001/sip:1001@10.77.10.41:5071 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:48:01.620] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:01.620] VERBOSE[169] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:01.647] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1002 is now Reachable
+[2026-11-29 08:48:01.647] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1002/sip:1002@10.77.10.41:5072 is now Reachable.  RTT: 1.383 msec
+[2026-11-29 08:48:02.089] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:02.089] VERBOSE[176] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:02.589] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1003/sip:1003@10.77.10.41:5073 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:48:03.290] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1001 is now Reachable
+[2026-11-29 08:48:03.290] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1001/sip:1001@10.77.10.41:5071 is now Reachable.  RTT: 1.285 msec
+[2026-11-29 08:48:03.636] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1005/sip:1005@10.77.10.100:63867;x-ast-orig-host=10.77.20.51:5075 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:48:03.781] VERBOSE[177][C-00000001] pbx.c: Executing [1002@from-internal:1] NoOp("PJSIP/1001-00000000", "extension call 1001 to 1002") in new stack
+[2026-11-29 08:48:03.781] VERBOSE[177][C-00000001] pbx.c: Executing [1002@from-internal:2] Set("PJSIP/1001-00000000", "CDR(userfield)=internal") in new stack
+[2026-11-29 08:48:03.781] VERBOSE[177][C-00000001] pbx.c: Executing [1002@from-internal:3] MixMonitor("PJSIP/1001-00000000", "/var/spool/asterisk/monitor/int-1001-1002-1795942083.0.wav,b") in new stack
+[2026-11-29 08:48:03.781] VERBOSE[177][C-00000001] pbx.c: Executing [1002@from-internal:4] Dial("PJSIP/1001-00000000", "PJSIP/1002,20") in new stack
+[2026-11-29 08:48:03.781] VERBOSE[178][C-00000001] app_mixmonitor.c: Begin MixMonitor Recording PJSIP/1001-00000000
+[2026-11-29 08:48:03.782] VERBOSE[177][C-00000001] app_dial.c: Called PJSIP/1002
+[2026-11-29 08:48:03.783] VERBOSE[177][C-00000001] app_dial.c: PJSIP/1002-00000001 is ringing
+[2026-11-29 08:48:04.290] VERBOSE[177][C-00000001] app_dial.c: PJSIP/1002-00000001 answered PJSIP/1001-00000000
+[2026-11-29 08:48:04.290] VERBOSE[179][C-00000001] bridge_channel.c: Channel PJSIP/1002-00000001 joined 'simple_bridge' basic-bridge <0e04f50b-423f-45c4-b465-04edffd4f5a1>
+[2026-11-29 08:48:04.290] VERBOSE[177][C-00000001] bridge_channel.c: Channel PJSIP/1001-00000000 joined 'simple_bridge' basic-bridge <0e04f50b-423f-45c4-b465-04edffd4f5a1>
+[2026-11-29 08:48:08.297] VERBOSE[177][C-00000001] bridge_channel.c: Channel PJSIP/1001-00000000 left 'simple_bridge' basic-bridge <0e04f50b-423f-45c4-b465-04edffd4f5a1>
+[2026-11-29 08:48:08.298] VERBOSE[179][C-00000001] bridge_channel.c: Channel PJSIP/1002-00000001 left 'simple_bridge' basic-bridge <0e04f50b-423f-45c4-b465-04edffd4f5a1>
+[2026-11-29 08:48:08.298] VERBOSE[177][C-00000001] pbx.c: Spawn extension (from-internal, 1002, 4) exited non-zero on 'PJSIP/1001-00000000'
+[2026-11-29 08:48:08.298] VERBOSE[178][C-00000001] app_mixmonitor.c: MixMonitor close filestream (mixed)
+[2026-11-29 08:48:08.298] VERBOSE[178][C-00000001] app_mixmonitor.c: End MixMonitor Recording PJSIP/1001-00000000

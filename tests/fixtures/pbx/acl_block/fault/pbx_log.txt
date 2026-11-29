@@ -1,0 +1,4 @@
+[2026-11-29 08:46:55.449] NOTICE[48] acl.c: SIP ACL: Rejecting '10.77.10.41' due to a failure to pass ACL '(BASELINE)'
+[2026-11-29 08:46:55.449] WARNING[48] res_pjsip_acl.c: Incoming SIP message from 10.77.10.41:5073 did not pass ACL test
+[2026-11-29 08:46:55.452] NOTICE[48] acl.c: SIP ACL: Rejecting '10.77.10.41' due to a failure to pass ACL '(BASELINE)'
+[2026-11-29 08:46:55.452] WARNING[48] res_pjsip_acl.c: Incoming SIP message from 10.77.10.41:5073 did not pass ACL test

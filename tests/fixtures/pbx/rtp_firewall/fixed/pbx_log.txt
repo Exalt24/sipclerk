@@ -1,0 +1,28 @@
+[2026-11-29 08:48:31.018] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1003 is now Unreachable
+[2026-11-29 08:48:31.018] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1003/sip:1003@10.77.10.41:5073 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:48:31.295] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1005 is now Unreachable
+[2026-11-29 08:48:31.295] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1005/sip:1005@10.77.10.100:47730;x-ast-orig-host=10.77.20.51:5075 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:48:32.716] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:32.717] VERBOSE[234] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:33.021] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1003 is now Reachable
+[2026-11-29 08:48:33.021] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1003/sip:1003@10.77.10.41:5073 is now Reachable.  RTT: 3.076 msec
+[2026-11-29 08:48:33.184] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:48:33.184] VERBOSE[241] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:48:33.298] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1005 is now Reachable
+[2026-11-29 08:48:33.298] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1005/sip:1005@10.77.10.100:47730;x-ast-orig-host=10.77.20.51:5075 is now Reachable.  RTT: 2.900 msec
+[2026-11-29 08:48:34.873] VERBOSE[242][C-00000002] pbx.c: Executing [1003@from-internal:1] NoOp("PJSIP/1005-00000002", "extension call 1005 to 1003") in new stack
+[2026-11-29 08:48:34.873] VERBOSE[242][C-00000002] pbx.c: Executing [1003@from-internal:2] Set("PJSIP/1005-00000002", "CDR(userfield)=internal") in new stack
+[2026-11-29 08:48:34.873] VERBOSE[242][C-00000002] pbx.c: Executing [1003@from-internal:3] MixMonitor("PJSIP/1005-00000002", "/var/spool/asterisk/monitor/int-1005-1003-1795942114.2.wav,b") in new stack
+[2026-11-29 08:48:34.873] VERBOSE[242][C-00000002] pbx.c: Executing [1003@from-internal:4] Dial("PJSIP/1005-00000002", "PJSIP/1003,20") in new stack
+[2026-11-29 08:48:34.873] VERBOSE[243][C-00000002] app_mixmonitor.c: Begin MixMonitor Recording PJSIP/1005-00000002
+[2026-11-29 08:48:34.874] VERBOSE[242][C-00000002] app_dial.c: Called PJSIP/1003
+[2026-11-29 08:48:34.875] VERBOSE[242][C-00000002] app_dial.c: PJSIP/1003-00000003 is ringing
+[2026-11-29 08:48:35.381] VERBOSE[242][C-00000002] app_dial.c: PJSIP/1003-00000003 answered PJSIP/1005-00000002
+[2026-11-29 08:48:35.381] WARNING[43] acl.c: Cannot connect to 10.77.20.51: Invalid argument
+[2026-11-29 08:48:35.382] VERBOSE[244][C-00000002] bridge_channel.c: Channel PJSIP/1003-00000003 joined 'simple_bridge' basic-bridge <4a802584-2ff9-42a5-a6ec-c7be3796c163>
+[2026-11-29 08:48:35.382] VERBOSE[242][C-00000002] bridge_channel.c: Channel PJSIP/1005-00000002 joined 'simple_bridge' basic-bridge <4a802584-2ff9-42a5-a6ec-c7be3796c163>
+[2026-11-29 08:48:39.390] VERBOSE[242][C-00000002] bridge_channel.c: Channel PJSIP/1005-00000002 left 'simple_bridge' basic-bridge <4a802584-2ff9-42a5-a6ec-c7be3796c163>
+[2026-11-29 08:48:39.390] VERBOSE[244][C-00000002] bridge_channel.c: Channel PJSIP/1003-00000003 left 'simple_bridge' basic-bridge <4a802584-2ff9-42a5-a6ec-c7be3796c163>
+[2026-11-29 08:48:39.390] VERBOSE[242][C-00000002] pbx.c: Spawn extension (from-internal, 1003, 4) exited non-zero on 'PJSIP/1005-00000002'
+[2026-11-29 08:48:39.390] VERBOSE[243][C-00000002] app_mixmonitor.c: MixMonitor close filestream (mixed)
+[2026-11-29 08:48:39.390] VERBOSE[243][C-00000002] app_mixmonitor.c: End MixMonitor Recording PJSIP/1005-00000002

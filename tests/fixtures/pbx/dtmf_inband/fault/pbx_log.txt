@@ -1,0 +1,46 @@
+[2026-11-29 08:49:15.907] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:49:15.908] VERBOSE[141] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:49:16.373] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:49:16.374] VERBOSE[148] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:49:16.844] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:49:16.844] VERBOSE[155] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:49:17.075] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1001 is now Reachable
+[2026-11-29 08:49:17.075] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1001/sip:1001@10.77.10.41:5071 is now Reachable.  RTT: 1.246 msec
+[2026-11-29 08:49:17.312] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:49:17.312] VERBOSE[162] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:49:17.328] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1002/sip:1002@10.77.10.41:5072 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:49:17.488] VERBOSE[43] res_pjsip_registrar.c: Added contact 'sip:1004@10.77.10.41:5074' to AOR '1004' with expiration of 300 seconds
+[2026-11-29 08:49:17.491] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1004 is now Reachable
+[2026-11-29 08:49:17.491] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1004/sip:1004@10.77.10.41:5074 is now Reachable.  RTT: 2.983 msec
+[2026-11-29 08:49:17.506] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1005/sip:1005@10.77.10.100:47730;x-ast-orig-host=10.77.20.51:5075 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:49:17.904] VERBOSE[27] asterisk.c: Remote UNIX connection
+[2026-11-29 08:49:17.904] VERBOSE[169] asterisk.c: Remote UNIX connection disconnected
+[2026-11-29 08:49:18.086] VERBOSE[170][C-00000001] pbx.c: Executing [2025550100@from-carrier:1] NoOp("PJSIP/carrier-00000000", "inbound from +12025550199") in new stack
+[2026-11-29 08:49:18.086] VERBOSE[170][C-00000001] pbx.c: Executing [2025550100@from-carrier:2] ExecIf("PJSIP/carrier-00000000", "1?Set(CALLERID(num)=2025550199)") in new stack
+[2026-11-29 08:49:18.086] VERBOSE[170][C-00000001] pbx.c: Executing [2025550100@from-carrier:3] ExecIf("PJSIP/carrier-00000000", "0?Set(CALLERID(name)=Unknown)") in new stack
+[2026-11-29 08:49:18.086] VERBOSE[170][C-00000001] pbx.c: Executing [2025550100@from-carrier:4] Goto("PJSIP/carrier-00000000", "ivr,s,1") in new stack
+[2026-11-29 08:49:18.086] VERBOSE[170][C-00000001] pbx_builtins.c: Goto (ivr,s,1)
+[2026-11-29 08:49:18.086] VERBOSE[170][C-00000001] pbx.c: Executing [s@ivr:1] Answer("PJSIP/carrier-00000000", "") in new stack
+[2026-11-29 08:49:18.088] VERBOSE[170][C-00000001] pbx.c: Executing [s@ivr:2] Set("PJSIP/carrier-00000000", "CDR(userfield)=ivr") in new stack
+[2026-11-29 08:49:18.088] VERBOSE[170][C-00000001] pbx.c: Executing [s@ivr:3] GotoIf("PJSIP/carrier-00000000", "0?closed") in new stack
+[2026-11-29 08:49:18.088] VERBOSE[170][C-00000001] pbx.c: Executing [s@ivr:4] GotoIf("PJSIP/carrier-00000000", "1?open") in new stack
+[2026-11-29 08:49:18.088] VERBOSE[170][C-00000001] pbx_builtins.c: Goto (ivr,s,9)
+[2026-11-29 08:49:18.089] VERBOSE[170][C-00000001] pbx.c: Executing [s@ivr:9] Wait("PJSIP/carrier-00000000", "0.5") in new stack
+[2026-11-29 08:49:18.425] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1003/sip:1003@10.77.10.41:5073 is now Unreachable.  RTT: 0.000 msec
+[2026-11-29 08:49:18.589] VERBOSE[170][C-00000001] pbx.c: Executing [s@ivr:10] BackGround("PJSIP/carrier-00000000", "hello") in new stack
+[2026-11-29 08:49:18.590] VERBOSE[170][C-00000001] file.c: <PJSIP/carrier-00000000> Playing 'hello.ulaw' (language 'en')
+[2026-11-29 08:49:19.376] VERBOSE[170][C-00000001] pbx.c: Executing [s@ivr:11] WaitExten("PJSIP/carrier-00000000", "6") in new stack
+[2026-11-29 08:49:25.377] VERBOSE[170][C-00000001] pbx_builtins.c: Timeout on PJSIP/carrier-00000000, going to 't'
+[2026-11-29 08:49:25.378] VERBOSE[170][C-00000001] pbx.c: Executing [t@ivr:1] Dial("PJSIP/carrier-00000000", "PJSIP/1004,25") in new stack
+[2026-11-29 08:49:25.379] VERBOSE[170][C-00000001] app_dial.c: Called PJSIP/1004
+[2026-11-29 08:49:25.380] VERBOSE[170][C-00000001] app_dial.c: PJSIP/1004-00000001 is ringing
+[2026-11-29 08:49:25.885] VERBOSE[170][C-00000001] app_dial.c: PJSIP/1004-00000001 answered PJSIP/carrier-00000000
+[2026-11-29 08:49:25.886] VERBOSE[171][C-00000001] bridge_channel.c: Channel PJSIP/1004-00000001 joined 'simple_bridge' basic-bridge <32ae0786-b1c3-403e-bfb1-a71ed374915c>
+[2026-11-29 08:49:25.886] VERBOSE[170][C-00000001] bridge_channel.c: Channel PJSIP/carrier-00000000 joined 'simple_bridge' basic-bridge <32ae0786-b1c3-403e-bfb1-a71ed374915c>
+[2026-11-29 08:49:32.093] VERBOSE[170][C-00000001] bridge_channel.c: Channel PJSIP/carrier-00000000 left 'native_rtp' basic-bridge <32ae0786-b1c3-403e-bfb1-a71ed374915c>
+[2026-11-29 08:49:32.093] VERBOSE[171][C-00000001] bridge_channel.c: Channel PJSIP/1004-00000001 left 'native_rtp' basic-bridge <32ae0786-b1c3-403e-bfb1-a71ed374915c>
+[2026-11-29 08:49:32.093] VERBOSE[170][C-00000001] pbx.c: Spawn extension (ivr, t, 1) exited non-zero on 'PJSIP/carrier-00000000'
+[2026-11-29 08:49:42.571] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint carrier is now Reachable
+[2026-11-29 08:49:42.571] VERBOSE[43] res_pjsip/pjsip_options.c: Contact carrier/sip:10.77.30.20:5060 is now Reachable.  RTT: 0.739 msec
+[2026-11-29 08:50:05.490] VERBOSE[43] res_pjsip/pjsip_configuration.c: Endpoint 1004 is now Unreachable
+[2026-11-29 08:50:05.490] VERBOSE[43] res_pjsip/pjsip_options.c: Contact 1004/sip:1004@10.77.10.41:5074 is now Unreachable.  RTT: 0.000 msec
