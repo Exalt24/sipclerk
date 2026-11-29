@@ -40,7 +40,7 @@ def probe_register(ext: str, symptom: str) -> Callable[[Lab, str], Evidence]:
 
 def probe_call(caller: str, callee: str, symptom: str) -> Callable[[Lab, str], Evidence]:
     def run(lab: Lab, name: str) -> Evidence:
-        _, ev = runs.call_ext(lab, caller, callee, session_name=name)
+        _, ev = runs.call_ext(lab, caller, callee, session_name=name, full=True)
         ev.symptom = symptom
         ev.meta.update({"caller": caller, "callee": callee})
         return ev
@@ -50,7 +50,7 @@ def probe_call(caller: str, callee: str, symptom: str) -> Callable[[Lab, str], E
 def probe_outbound(symptom: str) -> Callable[[Lab, str], Evidence]:
     def run(lab: Lab, name: str) -> Evidence:
         runs.prep(lab)
-        with Session(lab, name) as s:
+        with Session(lab, name, hosts=runs.CAPTURE_HOSTS) as s:
             rc = lab.phone("1001", "phone_call", TARGET="92025550123", HOLD_MS=3500, RING_MS=30000).wait(60)
             time.sleep(1.0)
         inv = [m for m in pcap.sip_messages(s.packets("pbx")) if m.method == "INVITE" and m.dst == spec.CARRIER_PBX_IP]
@@ -60,7 +60,7 @@ def probe_outbound(symptom: str) -> Callable[[Lab, str], Evidence]:
 
 def probe_ivr(symptom: str) -> Callable[[Lab, str], Evidence]:
     def run(lab: Lab, name: str) -> Evidence:
-        _, ev = runs.carrier_ivr(lab, "1", "ivr_1_inband.pcap", pts="0", rtpmap=RTPMAP_PCMU_NO_EVENTS)
+        _, ev = runs.carrier_ivr(lab, "1", "ivr_1_inband.pcap", pts="0", rtpmap=RTPMAP_PCMU_NO_EVENTS, full=True)
         ev.symptom = symptom
         ev.ok = "Queue(" in ev.log
         return ev

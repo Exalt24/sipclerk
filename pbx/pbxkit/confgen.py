@@ -101,6 +101,7 @@ def pjsip_conf(fault: str | None) -> str:
             "max_contacts=1",
             "remove_existing=yes",
             "qualify_frequency=5",
+            "qualify_timeout=8",
             "",
         ]
     L += [

@@ -56,7 +56,7 @@ class Session:
 
     def __init__(self, lab: Lab, name: str, hosts: dict[str, str] | None = None) -> None:
         self.lab, self.name = lab, name
-        self.hosts = hosts or CAPTURE_HOSTS
+        self.hosts = hosts or {C_PBX: "pbx"}          # the PBX only by default: four captures at once slow a two core machine enough to miss a qualify
         self.files: dict[str, object] = {}
         self.sec_mark = 0
 
@@ -152,10 +152,10 @@ def registrations(lab: Lab) -> Result:
     return r
 
 
-def call_ext(lab: Lab, caller: str, callee: str, hold_ms: int = 4000, session_name: str | None = None) -> tuple[Result, Evidence]:
+def call_ext(lab: Lab, caller: str, callee: str, hold_ms: int = 4000, session_name: str | None = None, full: bool = False) -> tuple[Result, Evidence]:
     r = Result(f"extension to extension: {caller} calls {callee}")
     prep(lab)
-    with Session(lab, session_name or f"ext-{caller}-{callee}") as s:
+    with Session(lab, session_name or f"ext-{caller}-{callee}", hosts=CAPTURE_HOSTS if full else None) as s:
         b = lab.phone(callee, "phone_answer", ANSWER_MS=500, CALL_MS=40000)
         a = lab.phone(caller, "phone_call", TARGET=callee, HOLD_MS=hold_ms)
         rc_a = a.wait(60)
@@ -188,6 +188,8 @@ def ring_group(lab: Lab) -> Result:
         p3 = lab.phone("1003", "phone_ring_only", CALL_MS=40000)
         p4 = lab.phone("1004", "phone_ring_only", CALL_MS=40000)
         p5 = lab.phone("1005", "phone_answer", ANSWER_MS=1500, CALL_MS=40000)
+        for ext in ("1003", "1004", "1005"):
+            lab.wait_contact_available(ext)
         a = lab.phone("1001", "phone_call", TARGET=spec.RINGGROUP_EXT, HOLD_MS=4000)
         rc = (a.wait(60), p5.wait(60), p3.wait(30), p4.wait(30))
         time.sleep(0.8)
@@ -203,12 +205,12 @@ def ring_group(lab: Lab) -> Result:
 
 
 def carrier_ivr(lab: Lab, digit: str, pcap_name: str | None = None, pts: str = "0 101", rtpmap: str = RTPMAP_PCMU,
-                hours: str = "open", cid: str = "+12025550199") -> tuple[Result, Evidence]:
+                hours: str = "open", cid: str = "+12025550199", full: bool = False) -> tuple[Result, Evidence]:
     """An inbound trunk call: the menu takes the digit and routes to the queue (1), the support ring group (2) or the operator (3)."""
     r = Result(f"inbound trunk call through the IVR, digit {digit}")
     prep(lab, hours)
     pcap_name = pcap_name or f"ivr_{digit}_rfc4733.pcap"
-    with Session(lab, f"ivr-{digit}-{pcap_name.split('.')[0]}") as s:
+    with Session(lab, f"ivr-{digit}-{pcap_name.split('.')[0]}", hosts=CAPTURE_HOSTS if full else None) as s:
         agents: list[Phone] = []
         answering: Phone | None = None
         if digit == "1":
@@ -219,6 +221,8 @@ def carrier_ivr(lab: Lab, digit: str, pcap_name: str | None = None, pts: str = "
             answering = lab.phone("1005", "phone_answer", ANSWER_MS=1000, CALL_MS=40000)
         else:
             answering = lab.phone("1004", "phone_answer", ANSWER_MS=500, CALL_MS=40000)
+        for ext in ("1001", "1004") if digit == "1" else ("1003", "1004", "1005") if digit == "2" else ("1004",):
+            lab.wait_contact_available(ext)     # every phone that may be rung is reachable at the moment the call arrives
         c = lab.carrier_call(f"carrier-{digit}-{int(time.time())}", pcap_name, cid=cid, hold_ms=14000, pts=pts, rtpmap=rtpmap)
         rc_c = c.wait(80)
         rc_a = answering.wait(30)
