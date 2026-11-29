@@ -19,7 +19,8 @@ demo/, brand/        the demo recording build, and the brand file (no icon)
 .github/             CI and Dependabot
 requirements.txt, requirements-voice.txt   what CI installs, and what the spoken suite adds
 voice_scripts/       the spoken scenarios and the rendered WAV clips
-scripts/             replay, mutation check, SIPp media, integration checks, requeue of dead deliveries
+scripts/             replay, mutation check, SIPp media, integration checks, requeue of dead deliveries, pbx_lab.py and pbx_mutation_check.py
 tools/               SIPp in Docker, the bridge receiver
+pbx/                 the PBX lab slice: Asterisk in Docker, generated configuration, SIPp softphones, the review tool, the runbook (pbx/README.md)
 docs/                PROOF.md, DECISIONS.md, LIMITS.md, the run logs
 ```

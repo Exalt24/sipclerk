@@ -26,3 +26,11 @@ jobs:
         run: pip install -r requirements.txt
       - name: Test
         run: python -m pytest -q
+      - name: PBX generated configuration is the committed one
+        run: python -m pbxkit.confgen --check pbx/conf
+        env:
+          PYTHONPATH: pbx
+      - name: PBX configuration review
+        run: python -m pbxkit.review pbx/conf/pbx
+        env:
+          PYTHONPATH: pbx

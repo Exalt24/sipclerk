@@ -54,7 +54,7 @@ def apply(m: Mutant, text: str) -> str:
 def run_pytest(args: list[str], timeout: int) -> tuple[int, str]:
     env = dict(os.environ, PYTHONPYCACHEPREFIX=tempfile.mkdtemp(prefix="mut-pyc-"), PYTHONDONTWRITEBYTECODE="1")
     try:
-        p = subprocess.run([sys.executable, "-m", "pytest", *args, "-x", "-q", "--tb=no", "-rf", "-p", "no:cacheprovider", "-m", "not voice"],
+        p = subprocess.run([sys.executable, "-m", "pytest", *args, "-x", "-q", "--tb=no", "-rf", "-p", "no:cacheprovider", "-m", "not voice and not pbx_lab"],
                            cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout)
         return p.returncode, p.stdout + p.stderr
     except subprocess.TimeoutExpired as e:

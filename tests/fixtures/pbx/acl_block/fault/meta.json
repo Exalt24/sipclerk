@@ -1,0 +1,9 @@
+{
+  "probe": "register-1003",
+  "ok": false,
+  "symptom": "Carol's phone cannot register at all, and nothing else changed on her side.",
+  "meta": {
+    "rc": 1,
+    "ext": "1003"
+  }
+}

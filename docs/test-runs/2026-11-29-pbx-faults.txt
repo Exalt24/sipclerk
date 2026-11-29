@@ -1,0 +1,540 @@
+PBX lab, troubleshooting set: seven faults, each induced alone, diagnosed from captures and logs, fixed and re-tested
+run: 2026-11-29 08:46 UTC (Windows with Docker Desktop)
+PBX: Asterisk 22.12.0 built by root @ buildkitsandbox on a x86_64 running Linux on 2026-11-29 07:31:24 UTC
+softphones and carrier caller: SIPp v3.6.1-SCTP-PCAP-RTPSTREAM.
+carrier stand-in that terminates outbound calls: a second Asterisk of the same build
+mail catcher: axllent/mailpit
+
+### Fault 1: wrong_secret
+Registration fails with 401: the secret on the PBX differs from the phone's
+Symptom a user would report: Alice says her phone shows 'registration failed' since the password was changed.
+Induced: generated configuration with the `wrong_secret` variant, PBX restarted
+
+-- with the fault: the probe call FAILED --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:1001@10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 481 Call/Transaction Does Not Exist
+RTP at the PBX:
+  none
+PBX log, the lines that matter:
+  [2026-11-29 08:46:48.827] NOTICE[43] res_pjsip/pjsip_distributor.c: Request 'REGISTER' from '<sip:1001@10.77.10.10>' failed for '10.77.10.41:5071' (callid: 1-3473@10.77.10.41) - Failed to authenticate
+diagnosis: wrong_secret | layer: sip-auth
+  The phone's credentials were refused twice for 1001: the password the phone sends is not the one the PBX holds.
+  evidence: REGISTER 1-3473@10.77.10.41 was answered 401 twice: the second request already carried the phone's credentials
+  evidence: [2026-11-29 08:46:48.827] NOTICE[43] res_pjsip/pjsip_distributor.c: Request 'REGISTER' from '<sip:1001@10.77.10.10>' failed for '10.77.10.41:5071' (callid: 1-3473@10.77.10.41) - Failed to authenticate
+  evidence: [2026-11-29 08:46:48.827] SECURITY[80] res_security_log.c: SecurityEvent="ChallengeResponseFailed",EventTV="2026-11-29T08:46:48.827+0000",Severity="Error",Service="PJSIP",EventVersion="1",AccountID="1
+  fix: Set the same secret on the phone and in the auth section of pjsip.conf (a changed password is the usual cause), then reload.
+
+-- fix applied: baseline generated configuration restored, PBX restarted --
+-- after the fix: the probe call worked --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+RTP at the PBX:
+  none
+diagnosis: healthy | layer: none
+  The call did what a user expects: no rule found a failing layer.
+
+static review (pbx/pbxkit/review.py) of the faulty configuration: nothing flagged, this one is only visible at run time
+
+RESULT fault 1 wrong_secret: PASS (fault call failed: True; diagnosed wrong_secret/sip-auth; fixed call worked: True; after fix healthy)
+
+### Fault 2: acl_block
+Registration fails with 403: the PBX ACL does not permit the phone's network
+Symptom a user would report: Carol's phone cannot register at all, and nothing else changed on her side.
+Induced: generated configuration with the `acl_block` variant, PBX restarted
+
+-- with the fault: the probe call FAILED --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 403 Forbidden
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  BYE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 403 Forbidden
+RTP at the PBX:
+  none
+PBX log, the lines that matter:
+  [2026-11-29 08:46:55.449] NOTICE[48] acl.c: SIP ACL: Rejecting '10.77.10.41' due to a failure to pass ACL '(BASELINE)'
+  [2026-11-29 08:46:55.449] WARNING[48] res_pjsip_acl.c: Incoming SIP message from 10.77.10.41:5073 did not pass ACL test
+  [2026-11-29 08:46:55.452] NOTICE[48] acl.c: SIP ACL: Rejecting '10.77.10.41' due to a failure to pass ACL '(BASELINE)'
+  [2026-11-29 08:46:55.452] WARNING[48] res_pjsip_acl.c: Incoming SIP message from 10.77.10.41:5073 did not pass ACL test
+diagnosis: acl_block | layer: sip-access
+  The PBX refuses the phone's address before it even asks for a password: 403 Forbidden and an ACL rejection in the log.
+  evidence: 10.77.10.10 answered SIP/2.0 403 Forbidden to a REGISTER from 10.77.10.41
+  evidence: [2026-11-29 08:46:55.449] NOTICE[48] acl.c: SIP ACL: Rejecting '10.77.10.41' due to a failure to pass ACL '(BASELINE)'
+  evidence: [2026-11-29 08:46:55.449] WARNING[48] res_pjsip_acl.c: Incoming SIP message from 10.77.10.41:5073 did not pass ACL test
+  evidence: [2026-11-29 08:46:55.452] NOTICE[48] acl.c: SIP ACL: Rejecting '10.77.10.41' due to a failure to pass ACL '(BASELINE)'
+  fix: Permit the phone's network in the type=acl section of pjsip.conf (or the endpoint's acl), then `pjsip reload`.
+
+-- fix applied: baseline generated configuration restored, PBX restarted --
+-- after the fix: the probe call worked --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+RTP at the PBX:
+  none
+diagnosis: healthy | layer: none
+  The call did what a user expects: no rule found a failing layer.
+
+static review (pbx/pbxkit/review.py) of the faulty configuration: nothing flagged, this one is only visible at run time
+
+RESULT fault 2 acl_block: PASS (fault call failed: True; diagnosed acl_block/sip-access; fixed call worked: True; after fix healthy)
+
+### Fault 3: no_rtp_symmetric
+One-way audio from a phone behind NAT: rtp_symmetric and force_rport are off
+Symptom a user would report: Erin, in the branch office behind the router, can be heard by Carol but hears nothing.
+Induced: generated configuration with the `no_rtp_symmetric` variant, PBX restarted
+
+-- with the fault: the probe call FAILED --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  1.54s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.54s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 401 Unauthorized
+  SIP +  1.54s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.54s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  3.04s 10.77.10.100:5075 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  3.04s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 401 Unauthorized
+  SIP +  3.04s 10.77.10.100:5075 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  3.04s 10.77.10.100:5075 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  3.04s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 100 Trying
+  SIP +  3.04s 10.77.10.10:5060 -> 10.77.10.41:5073  INVITE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  3.05s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  3.05s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 180 Ringing
+  SIP +  3.55s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  3.55s 10.77.10.10:5060 -> 10.77.10.41:5073  ACK sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  3.55s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  3.55s 10.77.10.100:5075 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  7.56s 10.77.10.100:5075 -> 10.77.10.10:5060  BYE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  7.56s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  7.56s 10.77.10.10:5060 -> 10.77.10.41:5073  BYE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  7.56s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP phones-lan:6030 -> pbx:10034  202 packets, payload types [0]
+  RTP router(NAT):6050 -> pbx:10010  202 packets, payload types [0]
+  RTP pbx:10034 -> phones-lan:6030  198 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  in  phones-nat:6050 -> pbx:10010  202 packets
+  out router(NAT):6050 -> pbx:10010  202 packets
+RTP at the phone's own host:
+  RTP phones-nat:6050 -> pbx:10010  202 packets, payload types [0]
+PBX log, the lines that matter:
+  [2026-11-29 08:47:07.066] WARNING[43] acl.c: Cannot connect to 10.77.20.51: Invalid argument
+diagnosis: no_rtp_symmetric | layer: nat-media
+  One-way audio: the phone's SDP names the private address 10.77.20.51:6050 but its packets arrive from 10.77.10.100; the PBX keeps sending to the private address, where no route exists.
+  evidence: RTP counts: phone sent 202, router received 202 and forwarded 202, PBX received 202, PBX sent 0
+  evidence: [2026-11-29 08:47:07.066] WARNING[43] acl.c: Cannot connect to 10.77.20.51: Invalid argument
+  fix: Set rtp_symmetric=yes, force_rport=yes and rewrite_contact=yes on endpoints behind NAT, then reload.
+
+-- fix applied: baseline generated configuration restored, PBX restarted --
+-- after the fix: the probe call worked --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  2.96s 10.77.10.100:63867 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.96s 10.77.10.10:5060 -> 10.77.10.100:63867  SIP/2.0 401 Unauthorized
+  SIP +  2.96s 10.77.10.100:63867 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.97s 10.77.10.10:5060 -> 10.77.10.100:63867  SIP/2.0 200 OK
+  SIP +  4.47s 10.77.10.100:63867 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  4.47s 10.77.10.10:5060 -> 10.77.10.100:63867  SIP/2.0 401 Unauthorized
+  SIP +  4.47s 10.77.10.100:63867 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  4.47s 10.77.10.100:63867 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  4.47s 10.77.10.10:5060 -> 10.77.10.100:63867  SIP/2.0 100 Trying
+  SIP +  4.47s 10.77.10.10:5060 -> 10.77.10.41:5073  INVITE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  4.47s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  4.48s 10.77.10.10:5060 -> 10.77.10.100:63867  SIP/2.0 180 Ringing
+  SIP +  4.98s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  4.98s 10.77.10.10:5060 -> 10.77.10.41:5073  ACK sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  4.98s 10.77.10.10:5060 -> 10.77.10.100:63867  SIP/2.0 200 OK
+  SIP +  4.98s 10.77.10.100:63867 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  8.99s 10.77.10.100:63867 -> 10.77.10.10:5060  BYE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  8.99s 10.77.10.10:5060 -> 10.77.10.100:63867  SIP/2.0 200 OK
+  SIP +  8.99s 10.77.10.10:5060 -> 10.77.10.41:5073  BYE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  8.99s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP phones-lan:6030 -> pbx:10044  202 packets, payload types [0]
+  RTP router(NAT):6050 -> pbx:10040  202 packets, payload types [0]
+  RTP pbx:10044 -> phones-lan:6030  198 packets, payload types [0]
+  RTP pbx:10040 -> router(NAT):6050  197 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  in  phones-nat:6050 -> pbx:10040  202 packets
+  in  pbx:10040 -> router(NAT):6050  197 packets
+  out router(NAT):6050 -> pbx:10040  202 packets
+  out pbx:10040 -> phones-nat:6050  197 packets
+RTP at the phone's own host:
+  RTP pbx:10040 -> phones-nat:6050  197 packets, payload types [0]
+  RTP phones-nat:6050 -> pbx:10040  202 packets, payload types [0]
+PBX log, the lines that matter:
+  [2026-11-29 08:47:25.354] WARNING[43] acl.c: Cannot connect to 10.77.20.51: Invalid argument
+diagnosis: healthy | layer: none
+  The call did what a user expects: no rule found a failing layer.
+
+static review (pbx/pbxkit/review.py) of the faulty configuration: PBX009 high: NAT endpoint without rtp_symmetric=yes: one-way audio or unreachable phone; PBX009 high: NAT endpoint without force_rport=yes: one-way audio or unreachable phone; PBX009 high: NAT endpoint without rtp_symmetric=yes: one-way audio or unreachable phone; PBX009 high: NAT endpoint without force_rport=yes: one-way audio or unreachable phone
+
+RESULT fault 3 no_rtp_symmetric: PASS (fault call failed: True; diagnosed no_rtp_symmetric/nat-media; fixed call worked: True; after fix healthy)
+
+### Fault 4: codec_mismatch
+Calls fail with 488: the endpoint only allows a codec the phone does not offer
+Symptom a user would report: Alice dials 1002 and gets a fast busy; the phone says 'not acceptable here'.
+Induced: generated configuration with the `codec_mismatch` variant, PBX restarted
+
+-- with the fault: the probe call FAILED --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5072 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5072  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5072 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5072  SIP/2.0 200 OK
+  SIP +  0.62s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.62s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.63s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.63s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  2.13s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:1002@10.77.10.10 SIP/2.0
+  SIP +  2.13s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  2.13s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:1002@10.77.10.10 SIP/2.0
+  SIP +  2.13s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:1002@10.77.10.10 SIP/2.0
+  SIP +  2.13s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  2.13s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 488 Not Acceptable Here
+  SIP +  2.13s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:1002@10.77.10.10 SIP/2.0
+RTP at the PBX:
+  none
+RTP at the NAT router (in = entering it, out = leaving it):
+  none
+RTP at the phone's own host:
+  none
+diagnosis: codec_mismatch | layer: sdp-codec
+  The PBX answered 488 Not Acceptable Here to an INVITE: the phone's codec offer and the endpoint's allowed codecs have nothing in common.
+  evidence: INVITE offered payload types: 0 PCMU/8000, 101 telephone-event/8000
+  evidence: 10.77.10.10 answered SIP/2.0 488 Not Acceptable Here
+  fix: Allow a codec both sides speak (allow=ulaw,alaw) on the endpoint, or enable the phone's codec on the PBX, then reload.
+
+-- fix applied: baseline generated configuration restored, PBX restarted --
+-- after the fix: the probe call worked --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5072 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5072  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5072 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5072  SIP/2.0 200 OK
+  SIP +  2.96s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.96s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  2.96s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.96s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  4.46s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:1002@10.77.10.10 SIP/2.0
+  SIP +  4.46s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  4.47s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:1002@10.77.10.10 SIP/2.0
+  SIP +  4.47s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:1002@10.77.10.10 SIP/2.0
+  SIP +  4.47s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  4.47s 10.77.10.10:5060 -> 10.77.10.41:5072  INVITE sip:1002@10.77.10.41:5072 SIP/2.0
+  SIP +  4.47s 10.77.10.41:5072 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  4.47s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 180 Ringing
+  SIP +  4.98s 10.77.10.41:5072 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  4.98s 10.77.10.10:5060 -> 10.77.10.41:5072  ACK sip:1002@10.77.10.41:5072 SIP/2.0
+  SIP +  4.98s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  4.98s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:1002@10.77.10.10 SIP/2.0
+  SIP +  8.98s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:1002@10.77.10.10 SIP/2.0
+  SIP +  8.98s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  8.99s 10.77.10.10:5060 -> 10.77.10.41:5072  BYE sip:1002@10.77.10.41:5072 SIP/2.0
+  SIP +  8.99s 10.77.10.41:5072 -> 10.77.10.10:5060  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP phones-lan:6020 -> pbx:10032  202 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10088  202 packets, payload types [0]
+  RTP pbx:10088 -> phones-lan:6010  202 packets, payload types [0]
+  RTP pbx:10032 -> phones-lan:6020  202 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  none
+RTP at the phone's own host:
+  RTP pbx:10088 -> phones-lan:6010  202 packets, payload types [0]
+  RTP pbx:10032 -> phones-lan:6020  202 packets, payload types [0]
+  RTP phones-lan:6020 -> pbx:10032  202 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10088  202 packets, payload types [0]
+diagnosis: healthy | layer: none
+  The call did what a user expects: no rule found a failing layer.
+
+static review (pbx/pbxkit/review.py) of the faulty configuration: PBX010 high: no codec in common with trunk carrier: calls through it fail with 488
+
+RESULT fault 4 codec_mismatch: PASS (fault call failed: True; diagnosed codec_mismatch/sdp-codec; fixed call worked: True; after fix healthy)
+
+### Fault 5: rtp_firewall
+No audio either way: the firewall drops the PBX media port range
+Symptom a user would report: Calls from the branch office connect and ring, then both sides hear silence.
+Induced: iptables -I FORWARD -p udp --dport 10000:10099 -j DROP on the NAT router
+
+-- with the fault: the probe call FAILED --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  1.07s 10.77.10.100:47730 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.07s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 401 Unauthorized
+  SIP +  1.07s 10.77.10.100:47730 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.08s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 200 OK
+  SIP +  2.58s 10.77.10.100:47730 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 401 Unauthorized
+  SIP +  2.58s 10.77.10.100:47730 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.100:47730 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 100 Trying
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.41:5073  INVITE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  2.59s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  2.59s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 180 Ringing
+  SIP +  3.09s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  3.09s 10.77.10.10:5060 -> 10.77.10.41:5073  ACK sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  3.09s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 200 OK
+  SIP +  3.09s 10.77.10.100:47730 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  7.10s 10.77.10.100:47730 -> 10.77.10.10:5060  BYE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  7.10s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 200 OK
+  SIP +  7.10s 10.77.10.10:5060 -> 10.77.10.41:5073  BYE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  7.10s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP phones-lan:6030 -> pbx:10020  202 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  in  phones-nat:6050 -> pbx:10018  202 packets
+RTP at the phone's own host:
+  RTP phones-nat:6050 -> pbx:10018  202 packets, payload types [0]
+PBX log, the lines that matter:
+  [2026-11-29 08:48:20.314] WARNING[43] acl.c: Cannot connect to 10.77.20.51: Invalid argument
+diagnosis: rtp_firewall | layer: firewall-media
+  The call was set up (200 OK) but no audio from the phone reaches the PBX: the NAT router received the audio and did not forward it.
+  evidence: RTP counts: phone sent 202, router received 202 and forwarded 0, PBX received 0, PBX sent 0
+  evidence: SDP says media at 10.77.20.51:6050
+  fix: Open the UDP range from rtpstart to rtpend in rtp.conf through every firewall between the phone and the PBX.
+
+-- fix applied: iptables -D FORWARD ... on the router --
+-- after the fix: the probe call worked --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  1.07s 10.77.10.100:47730 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.07s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 401 Unauthorized
+  SIP +  1.07s 10.77.10.100:47730 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.07s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 200 OK
+  SIP +  2.57s 10.77.10.100:47730 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.57s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 401 Unauthorized
+  SIP +  2.57s 10.77.10.100:47730 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.57s 10.77.10.100:47730 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.57s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 100 Trying
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.41:5073  INVITE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  2.58s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 180 Ringing
+  SIP +  3.08s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  3.08s 10.77.10.10:5060 -> 10.77.10.41:5073  ACK sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  3.08s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 200 OK
+  SIP +  3.08s 10.77.10.100:47730 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  7.09s 10.77.10.100:47730 -> 10.77.10.10:5060  BYE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  7.09s 10.77.10.10:5060 -> 10.77.10.100:47730  SIP/2.0 200 OK
+  SIP +  7.09s 10.77.10.10:5060 -> 10.77.10.41:5073  BYE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  7.09s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP phones-lan:6030 -> pbx:10050  202 packets, payload types [0]
+  RTP router(NAT):6050 -> pbx:10030  202 packets, payload types [0]
+  RTP pbx:10050 -> phones-lan:6030  198 packets, payload types [0]
+  RTP pbx:10030 -> router(NAT):6050  197 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  in  phones-nat:6050 -> pbx:10030  202 packets
+  in  pbx:10030 -> router(NAT):6050  197 packets
+  out router(NAT):6050 -> pbx:10030  202 packets
+  out pbx:10030 -> phones-nat:6050  197 packets
+RTP at the phone's own host:
+  RTP pbx:10030 -> phones-nat:6050  197 packets, payload types [0]
+  RTP phones-nat:6050 -> pbx:10030  202 packets, payload types [0]
+PBX log, the lines that matter:
+  [2026-11-29 08:48:35.381] WARNING[43] acl.c: Cannot connect to 10.77.20.51: Invalid argument
+diagnosis: healthy | layer: none
+  The call did what a user expects: no rule found a failing layer.
+
+static review (pbx/pbxkit/review.py) of the faulty configuration: nothing flagged, this one is only visible at run time
+
+RESULT fault 5 rtp_firewall: PASS (fault call failed: True; diagnosed rtp_firewall/firewall-media; fixed call worked: True; after fix healthy)
+
+### Fault 6: dialplan_pattern
+Outside calls go to the wrong route: the outbound pattern is one digit short
+Symptom a user would report: Alice dials 9 and a ten digit number and hears a recorded refusal instead of the call going out.
+Induced: generated configuration with the `dialplan_pattern` variant, PBX restarted
+
+-- with the fault: the probe call FAILED --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.50s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.50s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  1.50s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  5.02s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  5.02s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP phones-lan:6010 -> pbx:10016  177 packets, payload types [0]
+  RTP pbx:10016 -> phones-lan:6010  176 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  none
+RTP at the phone's own host:
+  RTP pbx:10016 -> phones-lan:6010  176 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10016  177 packets, payload types [0]
+PBX log, the lines that matter:
+  [2026-11-29 08:48:49.997] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:1] Playback("PJSIP/1001-00000000", "invalid") in new stack
+  [2026-11-29 08:48:49.999] VERBOSE[134][C-00000001] file.c: <PJSIP/1001-00000000> Playing 'invalid.ulaw' (language 'en')
+diagnosis: dialplan_pattern | layer: dialplan
+  The number 92025550123 matched the catch-all refusal pattern in from-internal instead of the outbound route, so no INVITE went to the trunk.
+  evidence: log: [2026-11-29 08:48:49.997] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:1] Playback("PJSIP/1001-00000000", "invalid") in new stack
+  evidence: no INVITE left the PBX toward the carrier
+  fix: Correct the outbound pattern so a nine plus ten digits matches it (_9NXXNXXXXXX), then `dialplan reload`; test with `dialplan show` and a test call.
+
+-- fix applied: baseline generated configuration restored, PBX restarted --
+-- after the fix: the probe call worked --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  1.51s 10.77.30.10:5060 -> 10.77.30.20:5060  INVITE sip:2025550123@10.77.30.20:5060 SIP/2.0
+  SIP +  1.51s 10.77.30.20:5060 -> 10.77.30.10:5060  SIP/2.0 100 Trying
+  SIP +  1.51s 10.77.30.20:5060 -> 10.77.30.10:5060  SIP/2.0 200 OK
+  SIP +  1.52s 10.77.30.10:5060 -> 10.77.30.20:5060  ACK sip:10.77.30.20:5060 SIP/2.0
+  SIP +  1.52s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.52s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  5.02s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  5.02s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  5.02s 10.77.30.10:5060 -> 10.77.30.20:5060  BYE sip:10.77.30.20:5060 SIP/2.0
+  SIP +  5.03s 10.77.30.20:5060 -> 10.77.30.10:5060  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP phones-lan:6010 -> pbx:10090  177 packets, payload types [0]
+  RTP carrier:10072 -> pbx(trunk):10092  176 packets, payload types [0]
+  RTP pbx(trunk):10092 -> carrier:10072  177 packets, payload types [0]
+  RTP pbx:10090 -> phones-lan:6010  176 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  none
+RTP at the phone's own host:
+  RTP pbx:10090 -> phones-lan:6010  176 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10090  177 packets, payload types [0]
+PBX log, the lines that matter:
+  [2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:2] GotoIf("PJSIP/1001-00000000", "0?barred") in new stack
+  [2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:3] Set("PJSIP/1001-00000000", "CDR(userfield)=outbound") in new stack
+  [2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:4] Set("PJSIP/1001-00000000", "CDR(accountcode)=1001") in new stack
+  [2026-11-29 08:49:03.737] WARNING[134][C-00000001] func_cdr.c: Using the CDR function to set 'accountcode' is deprecated. Please use the CHANNEL function instead.
+  [2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:5] Set("PJSIP/1001-00000000", "CALLERID(name)=Alice") in new stack
+  [2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:6] Set("PJSIP/1001-00000000", "CALLERID(num)=2025550100") in new stack
+  [2026-11-29 08:49:03.737] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:7] MixMonitor("PJSIP/1001-00000000", "/var/spool/asterisk/monitor/out-2025550123-1795942143.0.wav,b") in new stack
+  [2026-11-29 08:49:03.738] VERBOSE[134][C-00000001] pbx.c: Executing [92025550123@from-internal:8] Dial("PJSIP/1001-00000000", "PJSIP/2025550123@carrier,45") in new stack
+diagnosis: healthy | layer: none
+  The call did what a user expects: no rule found a failing layer.
+
+static review (pbx/pbxkit/review.py) of the faulty configuration: PBX012 high: dialling 92025550123 is routed to blocked, expected trunk
+
+RESULT fault 6 dialplan_pattern: PASS (fault call failed: True; diagnosed dialplan_pattern/dialplan; fixed call worked: True; after fix healthy)
+
+### Fault 7: dtmf_inband
+Menu key presses are ignored: the carrier sends digits as tones, the trunk listens for RFC 4733 events
+Symptom a user would report: A caller presses 1 for sales and the menu waits, then connects them to the operator instead.
+Induced: generated configuration with the `dtmf_inband` variant, PBX restarted
+
+-- with the fault: the probe call FAILED --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  2.00s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.00s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 401 Unauthorized
+  SIP +  2.00s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.00s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 200 OK
+  SIP +  2.60s 10.77.30.21:5081 -> 10.77.30.10:5060  INVITE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  2.60s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 100 Trying
+  SIP +  2.60s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP +  2.60s 10.77.30.21:5081 -> 10.77.30.10:5060  ACK sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  9.89s 10.77.10.10:5060 -> 10.77.10.41:5074  INVITE sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP +  9.89s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP + 10.40s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP + 10.40s 10.77.10.10:5060 -> 10.77.10.41:5074  ACK sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP + 16.61s 10.77.30.21:5081 -> 10.77.30.10:5060  BYE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP + 16.61s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP + 16.61s 10.77.10.10:5060 -> 10.77.10.41:5074  BYE sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP + 16.61s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP carrier-sipp:6100 -> pbx(trunk):10000  495 packets, payload types [0]
+  RTP phones-lan:6040 -> pbx:10082  312 packets, payload types [0]
+  RTP pbx(trunk):10000 -> carrier-sipp:6100  377 packets, payload types [0]
+  RTP pbx:10082 -> phones-lan:6040  104 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  none
+RTP at the phone's own host:
+  RTP pbx:10082 -> phones-lan:6040  104 packets, payload types [0]
+  RTP phones-lan:6040 -> pbx:10082  312 packets, payload types [0]
+PBX log, the lines that matter:
+  [2026-11-29 08:49:18.590] VERBOSE[170][C-00000001] file.c: <PJSIP/carrier-00000000> Playing 'hello.ulaw' (language 'en')
+  [2026-11-29 08:49:25.378] VERBOSE[170][C-00000001] pbx.c: Executing [t@ivr:1] Dial("PJSIP/carrier-00000000", "PJSIP/1004,25") in new stack
+diagnosis: dtmf_inband | layer: dtmf
+  The caller's key press never reached the menu: the carrier sends it as a tone inside the audio, the trunk only listens for RFC 4733 events, so the menu timed out.
+  evidence: 10.77.30.21:6100 sent the digit 1 as a tone in the audio and no RFC 4733 event
+  evidence: [2026-11-29 08:49:25.378] VERBOSE[170][C-00000001] pbx.c: Executing [t@ivr:1] Dial("PJSIP/carrier-00000000", "PJSIP/1004,25") in new stack
+  fix: Set dtmf_mode=auto (or inband) on the trunk endpoint so Asterisk detects the tone, or ask the carrier for RFC 4733 and offer telephone-event, then reload.
+
+-- fix applied: baseline generated configuration restored, PBX restarted --
+-- after the fix: the probe call worked --
+SIP at the PBX (OPTIONS and NOTIFY keep-alives left out):
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  2.97s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.97s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 401 Unauthorized
+  SIP +  2.97s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.97s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 200 OK
+  SIP +  4.06s 10.77.30.21:5081 -> 10.77.30.10:5060  INVITE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  4.06s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 100 Trying
+  SIP +  4.07s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP +  4.07s 10.77.30.21:5081 -> 10.77.30.10:5060  ACK sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  5.97s 10.77.10.10:5060 -> 10.77.10.41:5071  INVITE sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP +  5.97s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  6.48s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  6.48s 10.77.10.10:5060 -> 10.77.10.41:5071  ACK sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP + 18.07s 10.77.30.21:5081 -> 10.77.30.10:5060  BYE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP + 18.07s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP + 18.07s 10.77.10.10:5060 -> 10.77.10.41:5071  BYE sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP + 18.07s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 200 OK
+RTP at the PBX:
+  RTP carrier-sipp:6100 -> pbx(trunk):10066  495 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10084  400 packets, payload types [0]
+  RTP pbx(trunk):10066 -> carrier-sipp:6100  465 packets, payload types [0]
+  RTP pbx:10084 -> phones-lan:6010  373 packets, payload types [0]
+RTP at the NAT router (in = entering it, out = leaving it):
+  none
+RTP at the phone's own host:
+  RTP pbx:10084 -> phones-lan:6010  373 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10084  400 packets, payload types [0]
+PBX log, the lines that matter:
+  [2026-11-29 08:50:15.415] VERBOSE[190][C-00000001] file.c: <PJSIP/carrier-00000000> Playing 'hello.ulaw' (language 'en')
+  [2026-11-29 08:50:16.514] DTMF[190][C-00000001] channel.c: DTMF begin '1' received on PJSIP/carrier-00000000
+  [2026-11-29 08:50:16.514] DTMF[190][C-00000001] channel.c: DTMF begin ignored '1' on PJSIP/carrier-00000000
+  [2026-11-29 08:50:16.814] DTMF[190][C-00000001] channel.c: DTMF end '1' received on PJSIP/carrier-00000000, duration 293 ms
+  [2026-11-29 08:50:16.814] DTMF[190][C-00000001] channel.c: DTMF end passthrough '1' on PJSIP/carrier-00000000
+  [2026-11-29 08:50:16.814] VERBOSE[190][C-00000001] pbx.c: Executing [700@from-internal:3] Queue("PJSIP/carrier-00000000", "sales,tr,,,30") in new stack
+diagnosis: healthy | layer: none
+  The call did what a user expects: no rule found a failing layer.
+
+static review (pbx/pbxkit/review.py) of the faulty configuration: nothing flagged, this one is only visible at run time
+
+RESULT fault 7 dtmf_inband: PASS (fault call failed: True; diagnosed dtmf_inband/dtmf; fixed call worked: True; after fix healthy)
+
+TOTALS at the PBX over 13 captures: 16 INVITE dialogs, 15 answered with 200 OK, 6002 RTP packets counted
+SUMMARY: 7 of 7 faults diagnosed to the right layer and fixed

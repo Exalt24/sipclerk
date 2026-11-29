@@ -1,0 +1,16 @@
+PBX review tool mutation check: python scripts/pbx_mutation_check.py (pbx/pbxkit/review.py, tests/test_pbx_review.py and tests/test_pbx_review_guards.py)
+run: 2026-11-29, three passes over the same file. Each mutant is one change derived from the file's syntax tree, run in a throwaway copy of the repository.
+
+pass 1 (the 100 test cases written with the tool): 603 mutants, 461 caught, 139 survived, 3 errors.
+  What the survivors were: entries of the default-secret, PIN and catch-all tables that no test named one by one, the words of findings that no test
+  required, thresholds the tests read from the tool's own constants, branches of the route classifier, and one helper nothing called (deleted).
+pass 2 (after tests for each of those): 578 mutants, 540 caught, 38 survived. The tables were still read from the tool inside the tests, so a mutation of a table changed the test too.
+pass 3 (the tables written out in the tests, a check that they equal the tool's, edge tests for each limit, text checks for every finding):
+
+baseline green; 575 mutants on pbx/pbxkit/review.py with 8 workers
+
+575 of 575 mutants caught (572 by a failing test, 2 by a crash at import, 1 by the timeout), 0 survived, 0 errors, in 270s
+
+Five lines carry a `# no-mutate` comment because the change cannot alter behaviour: three function annotations (`str | None`) and two argparse help strings.
+Equivalent code was rewritten instead of excused where that was possible (an `or "false"` default that duplicated the comparison, a
+`split(",", 1)[0]` that equals `partition(",")[0]`, a guard on blank lines that the following `int()` already handled).

@@ -85,17 +85,20 @@ python scripts/sipp_demo.py --out scratch/sipp_run.json  # the committed record 
 
 | Layer | Command | What it covers | Count |
 |---|---|---|---|
-| Unit and property | `pip install -r requirements.txt`, then `python -m pytest` | tenant files, parsers, names in any language, the guard, the state machine (examples plus 160 seeded random calls), storage, retention and access, the outbox, the dialled number and the caller id, the ACK window, route sets, SIP, SDP, RTP, the language model fences, the office hours, and the third round's 59 corpus cases | 4,008 |
+| Unit and property | `pip install -r requirements.txt`, then `python -m pytest` | tenant files, parsers, names in any language, the guard, the state machine (examples plus 160 seeded random calls), storage, retention and access, the outbox, the dialled number and the caller id, the ACK window, route sets, SIP, SDP, RTP, the language model fences, the office hours, and the third round's 59 corpus cases | 4,008 in October, plus the PBX tests below |
 | The line with stand-in models | included in the above | real SIP and RTP over UDP, real voice activity detection and Pipecat, with Whisper and Kokoro replaced: routing, barge-in, silence, keypad, recording consent, transfer and bridge, an abandoned transfer, anonymous callers, a full intake | 18 |
 | Spoken scenarios | `python -m pytest -m voice` | 25 tests over 20 scenarios replayed as WAV through real SIP, Whisper, the model and Kokoro (about 25 minutes; rewrites `docs/voice_suite_run.json`, copy it first) | 25 |
 | Mutation check | `python scripts/mutation_check.py --layer all` | 255 deliberate breaks, one at a time (about 45 minutes), each must fail a named test | 255 distinct rows in three reports (the first holds two superseded ones); 12 of the 101 round 3 reruns and the 26 after the last change are saved, all killed; a round 3 sweep killed 276 of 281, not saved (PROOF section 9) |
+| PBX lab, offline | `python -m pytest tests/test_pbx_*.py` (also in the plain run) | the config review tool (13 rules), generated Asterisk files, dial patterns, capture reader, tone detector, diagnosis of seven faults on real captures | 347 |
+| PBX lab, Docker | `python scripts/pbx_lab.py baseline` and `faults`, or `python -m pytest -m pbx_lab` | Asterisk 22 with SIPp softphones: calls, menu, queue, voicemail mail, recording, CDR, seven faults diagnosed and fixed ([`pbx/`](pbx/README.md)) | 14 |
+| PBX review mutation check | `python scripts/pbx_mutation_check.py` | guards of the review tool broken one at a time from its syntax tree, each must fail a test | 575 of 575 caught ([report](docs/pbx_mutation_report.json)) |
 
 Rows in `scripts/mutants_derived.py` take their edit from the syntax tree, not typed text. The check found seven test gaps (PROOF section 4). One mutant was dropped as equivalent.
 
 ## Limits
 
 - **Carrier number next**. The SIP leg was proven with SIPp and the repo's own test softphone over UDP on one machine. A phone number from Twilio, Telnyx or a LiveKit SIP service is the next step. That is where PSTN behaviour (jitter, loss, comfort noise, caller ID, carrier quirks) gets measured.
-- **The SIP stack is small on purpose**. UDP only. No TLS, REGISTER, digest authentication, SRTP, forking, session timers or REFER. The transfer is a second call bridged by this process. A caller who hangs up before the ACK leaves no record. [`docs/DECISIONS.md`](docs/DECISIONS.md) says why it is not LiveKit, Asterisk or FreeSWITCH. None of those was run.
+- **The SIP stack is small on purpose**. UDP only. No TLS, REGISTER, digest authentication, SRTP, forking, session timers or REFER. The transfer is a second call bridged by this process. A caller who hangs up before the ACK leaves no record. [`docs/DECISIONS.md`](docs/DECISIONS.md) says why the line is not built on LiveKit, Asterisk or FreeSWITCH. Asterisk was run separately as a PBX in [`pbx/`](pbx/README.md), with the line not behind it; LiveKit and FreeSWITCH were not run.
 - **Sample firms, scripted callers**. Two sample firms, scripted callers, text-to-speech voices on both ends of every call, white noise for the noisy line. English only, one speech model.
 - **The guard is keyword rules**. It misses a rewording it was not written for and can fire on an innocent phrase. A caller who says only "my husband is hurt" is not sent to 911. "Someone is attacking me" is not a rule.
 - **The plain readers take answers as heard**. A date answer is stored as heard (a read-back is the next step). A year alone is stored as 30 June. A keyword such as `trust` has an everyday meaning. `No problem` to the recording question turns recording off. A caller who first denies being a client and then says they are one is not handed to a person. [`docs/DECISIONS.md`](docs/DECISIONS.md) and [`docs/LIMITS.md`](docs/LIMITS.md) list each known limit.
@@ -108,7 +111,7 @@ Rows in `scripts/mutants_derived.py` take their edit from the syntax tree, not t
 
 ## Layout
 
-Folder by folder: [`docs/layout.md`](docs/layout.md).
+Folder by folder: [`docs/layout.md`](docs/layout.md). The PBX lab slice: [`pbx/`](pbx/README.md), [`docs/pbx.md`](docs/pbx.md).
 
 ## Stack
 

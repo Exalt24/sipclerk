@@ -1,0 +1,71 @@
+# The PBX lab: Asterisk, a second Asterisk as the carrier stand-in, a mail catcher, a NAT router and softphone containers.
+# Driven by scripts/pbx_lab.py (it renders ${LAB_DIR}). Start by hand: LAB_DIR=$PWD/.lab docker compose up -d
+name: sipclerk-pbx
+
+networks:
+  voice:                                  # the office voice LAN: the PBX, the mail catcher, desk phones
+    ipam: {config: [{subnet: 10.77.10.0/24}]}
+  office:                                 # a private LAN behind the NAT router: two phones (not `internal`: Docker drops frames to the router that are bound for another subnet)
+    ipam: {config: [{subnet: 10.77.20.0/24}]}
+  carrier:                                # the carrier side: the stand-in carrier and the PBX trunk leg
+    internal: true
+    ipam: {config: [{subnet: 10.77.30.0/24}]}
+
+services:
+  mail:
+    image: axllent/mailpit:v1.34.0
+    networks: {voice: {ipv4_address: 10.77.10.30}}
+    ports: ["127.0.0.1:18025:8025"]
+
+  pbx:
+    image: sipclerk-pbx-asterisk
+    cap_add: [NET_ADMIN]                  # for the blackhole route below
+    # The office LAN is private: only the NAT router reaches it. Without this route the Docker host would carry the PBX's
+    # packets to 10.77.20.x directly and a NAT fault could never show.
+    environment: {SMTP_HOST: 10.77.10.30, SMTP_PORT: "1025", BLACKHOLE_NETS: 10.77.20.0/24}
+    volumes:
+      - ${LAB_DIR}/pbx:/lab-conf:ro
+      - ${LAB_DIR}/cap:/cap
+    networks:
+      voice: {ipv4_address: 10.77.10.10}
+      carrier: {ipv4_address: 10.77.30.10}
+    depends_on: [mail]
+
+  carrier:
+    image: sipclerk-pbx-asterisk
+    volumes:
+      - ${LAB_DIR}/carrier:/lab-conf:ro
+      - ./media/tone5s.wav:/var/lib/asterisk/sounds/custom/tone5s.wav:ro
+    networks: {carrier: {ipv4_address: 10.77.30.20}}
+
+  router:                                 # the NAT: masquerades the office LAN toward the voice LAN
+    image: sipclerk-pbx-tools
+    cap_add: [NET_ADMIN]
+    sysctls: {net.ipv4.ip_forward: "1"}
+    volumes:
+      - ${LAB_DIR}/cap:/cap
+    networks:
+      voice: {ipv4_address: 10.77.10.100}
+      office: {ipv4_address: 10.77.20.254}
+    command: ["sh", "-c", "iptables -t nat -A POSTROUTING -s 10.77.20.0/24 ! -d 10.77.20.0/24 -j MASQUERADE && sleep infinity"]
+
+  phones-lan:                             # SIPp softphones on the voice LAN (1001 to 1004)
+    image: sipclerk-pbx-tools
+    volumes: &phone-volumes
+      - ${LAB_DIR}/scn:/scn:ro
+      - ./media:/media:ro
+      - ${LAB_DIR}/out:/out
+      - ${LAB_DIR}/cap:/cap
+    networks: {voice: {ipv4_address: 10.77.10.41}}
+
+  phones-nat:                             # SIPp softphones behind the NAT router (1005, 1006)
+    image: sipclerk-pbx-tools
+    cap_add: [NET_ADMIN]
+    volumes: *phone-volumes
+    networks: {office: {ipv4_address: 10.77.20.51}}
+    command: ["sh", "-c", "ip route replace default via 10.77.20.254 && sleep infinity"]
+
+  carrier-sipp:                           # SIPp as the carrier placing inbound calls
+    image: sipclerk-pbx-tools
+    volumes: *phone-volumes
+    networks: {carrier: {ipv4_address: 10.77.30.21}}

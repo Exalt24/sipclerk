@@ -1,0 +1,9 @@
+{
+  "probe": "ext-1001-1002",
+  "ok": false,
+  "symptom": "Alice dials 1002 and gets a fast busy; the phone says 'not acceptable here'.",
+  "meta": {
+    "caller": "1001",
+    "callee": "1002"
+  }
+}

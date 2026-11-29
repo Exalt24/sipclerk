@@ -1,3 +1,8 @@
 # The SIPp container and anything it runs is read by Linux: keep LF whatever the checkout machine does.
 tools/sipp/** text eol=lf
 * text=auto
+pbx/docker/** text eol=lf
+pbx/conf/** text eol=lf
+pbx/scenarios/** text eol=lf
+pbx/media/** binary
+tests/fixtures/pbx/** -text

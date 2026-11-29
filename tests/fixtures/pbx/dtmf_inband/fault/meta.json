@@ -1,0 +1,8 @@
+{
+  "probe": "ivr-1",
+  "ok": false,
+  "symptom": "A caller presses 1 for sales and the menu waits, then connects them to the operator instead.",
+  "meta": {
+    "digit": "1"
+  }
+}

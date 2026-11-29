@@ -1,0 +1,4 @@
+# <octal mode> <path>, applied by the container entrypoint
+750 /var/spool/asterisk/monitor
+750 /var/spool/asterisk/voicemail
+750 /var/log/asterisk

@@ -1,0 +1,55 @@
+PBX configuration review (python -m pbxkit.review) of the generated baseline and of each fault variant
+
+== baseline ==
+1 finding(s), 0 medium or worse
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+
+== a deliberately bad configuration: default secrets, anonymous endpoint, trunk open to any address, no ACL, catch-all route, world-writable recordings, no jail ==
+12 finding(s), 11 medium or worse
+  CRITICAL PBX001 pjsip.conf [1001]: SIP secret is weak: only 4 characters (minimum 12)
+  CRITICAL PBX001 pjsip.conf [1002]: SIP secret is weak: a common default
+  CRITICAL PBX002 pjsip.conf [anonymous]: an anonymous endpoint accepts calls from unknown senders
+  CRITICAL PBX003 pjsip.conf [carrier]: identify match 0.0.0.0/0 is every address
+  HIGH     PBX003 pjsip.conf [anonymous]: endpoint has no auth and no identify, so nothing proves who is calling
+  HIGH     PBX004 pjsip.conf: no ACL: any address may send SIP to this PBX
+  HIGH     PBX005 fail2ban/jail.local: no fail2ban-style jail: unlimited password guessing
+  HIGH     PBX006 extensions.conf [from-carrier] line 67: catch-all pattern _X. accepts any number
+  HIGH     PBX007 /var/spool/asterisk/monitor: recording directory is world-writable (mode 777)
+  HIGH     PBX010 pjsip.conf [anonymous]: no codec is allowed on this endpoint
+  MEDIUM   PBX009 pjsip.conf [anonymous]: direct_media is on (the PJSIP default), phones behind NAT then try to reach each other
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+
+== fault variant: wrong_secret ==
+1 finding(s), 0 medium or worse
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+
+== fault variant: acl_block ==
+1 finding(s), 0 medium or worse
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+
+== fault variant: no_rtp_symmetric ==
+5 finding(s), 4 medium or worse
+  HIGH     PBX009 pjsip.conf [1005]: NAT endpoint without rtp_symmetric=yes: one-way audio or unreachable phone
+  HIGH     PBX009 pjsip.conf [1005]: NAT endpoint without force_rport=yes: one-way audio or unreachable phone
+  HIGH     PBX009 pjsip.conf [1006]: NAT endpoint without rtp_symmetric=yes: one-way audio or unreachable phone
+  HIGH     PBX009 pjsip.conf [1006]: NAT endpoint without force_rport=yes: one-way audio or unreachable phone
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+
+== fault variant: codec_mismatch ==
+2 finding(s), 1 medium or worse
+  HIGH     PBX010 pjsip.conf [1001]: no codec in common with trunk carrier: calls through it fail with 488
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+
+== fault variant: rtp_firewall ==
+1 finding(s), 0 medium or worse
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+
+== fault variant: dialplan_pattern ==
+2 finding(s), 1 medium or worse
+  HIGH     PBX012 extensions.conf [from-internal]: dialling 92025550123 is routed to blocked, expected trunk
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+
+== fault variant: dtmf_inband ==
+1 finding(s), 0 medium or worse
+  INFO     PBX013 pjsip.conf [transport-udp]: udp signalling is not encrypted and media is not SRTP
+

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<!-- Registers {{USER}} with digest authentication and stays registered for {{HOLD_MS}} ms. A 401 after the credentials,
+     or a 403 for the first request, ends the run with a SIPp failure and the trace shows the PBX's answer. -->
+<scenario name="register {{USER}}">
+  <send retrans="500"><![CDATA[
+REGISTER sip:{{DOMAIN}} SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch];rport
+From: <sip:{{USER}}@{{DOMAIN}}>;tag=[pid]SIPpTag00[call_number]
+To: <sip:{{USER}}@{{DOMAIN}}>
+Call-ID: [call_id]
+CSeq: 1 REGISTER
+Contact: <sip:{{USER}}@[local_ip]:[local_port]>
+Expires: 300
+Max-Forwards: 70
+User-Agent: sipp-phone-{{USER}}
+Content-Length: 0
+
+]]></send>
+  <recv response="401" auth="true"/>
+  <send retrans="500"><![CDATA[
+REGISTER sip:{{DOMAIN}} SIP/2.0
+Via: SIP/2.0/UDP [local_ip]:[local_port];branch=[branch];rport
+From: <sip:{{USER}}@{{DOMAIN}}>;tag=[pid]SIPpTag00[call_number]
+To: <sip:{{USER}}@{{DOMAIN}}>
+Call-ID: [call_id]
+CSeq: 2 REGISTER
+Contact: <sip:{{USER}}@[local_ip]:[local_port]>
+Expires: 300
+Max-Forwards: 70
+User-Agent: sipp-phone-{{USER}}
+[authentication username={{USER}} password={{PASS}}]
+Content-Length: 0
+
+]]></send>
+  <recv response="200"/>
+  <pause milliseconds="{{HOLD_MS}}"/>
+</scenario>

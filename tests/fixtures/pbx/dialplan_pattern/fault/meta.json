@@ -1,0 +1,9 @@
+{
+  "probe": "outbound-92025550123",
+  "ok": false,
+  "symptom": "Alice dials 9 and a ten digit number and hears a recorded refusal instead of the call going out.",
+  "meta": {
+    "rc": 0,
+    "dialled": "92025550123"
+  }
+}

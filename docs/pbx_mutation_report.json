@@ -1,0 +1,4043 @@
+{
+ "target": "pbx/pbxkit/review.py",
+ "tests": [
+  "tests/test_pbx_review.py",
+  "tests/test_pbx_review_guards.py"
+ ],
+ "caught": 575,
+ "by_status": {
+  "KILLED": 572,
+  "CRASHED": 2,
+  "TIMEOUT": 1,
+  "SURVIVED": 0
+ },
+ "total": 575,
+ "errors": 0,
+ "results": [
+  {
+   "line": 431,
+   "mutation": "negate the condition",
+   "code": "if __name__ == \"__main__\":",
+   "status": "CRASHED",
+   "killed_by": ""
+  },
+  {
+   "line": 29,
+   "mutation": "12 -> 13",
+   "code": "MIN_SECRET_LENGTH = 12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abababababab-1001-distinct]"
+  },
+  {
+   "line": 30,
+   "mutation": "4 -> 5",
+   "code": "MIN_PIN_LENGTH = 4",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[1001-equal to the mailbox]"
+  },
+  {
+   "line": 31,
+   "mutation": "8 -> 9",
+   "code": "MIN_ACL_PREFIX = 8             # a permit wider than a /8 is, for this purpose, the whole internet",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_permit_wider_than_a_slash_eight_is_the_whole_internet[10.0.0.0/255.0.0.0-True]"
+  },
+  {
+   "line": 34,
+   "mutation": "5 -> 6",
+   "code": "MAX_CONTACTS_LIMIT = 5",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_unbounded_or_large_max_contacts_is_medium[6]"
+  },
+  {
+   "line": 35,
+   "mutation": "10 -> 11",
+   "code": "MAX_RETRY_LIMIT = 10",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_the_jail_limits_are_ten_attempts_and_ten_minutes_exactly"
+  },
+  {
+   "line": 36,
+   "mutation": "600 -> 601",
+   "code": "MIN_BANTIME = 600",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_the_jail_limits_are_ten_attempts_and_ten_minutes_exactly"
+  },
+  {
+   "line": 38,
+   "mutation": "16 -> 17",
+   "code": "WIDE_PREFIX = 16",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_narrow_identify_match_is_accepted[10.77.30.0/16]"
+  },
+  {
+   "line": 60,
+   "mutation": "negate the condition",
+   "code": "if len(s) < 4:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abcdefghijklmnop-1001-consecutive]"
+  },
+  {
+   "line": 63,
+   "mutation": "return value -> None",
+   "code": "return steps in ({1}, {-1})",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abcdefghijklmnop-1001-consecutive]"
+  },
+  {
+   "line": 69,
+   "mutation": "negate the condition",
+   "code": "if low in COMMON_SECRETS:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 71,
+   "mutation": "negate the condition",
+   "code": "if len(secret) < MIN_SECRET_LENGTH:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 73,
+   "mutation": "negate the condition",
+   "code": "if secret.isdigit():",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 75,
+   "mutation": "negate the condition",
+   "code": "if len(set(secret)) <= 3:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 77,
+   "mutation": "negate the condition",
+   "code": "if _sequential(secret):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 86,
+   "mutation": "negate the condition",
+   "code": "if len(pin) < MIN_PIN_LENGTH:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 88,
+   "mutation": "negate the condition",
+   "code": "if pin == mailbox:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 90,
+   "mutation": "negate the condition",
+   "code": "if len(set(pin)) == 1:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 92,
+   "mutation": "negate the condition",
+   "code": "if _sequential(pin):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 94,
+   "mutation": "negate the condition",
+   "code": "if pin in COMMON_PINS:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 108,
+   "mutation": "return value -> None",
+   "code": "return cfg.of_type(\"endpoint\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 125,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 137,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 160,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 169,
+   "mutation": "negate the condition",
+   "code": "if _endpoints(cfg) and all(cfg.value(e, \"acl\") or cfg.value(e, \"contact_acl\") for e in _endpoints(cfg)):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_acl_section_is_high"
+  },
+  {
+   "line": 171,
+   "mutation": "return value -> None",
+   "code": "return [Finding(\"PBX004\", \"high\", \"pjsip.conf\", \"no ACL: any address may send SIP to this PBX\", \"add a type=ac",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_directory_is_reported_not_crashed"
+  },
+  {
+   "line": 177,
+   "mutation": "negate the condition",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 180,
+   "mutation": "negate the condition",
+   "code": "if not jail.exists():",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 195,
+   "mutation": "negate the condition",
+   "code": "if not ok:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 197,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 215,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 228,
+   "mutation": "return value -> None",
+   "code": "return dirs",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 245,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 260,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 273,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 289,
+   "mutation": "return value -> None",
+   "code": "return allowed",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 305,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 316,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 333,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 340,
+   "mutation": "negate the condition",
+   "code": "if name is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 343,
+   "mutation": "negate the condition",
+   "code": "if \"@carrier\" in apps or \"@trunk\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 345,
+   "mutation": "negate the condition",
+   "code": "if re.search(r\"Playback\\((invalid|ss-noservice)\\)\", apps) and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 347,
+   "mutation": "negate the condition",
+   "code": "if \"Queue(\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 349,
+   "mutation": "negate the condition",
+   "code": "if \"Dial(PJSIP/${EXTEN}\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 351,
+   "mutation": "negate the condition",
+   "code": "if \"VoiceMail(\" in apps and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 353,
+   "mutation": "return value -> None",
+   "code": "return \"other\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 363,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 372,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 383,
+   "mutation": "return value -> None",
+   "code": "return modes",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 387,
+   "mutation": "return value -> None",
+   "code": "return path.read_text(encoding=\"utf-8\") if path.exists() else \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 396,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_secrets(pjsip)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 397,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_anonymous(pjsip)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 398,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_trunk_open(pjsip)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 399,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_acl(pjsip)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 400,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_rate_control(conf_dir)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 401,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_catch_all(pjsip, dial)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 402,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_recording_dir(dial, modes)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 403,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_voicemail(vm)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 404,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_nat_and_media(pjsip)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 405,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_codecs(pjsip)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 406,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_aor_limits(pjsip)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 407,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_routes(dial, expect)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 408,
+   "mutation": "Add= -> Sub=",
+   "code": "out += check_transport(pjsip)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 409,
+   "mutation": "return value -> None",
+   "code": "return sorted(out, key=lambda f: (-f.rank(), f.rule, f.where))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 414,
+   "mutation": "delete the call statement",
+   "code": "ap.add_argument(\"conf_dir\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 415,
+   "mutation": "delete the call statement",
+   "code": "ap.add_argument(\"--fail-on\", choices=SEVERITIES, default=\"medium\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 416,
+   "mutation": "delete the call statement",
+   "code": "ap.add_argument(\"--json\", action=\"store_true\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 421,
+   "mutation": "negate the condition",
+   "code": "if a.json:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_json_is_a_list_of_findings"
+  },
+  {
+   "line": 428,
+   "mutation": "return value -> None",
+   "code": "return 1 if any(f.rank() >= limit for f in findings) else 0",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 431,
+   "mutation": "Eq -> NotEq",
+   "code": "if __name__ == \"__main__\":",
+   "status": "CRASHED",
+   "killed_by": ""
+  },
+  {
+   "line": 432,
+   "mutation": "delete the call statement",
+   "code": "sys.exit(main())",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_the_module_runs_as_a_program"
+  },
+  {
+   "line": 23,
+   "mutation": "string 'info' -> ''",
+   "code": "SEVERITIES = (\"info\", \"low\", \"medium\", \"high\", \"critical\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 23,
+   "mutation": "string 'low' -> ''",
+   "code": "SEVERITIES = (\"info\", \"low\", \"medium\", \"high\", \"critical\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_undeclared_recording_directory_mode_is_low"
+  },
+  {
+   "line": 23,
+   "mutation": "string 'medium' -> ''",
+   "code": "SEVERITIES = (\"info\", \"low\", \"medium\", \"high\", \"critical\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 23,
+   "mutation": "string 'high' -> ''",
+   "code": "SEVERITIES = (\"info\", \"low\", \"medium\", \"high\", \"critical\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_directory_is_reported_not_crashed"
+  },
+  {
+   "line": 23,
+   "mutation": "string 'critical' -> ''",
+   "code": "SEVERITIES = (\"info\", \"low\", \"medium\", \"high\", \"critical\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_one_when_a_secret_is_weak"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'password' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[password-1001-common default]"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'passw0rd' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[passw0rd]"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'secret' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[secret]"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'changeme' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_weak_secret_on_the_endpoint_it_belongs_to"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'changeit' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[changeit]"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'admin' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[admin]"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'administrator' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_a_common_default_of_enough_length_is_still_weak"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'asterisk' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[asterisk]"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'freepbx' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[freepbx]"
+  },
+  {
+   "line": 25,
+   "mutation": "string 'welcome' -> ''",
+   "code": "\"password\", \"passw0rd\", \"secret\", \"changeme\", \"changeit\", \"admin\", \"administrator\", \"asterisk\", \"freepbx\", \"we",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[welcome]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'letmein' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[letmein]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'qwerty' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[qwerty]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'qwertyuiop' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[qwertyuiop]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'default' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[default]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'test' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[test]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'testing' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[testing]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'guest' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[guest]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'user' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[user]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'pbx' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[pbx]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'voip' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[voip]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'sip' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[sip]"
+  },
+  {
+   "line": 26,
+   "mutation": "string 'abc123' -> ''",
+   "code": "\"letmein\", \"qwerty\", \"qwertyuiop\", \"default\", \"test\", \"testing\", \"guest\", \"user\", \"pbx\", \"voip\", \"sip\", \"abc12",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[abc123]"
+  },
+  {
+   "line": 27,
+   "mutation": "string 'trustno1' -> ''",
+   "code": "\"trustno1\", \"iloveyou\", \"p@ssw0rd\", \"unsecurepassword\",",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[trustno1]"
+  },
+  {
+   "line": 27,
+   "mutation": "string 'iloveyou' -> ''",
+   "code": "\"trustno1\", \"iloveyou\", \"p@ssw0rd\", \"unsecurepassword\",",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[iloveyou]"
+  },
+  {
+   "line": 27,
+   "mutation": "string 'p@ssw0rd' -> ''",
+   "code": "\"trustno1\", \"iloveyou\", \"p@ssw0rd\", \"unsecurepassword\",",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[p@ssw0rd]"
+  },
+  {
+   "line": 27,
+   "mutation": "string 'unsecurepassword' -> ''",
+   "code": "\"trustno1\", \"iloveyou\", \"p@ssw0rd\", \"unsecurepassword\",",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_default_is_named_as_one[unsecurepassword]"
+  },
+  {
+   "line": 33,
+   "mutation": "string 'ulaw' -> ''",
+   "code": "ALL_CODECS = (\"ulaw\", \"alaw\", \"g722\", \"gsm\", \"g729\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_allow_all_meets_every_codec[ulaw]"
+  },
+  {
+   "line": 33,
+   "mutation": "string 'alaw' -> ''",
+   "code": "ALL_CODECS = (\"ulaw\", \"alaw\", \"g722\", \"gsm\", \"g729\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_allow_all_meets_every_codec[alaw]"
+  },
+  {
+   "line": 33,
+   "mutation": "string 'g722' -> ''",
+   "code": "ALL_CODECS = (\"ulaw\", \"alaw\", \"g722\", \"gsm\", \"g729\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_allow_all_meets_every_codec[g722]"
+  },
+  {
+   "line": 33,
+   "mutation": "string 'gsm' -> ''",
+   "code": "ALL_CODECS = (\"ulaw\", \"alaw\", \"g722\", \"gsm\", \"g729\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_allow_all_meets_every_codec[gsm]"
+  },
+  {
+   "line": 33,
+   "mutation": "string 'g729' -> ''",
+   "code": "ALL_CODECS = (\"ulaw\", \"alaw\", \"g722\", \"gsm\", \"g729\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_allow_all_meets_every_codec[g729]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_.' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_!' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_!]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_X.' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_X.]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_X!' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_catch_all_spelling_is_flagged[_X!]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_N.' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_N.]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_Z.' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_catch_all_spelling_is_flagged[_Z.]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_[0-9].' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_catch_all_spelling_is_flagged[_[0-9].]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_[0-9a-z*#].' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_[0-9a-z*#].]"
+  },
+  {
+   "line": 37,
+   "mutation": "string '_.!' -> ''",
+   "code": "CATCH_ALL = {\"_.\", \"_!\", \"_X.\", \"_X!\", \"_N.\", \"_Z.\", \"_[0-9].\", \"_[0-9a-z*#].\", \"_.!\"}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_catch_all_spelling_is_flagged[_.!]"
+  },
+  {
+   "line": 55,
+   "mutation": "return value -> None",
+   "code": "return SEVERITIES.index(self.severity)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 60,
+   "mutation": "Lt -> GtE",
+   "code": "if len(s) < 4:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abcdefghijklmnop-1001-consecutive]"
+  },
+  {
+   "line": 63,
+   "mutation": "In -> NotIn",
+   "code": "return steps in ({1}, {-1})",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 69,
+   "mutation": "In -> NotIn",
+   "code": "if low in COMMON_SECRETS:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 70,
+   "mutation": "return value -> None",
+   "code": "return \"a common default\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[password-1001-common default]"
+  },
+  {
+   "line": 71,
+   "mutation": "Lt -> GtE",
+   "code": "if len(secret) < MIN_SECRET_LENGTH:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 72,
+   "mutation": "return value -> None",
+   "code": "return f\"only {len(secret)} characters (minimum {MIN_SECRET_LENGTH})\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_one_when_a_secret_is_weak"
+  },
+  {
+   "line": 74,
+   "mutation": "return value -> None",
+   "code": "return \"digits only\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[1234567890123-1001-digits only]"
+  },
+  {
+   "line": 75,
+   "mutation": "LtE -> Gt",
+   "code": "if len(set(secret)) <= 3:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 76,
+   "mutation": "return value -> None",
+   "code": "return \"uses three or fewer distinct characters\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abababababab-1001-distinct]"
+  },
+  {
+   "line": 78,
+   "mutation": "return value -> None",
+   "code": "return \"a run of consecutive characters\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abcdefghijklmnop-1001-consecutive]"
+  },
+  {
+   "line": 80,
+   "mutation": "negate the condition",
+   "code": "if n and n.lower() in low and len(n) >= 3:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 86,
+   "mutation": "Lt -> GtE",
+   "code": "if len(pin) < MIN_PIN_LENGTH:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 87,
+   "mutation": "return value -> None",
+   "code": "return f\"only {len(pin)} digits\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[123-digits]"
+  },
+  {
+   "line": 88,
+   "mutation": "Eq -> NotEq",
+   "code": "if pin == mailbox:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 89,
+   "mutation": "return value -> None",
+   "code": "return \"equal to the mailbox number\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[1001-equal to the mailbox]"
+  },
+  {
+   "line": 90,
+   "mutation": "Eq -> NotEq",
+   "code": "if len(set(pin)) == 1:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 91,
+   "mutation": "return value -> None",
+   "code": "return \"one digit repeated\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[777777-repeated]"
+  },
+  {
+   "line": 93,
+   "mutation": "return value -> None",
+   "code": "return \"a run of consecutive digits\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[123456-consecutive]"
+  },
+  {
+   "line": 94,
+   "mutation": "In -> NotIn",
+   "code": "if pin in COMMON_PINS:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 95,
+   "mutation": "return value -> None",
+   "code": "return \"a common PIN\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_pin_is_named_as_one[112233]"
+  },
+  {
+   "line": 102,
+   "mutation": "return value -> None",
+   "code": "return ipaddress.ip_network(value.strip().replace(\" \", \"\"), strict=False)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 116,
+   "mutation": "negate the condition",
+   "code": "if cfg.value(s, \"auth_type\", \"userpass\") != \"userpass\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_one_when_a_secret_is_weak"
+  },
+  {
+   "line": 118,
+   "mutation": "negate the condition",
+   "code": "if pw is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 122,
+   "mutation": "negate the condition",
+   "code": "if why:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 131,
+   "mutation": "negate the condition",
+   "code": "if s.name.lower() == \"anonymous\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 135,
+   "mutation": "negate the condition",
+   "code": "if \"anonymous\" in order.lower():",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 145,
+   "mutation": "delete the call statement",
+   "code": "identified.add(endpoint)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 158,
+   "mutation": "negate the condition",
+   "code": "if cfg.value(s, \"auth\") is None and s.name not in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 167,
+   "mutation": "negate the condition",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 169,
+   "mutation": "and <-> or",
+   "code": "if _endpoints(cfg) and all(cfg.value(e, \"acl\") or cfg.value(e, \"contact_acl\") for e in _endpoints(cfg)):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_acl_section_is_high"
+  },
+  {
+   "line": 170,
+   "mutation": "return value -> None",
+   "code": "return []",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_level_acl_on_every_endpoint_is_accepted"
+  },
+  {
+   "line": 176,
+   "mutation": "Div -> Mult",
+   "code": "logger = conf_dir / \"logger.conf\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 177,
+   "mutation": "and <-> or",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_directory_is_reported_not_crashed"
+  },
+  {
+   "line": 178,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX005\", \"medium\", \"logger.conf\", \"no security log channel, so a fail2ban jail has nothing",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_security_log_channel_is_medium"
+  },
+  {
+   "line": 179,
+   "mutation": "Div -> Mult",
+   "code": "jail = conf_dir / \"fail2ban\" / \"jail.local\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 180,
+   "mutation": "remove `not`",
+   "code": "if not jail.exists():",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 181,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", \"no fail2ban-style jail: unlimited password guessi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_jail_file_is_high"
+  },
+  {
+   "line": 182,
+   "mutation": "return value -> None",
+   "code": "return out",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_directory_is_reported_not_crashed"
+  },
+  {
+   "line": 184,
+   "mutation": "False -> True",
+   "code": "ok = False",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_or_disabled_jail_is_high[maxretry = 5-maxretry = 50]"
+  },
+  {
+   "line": 186,
+   "mutation": "negate the condition",
+   "code": "if (s.get(\"enabled\") or \"\").lower() != \"true\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 193,
+   "mutation": "negate the condition",
+   "code": "if retry <= MAX_RETRY_LIMIT and ban >= MIN_BANTIME:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 195,
+   "mutation": "remove `not`",
+   "code": "if not ok:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 196,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", f\"no enabled jail with maxretry <= {MAX_RETRY_LIMI",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_or_disabled_jail_is_high[maxretry = 5-maxretry = 50]"
+  },
+  {
+   "line": 205,
+   "mutation": "negate the condition",
+   "code": "if pjsip.value(e, \"auth\") is None or e.name in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 236,
+   "mutation": "negate the condition",
+   "code": "while probe and mode is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 239,
+   "mutation": "negate the condition",
+   "code": "if mode is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 251,
+   "mutation": "negate the condition",
+   "code": "if s.name in (\"general\", \"zonemessages\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 267,
+   "mutation": "negate the condition",
+   "code": "if cfg.value(s, \"direct_media\", \"yes\") == \"yes\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 269,
+   "mutation": "negate the condition",
+   "code": "if nat:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 297,
+   "mutation": "negate the condition",
+   "code": "if not mine:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 312,
+   "mutation": "negate the condition",
+   "code": "if cfg.value(s, \"contact\") is not None and mc is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 314,
+   "mutation": "negate the condition",
+   "code": "if mc is None or not mc.isdigit() or int(mc) == 0 or int(mc) > MAX_CONTACTS_LIMIT:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 340,
+   "mutation": "Is -> IsNot",
+   "code": "if name is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 341,
+   "mutation": "return value -> None",
+   "code": "return \"none\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_a_number_that_matches_nothing_is_none"
+  },
+  {
+   "line": 343,
+   "mutation": "and <-> or",
+   "code": "if \"@carrier\" in apps or \"@trunk\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 344,
+   "mutation": "return value -> None",
+   "code": "return \"trunk\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 345,
+   "mutation": "and <-> or",
+   "code": "if re.search(r\"Playback\\((invalid|ss-noservice)\\)\", apps) and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_baseline_routes_match_the_expected_classes"
+  },
+  {
+   "line": 346,
+   "mutation": "return value -> None",
+   "code": "return \"blocked\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 347,
+   "mutation": "In -> NotIn",
+   "code": "if \"Queue(\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 348,
+   "mutation": "return value -> None",
+   "code": "return \"queue\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_baseline_routes_match_the_expected_classes"
+  },
+  {
+   "line": 349,
+   "mutation": "In -> NotIn",
+   "code": "if \"Dial(PJSIP/${EXTEN}\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 350,
+   "mutation": "return value -> None",
+   "code": "return \"endpoint\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 351,
+   "mutation": "and <-> or",
+   "code": "if \"VoiceMail(\" in apps and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 352,
+   "mutation": "return value -> None",
+   "code": "return \"voicemail\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 353,
+   "mutation": "string 'other' -> ''",
+   "code": "return \"other\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 356,
+   "mutation": "string 'from-internal' -> ''",
+   "code": "def check_routes(dial: Config, expect: tuple[tuple[str, str], ...], context: str = \"from-internal\") -> list[Fi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 360,
+   "mutation": "negate the condition",
+   "code": "if got != want:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 370,
+   "mutation": "negate the condition",
+   "code": "if proto in (\"udp\", \"tcp\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 387,
+   "mutation": "negate the condition",
+   "code": "return path.read_text(encoding=\"utf-8\") if path.exists() else \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 419,
+   "mutation": "negate the condition",
+   "code": "expect = tuple(tuple(x.partition(\"=\")[::2]) for x in a.expect) if a.expect else DEFAULT_EXPECT",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_custom_expectations_on_the_command_line"
+  },
+  {
+   "line": 428,
+   "mutation": "negate the condition",
+   "code": "return 1 if any(f.rank() >= limit for f in findings) else 0",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 431,
+   "mutation": "string '__main__' -> ''",
+   "code": "if __name__ == \"__main__\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_the_module_runs_as_a_program"
+  },
+  {
+   "line": 32,
+   "mutation": "string '112233' -> ''",
+   "code": "COMMON_PINS = frozenset({\"112233\", \"121212\", \"123123\", \"159753\"})",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_pin_is_named_as_one[112233]"
+  },
+  {
+   "line": 32,
+   "mutation": "string '121212' -> ''",
+   "code": "COMMON_PINS = frozenset({\"112233\", \"121212\", \"123123\", \"159753\"})",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_pin_is_named_as_one[121212]"
+  },
+  {
+   "line": 32,
+   "mutation": "string '123123' -> ''",
+   "code": "COMMON_PINS = frozenset({\"112233\", \"121212\", \"123123\", \"159753\"})",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_pin_is_named_as_one[123123]"
+  },
+  {
+   "line": 32,
+   "mutation": "string '159753' -> ''",
+   "code": "COMMON_PINS = frozenset({\"112233\", \"121212\", \"123123\", \"159753\"})",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_pin_is_named_as_one[159753]"
+  },
+  {
+   "line": 40,
+   "mutation": "string '92025550123' -> ''",
+   "code": "(\"92025550123\", \"trunk\"),",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 40,
+   "mutation": "string 'trunk' -> ''",
+   "code": "(\"92025550123\", \"trunk\"),",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 41,
+   "mutation": "string '9011442071234567' -> ''",
+   "code": "(\"9011442071234567\", \"blocked\"),",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 41,
+   "mutation": "string 'blocked' -> ''",
+   "code": "(\"9011442071234567\", \"blocked\"),",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 42,
+   "mutation": "string '1002' -> ''",
+   "code": "(\"1002\", \"endpoint\"),",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 42,
+   "mutation": "string 'endpoint' -> ''",
+   "code": "(\"1002\", \"endpoint\"),",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 46,
+   "mutation": "True -> False",
+   "code": "@dataclass(frozen=True)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_finding_cannot_be_changed_after_it_is_made"
+  },
+  {
+   "line": 60,
+   "mutation": "4 -> 5",
+   "code": "if len(s) < 4:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[1234-consecutive]"
+  },
+  {
+   "line": 61,
+   "mutation": "False -> True",
+   "code": "return False",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_sequential_needs_four_characters"
+  },
+  {
+   "line": 62,
+   "mutation": "Sub -> Add",
+   "code": "steps = {ord(b) - ord(a) for a, b in zip(s, s[1:])}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abcdefghijklmnop-1001-consecutive]"
+  },
+  {
+   "line": 70,
+   "mutation": "string 'a common default' -> ''",
+   "code": "return \"a common default\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[password-1001-common default]"
+  },
+  {
+   "line": 74,
+   "mutation": "string 'digits only' -> ''",
+   "code": "return \"digits only\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[1234567890123-1001-digits only]"
+  },
+  {
+   "line": 75,
+   "mutation": "3 -> 4",
+   "code": "if len(set(secret)) <= 3:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_three_distinct_characters_are_weak_and_four_are_not"
+  },
+  {
+   "line": 76,
+   "mutation": "string 'uses three or fewer dist' -> ''",
+   "code": "return \"uses three or fewer distinct characters\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abababababab-1001-distinct]"
+  },
+  {
+   "line": 78,
+   "mutation": "string 'a run of consecutive cha' -> ''",
+   "code": "return \"a run of consecutive characters\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abcdefghijklmnop-1001-consecutive]"
+  },
+  {
+   "line": 80,
+   "mutation": "and <-> or",
+   "code": "if n and n.lower() in low and len(n) >= 3:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 81,
+   "mutation": "return value -> None",
+   "code": "return f\"contains the user name {n!r}\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[zz1001zzQx9vK2mLp-1001-user name]"
+  },
+  {
+   "line": 89,
+   "mutation": "string 'equal to the mailbox num' -> ''",
+   "code": "return \"equal to the mailbox number\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[1001-equal to the mailbox]"
+  },
+  {
+   "line": 90,
+   "mutation": "1 -> 2",
+   "code": "if len(set(pin)) == 1:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[777777-repeated]"
+  },
+  {
+   "line": 91,
+   "mutation": "string 'one digit repeated' -> ''",
+   "code": "return \"one digit repeated\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[777777-repeated]"
+  },
+  {
+   "line": 93,
+   "mutation": "string 'a run of consecutive dig' -> ''",
+   "code": "return \"a run of consecutive digits\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[123456-consecutive]"
+  },
+  {
+   "line": 95,
+   "mutation": "string 'a common PIN' -> ''",
+   "code": "return \"a common PIN\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_common_pin_is_named_as_one[112233]"
+  },
+  {
+   "line": 108,
+   "mutation": "string 'endpoint' -> ''",
+   "code": "return cfg.of_type(\"endpoint\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_endpoint_is_critical"
+  },
+  {
+   "line": 113,
+   "mutation": "string 'auth' -> ''",
+   "code": "for s in cfg.of_type(\"auth\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_one_when_a_secret_is_weak"
+  },
+  {
+   "line": 115,
+   "mutation": "and <-> or",
+   "code": "user = cfg.value(s, \"username\") or s.name",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_secret_is_checked_against_the_username_when_it_differs_from_the_section"
+  },
+  {
+   "line": 116,
+   "mutation": "NotEq -> Eq",
+   "code": "if cfg.value(s, \"auth_type\", \"userpass\") != \"userpass\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_one_when_a_secret_is_weak"
+  },
+  {
+   "line": 118,
+   "mutation": "Is -> IsNot",
+   "code": "if pw is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 119,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX001\", \"high\", f\"pjsip.conf [{s.name}]\", \"auth section without a password\", \"set a long ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_auth_section_without_password_is_flagged"
+  },
+  {
+   "line": 123,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX001\", \"critical\" if pw.lower() in COMMON_SECRETS or pw == user or pw.isdigit() else \"hi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_one_when_a_secret_is_weak"
+  },
+  {
+   "line": 131,
+   "mutation": "Eq -> NotEq",
+   "code": "if s.name.lower() == \"anonymous\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 132,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{s.name}]\", \"an anonymous endpoint accepts calls from u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_endpoint_is_critical"
+  },
+  {
+   "line": 133,
+   "mutation": "string 'global' -> ''",
+   "code": "for g in cfg.of_type(\"global\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_in_identifier_order_is_critical"
+  },
+  {
+   "line": 134,
+   "mutation": "and <-> or",
+   "code": "order = cfg.value(g, \"endpoint_identifier_order\", \"\") or \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_in_identifier_order_is_critical"
+  },
+  {
+   "line": 135,
+   "mutation": "In -> NotIn",
+   "code": "if \"anonymous\" in order.lower():",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 136,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{g.name}]\", \"endpoint_identifier_order includes anonymo",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_in_identifier_order_is_critical"
+  },
+  {
+   "line": 143,
+   "mutation": "string 'identify' -> ''",
+   "code": "for s in cfg.of_type(\"identify\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 144,
+   "mutation": "and <-> or",
+   "code": "endpoint = cfg.value(s, \"endpoint\") or \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 158,
+   "mutation": "and <-> or",
+   "code": "if cfg.value(s, \"auth\") is None and s.name not in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 159,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", \"endpoint has no auth and no identify, so nothi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_with_neither_auth_nor_identify_is_flagged"
+  },
+  {
+   "line": 164,
+   "mutation": "string 'acl' -> ''",
+   "code": "for s in cfg.of_type(\"acl\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 167,
+   "mutation": "and <-> or",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_acl_that_permits_everything_counts_as_missing"
+  },
+  {
+   "line": 168,
+   "mutation": "return value -> None",
+   "code": "return []",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 176,
+   "mutation": "string 'logger.conf' -> ''",
+   "code": "logger = conf_dir / \"logger.conf\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 177,
+   "mutation": "remove `not`",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 177,
+   "mutation": "remove `not`",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 179,
+   "mutation": "Div -> Mult",
+   "code": "jail = conf_dir / \"fail2ban\" / \"jail.local\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 179,
+   "mutation": "string 'jail.local' -> ''",
+   "code": "jail = conf_dir / \"fail2ban\" / \"jail.local\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 186,
+   "mutation": "NotEq -> Eq",
+   "code": "if (s.get(\"enabled\") or \"\").lower() != \"true\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 193,
+   "mutation": "and <-> or",
+   "code": "if retry <= MAX_RETRY_LIMIT and ban >= MIN_BANTIME:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_or_disabled_jail_is_high[maxretry = 5-maxretry = 50]"
+  },
+  {
+   "line": 205,
+   "mutation": "and <-> or",
+   "code": "if pjsip.value(e, \"auth\") is None or e.name in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_an_authenticated_endpoint_that_is_also_matched_by_address_makes_its_context_exposed"
+  },
+  {
+   "line": 206,
+   "mutation": "delete the call statement",
+   "code": "unauth_contexts.add(pjsip.value(e, \"context\") or \"default\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 209,
+   "mutation": "negate the condition",
+   "code": "if key != \"exten\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 212,
+   "mutation": "negate the condition",
+   "code": "if name.replace(\" \", \"\") in CATCH_ALL:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 236,
+   "mutation": "and <-> or",
+   "code": "while probe and mode is None:",
+   "status": "TIMEOUT",
+   "killed_by": ""
+  },
+  {
+   "line": 239,
+   "mutation": "Is -> IsNot",
+   "code": "if mode is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 240,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX007\", \"low\", d, \"recording directory has no declared mode\", \"declare it in modes.txt wi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_undeclared_recording_directory_mode_is_low"
+  },
+  {
+   "line": 241,
+   "mutation": "negate the condition",
+   "code": "elif mode & 0o002:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 251,
+   "mutation": "In -> NotIn",
+   "code": "if s.name in (\"general\", \"zonemessages\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 255,
+   "mutation": "negate the condition",
+   "code": "if not pin:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_voicemail_pin_equal_to_the_mailbox"
+  },
+  {
+   "line": 258,
+   "mutation": "negate the condition",
+   "code": "if why:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 266,
+   "mutation": "and <-> or",
+   "code": "nat = cfg.value(s, \"rewrite_contact\") == \"yes\" or any(\"nat\" in t.lower() for sec in cfg.chain(s) for t in sec.",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_nat_endpoint_without_rewrite_contact_is_high"
+  },
+  {
+   "line": 267,
+   "mutation": "Eq -> NotEq",
+   "code": "if cfg.value(s, \"direct_media\", \"yes\") == \"yes\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 268,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX009\", \"medium\", f\"pjsip.conf [{s.name}]\", \"direct_media is on (the PJSIP default), phon",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_direct_media_left_at_the_pjsip_default_is_medium"
+  },
+  {
+   "line": 280,
+   "mutation": "negate the condition",
+   "code": "if k == \"disallow\" and v.strip() == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 297,
+   "mutation": "remove `not`",
+   "code": "if not mine:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 298,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", \"no codec is allowed on this endpoint\", \"allow ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_with_no_codec_at_all_is_high"
+  },
+  {
+   "line": 301,
+   "mutation": "negate the condition",
+   "code": "if t is s:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 303,
+   "mutation": "negate the condition",
+   "code": "if not mine & _codecs(cfg, t):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 310,
+   "mutation": "string 'aor' -> ''",
+   "code": "for s in cfg.of_type(\"aor\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_unbounded_or_large_max_contacts_is_medium[0]"
+  },
+  {
+   "line": 312,
+   "mutation": "and <-> or",
+   "code": "if cfg.value(s, \"contact\") is not None and mc is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_unset_max_contacts_is_medium"
+  },
+  {
+   "line": 314,
+   "mutation": "and <-> or",
+   "code": "if mc is None or not mc.isdigit() or int(mc) == 0 or int(mc) > MAX_CONTACTS_LIMIT:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_unbounded_or_large_max_contacts_is_medium[0]"
+  },
+  {
+   "line": 315,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX011\", \"medium\", f\"pjsip.conf [{s.name}]\", f\"max_contacts is {mc or 'unset'}: any number",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_unbounded_or_large_max_contacts_is_medium[0]"
+  },
+  {
+   "line": 325,
+   "mutation": "negate the condition",
+   "code": "if key == \"exten\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 341,
+   "mutation": "string 'none' -> ''",
+   "code": "return \"none\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_a_number_that_matches_nothing_is_none"
+  },
+  {
+   "line": 343,
+   "mutation": "In -> NotIn",
+   "code": "if \"@carrier\" in apps or \"@trunk\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 343,
+   "mutation": "In -> NotIn",
+   "code": "if \"@carrier\" in apps or \"@trunk\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 344,
+   "mutation": "string 'trunk' -> ''",
+   "code": "return \"trunk\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 345,
+   "mutation": "NotIn -> In",
+   "code": "if re.search(r\"Playback\\((invalid|ss-noservice)\\)\", apps) and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 346,
+   "mutation": "string 'blocked' -> ''",
+   "code": "return \"blocked\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 347,
+   "mutation": "string 'Queue(' -> ''",
+   "code": "if \"Queue(\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 348,
+   "mutation": "string 'queue' -> ''",
+   "code": "return \"queue\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_baseline_routes_match_the_expected_classes"
+  },
+  {
+   "line": 349,
+   "mutation": "string 'Dial(PJSIP/${EXTEN}' -> ''",
+   "code": "if \"Dial(PJSIP/${EXTEN}\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 350,
+   "mutation": "string 'endpoint' -> ''",
+   "code": "return \"endpoint\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 351,
+   "mutation": "In -> NotIn",
+   "code": "if \"VoiceMail(\" in apps and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 351,
+   "mutation": "NotIn -> In",
+   "code": "if \"VoiceMail(\" in apps and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 352,
+   "mutation": "string 'voicemail' -> ''",
+   "code": "return \"voicemail\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 360,
+   "mutation": "NotEq -> Eq",
+   "code": "if got != want:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 362,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX012\", sev, f\"extensions.conf [{context}]\", f\"dialling {number} is routed to {got}, expe",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_the_one_digit_short_pattern_sends_a_ten_digit_number_to_the_refusal"
+  },
+  {
+   "line": 368,
+   "mutation": "string 'transport' -> ''",
+   "code": "for s in cfg.of_type(\"transport\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 370,
+   "mutation": "In -> NotIn",
+   "code": "if proto in (\"udp\", \"tcp\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 371,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX013\", \"info\", f\"pjsip.conf [{s.name}]\", f\"{proto} signalling is not encrypted and media",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 414,
+   "mutation": "string 'conf_dir' -> ''",
+   "code": "ap.add_argument(\"conf_dir\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 415,
+   "mutation": "string '--fail-on' -> ''",
+   "code": "ap.add_argument(\"--fail-on\", choices=SEVERITIES, default=\"medium\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 416,
+   "mutation": "string '--json' -> ''",
+   "code": "ap.add_argument(\"--json\", action=\"store_true\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 428,
+   "mutation": "1 -> 2",
+   "code": "return 1 if any(f.rank() >= limit for f in findings) else 0",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_fail_on_info_exits_one_on_the_baseline"
+  },
+  {
+   "line": 428,
+   "mutation": "0 -> 1",
+   "code": "return 1 if any(f.rank() >= limit for f in findings) else 0",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 80,
+   "mutation": "In -> NotIn",
+   "code": "if n and n.lower() in low and len(n) >= 3:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 80,
+   "mutation": "GtE -> Lt",
+   "code": "if n and n.lower() in low and len(n) >= 3:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[zz1001zzQx9vK2mLp-1001-user name]"
+  },
+  {
+   "line": 114,
+   "mutation": "string 'password' -> ''",
+   "code": "pw = cfg.value(s, \"password\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 116,
+   "mutation": "string 'userpass' -> ''",
+   "code": "if cfg.value(s, \"auth_type\", \"userpass\") != \"userpass\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_one_when_a_secret_is_weak"
+  },
+  {
+   "line": 131,
+   "mutation": "string 'anonymous' -> ''",
+   "code": "if s.name.lower() == \"anonymous\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_endpoint_is_critical"
+  },
+  {
+   "line": 135,
+   "mutation": "string 'anonymous' -> ''",
+   "code": "if \"anonymous\" in order.lower():",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 146,
+   "mutation": "string 'match' -> ''",
+   "code": "for m in cfg.values(s, \"match\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[0.0.0.0/0-critical]"
+  },
+  {
+   "line": 149,
+   "mutation": "negate the condition",
+   "code": "if net is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[0.0.0.0/0-critical]"
+  },
+  {
+   "line": 153,
+   "mutation": "negate the condition",
+   "code": "if net.prefixlen == 0:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 158,
+   "mutation": "Is -> IsNot",
+   "code": "if cfg.value(s, \"auth\") is None and s.name not in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 158,
+   "mutation": "NotIn -> In",
+   "code": "if cfg.value(s, \"auth\") is None and s.name not in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 165,
+   "mutation": "string 'deny' -> ''",
+   "code": "denies = cfg.values(s, \"deny\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 171,
+   "mutation": "string 'PBX004' -> ''",
+   "code": "return [Finding(\"PBX004\", \"high\", \"pjsip.conf\", \"no ACL: any address may send SIP to this PBX\", \"add a type=ac",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_acl_section_is_high"
+  },
+  {
+   "line": 171,
+   "mutation": "string 'high' -> ''",
+   "code": "return [Finding(\"PBX004\", \"high\", \"pjsip.conf\", \"no ACL: any address may send SIP to this PBX\", \"add a type=ac",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_directory_is_reported_not_crashed"
+  },
+  {
+   "line": 171,
+   "mutation": "string 'pjsip.conf' -> ''",
+   "code": "return [Finding(\"PBX004\", \"high\", \"pjsip.conf\", \"no ACL: any address may send SIP to this PBX\", \"add a type=ac",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no acl]"
+  },
+  {
+   "line": 171,
+   "mutation": "string 'no ACL: any address may ' -> ''",
+   "code": "return [Finding(\"PBX004\", \"high\", \"pjsip.conf\", \"no ACL: any address may send SIP to this PBX\", \"add a type=ac",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no acl]"
+  },
+  {
+   "line": 171,
+   "mutation": "string 'add a type=acl section t' -> ''",
+   "code": "return [Finding(\"PBX004\", \"high\", \"pjsip.conf\", \"no ACL: any address may send SIP to this PBX\", \"add a type=ac",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no acl]"
+  },
+  {
+   "line": 179,
+   "mutation": "string 'fail2ban' -> ''",
+   "code": "jail = conf_dir / \"fail2ban\" / \"jail.local\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 186,
+   "mutation": "string 'true' -> ''",
+   "code": "if (s.get(\"enabled\") or \"\").lower() != \"true\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 193,
+   "mutation": "LtE -> Gt",
+   "code": "if retry <= MAX_RETRY_LIMIT and ban >= MIN_BANTIME:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 193,
+   "mutation": "GtE -> Lt",
+   "code": "if retry <= MAX_RETRY_LIMIT and ban >= MIN_BANTIME:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 194,
+   "mutation": "True -> False",
+   "code": "ok = True",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 203,
+   "mutation": "string 'endpoint' -> ''",
+   "code": "identified = {pjsip.value(s, \"endpoint\") for s in pjsip.of_type(\"identify\")}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_an_authenticated_endpoint_that_is_also_matched_by_address_makes_its_context_exposed"
+  },
+  {
+   "line": 205,
+   "mutation": "Is -> IsNot",
+   "code": "if pjsip.value(e, \"auth\") is None or e.name in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_internal_context_is_medium"
+  },
+  {
+   "line": 205,
+   "mutation": "In -> NotIn",
+   "code": "if pjsip.value(e, \"auth\") is None or e.name in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_internal_context_is_medium"
+  },
+  {
+   "line": 209,
+   "mutation": "NotEq -> Eq",
+   "code": "if key != \"exten\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 212,
+   "mutation": "In -> NotIn",
+   "code": "if name.replace(\" \", \"\") in CATCH_ALL:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 214,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX006\", sev, f\"extensions.conf [{ctx.name}] line {line}\", f\"catch-all pattern {name} acce",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 220,
+   "mutation": "Eq -> NotEq",
+   "code": "glob = {k: v for s in dial.sections if s.name == \"globals\" for k, v, _ in s.items}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[777-high]"
+  },
+  {
+   "line": 226,
+   "mutation": "negate the condition",
+   "code": "if path.startswith(\"/\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[777-high]"
+  },
+  {
+   "line": 236,
+   "mutation": "Is -> IsNot",
+   "code": "while probe and mode is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 238,
+   "mutation": "negate the condition",
+   "code": "probe = probe.rsplit(\"/\", 1)[0] if \"/\" in probe.strip(\"/\") else \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_a_parent_directory_mode_applies_to_the_recording_directory"
+  },
+  {
+   "line": 241,
+   "mutation": "BitAnd -> BitOr",
+   "code": "elif mode & 0o002:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 242,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX007\", \"high\", d, f\"recording directory is world-writable (mode {mode:o})\", \"chmod 750 a",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[777-high]"
+  },
+  {
+   "line": 243,
+   "mutation": "negate the condition",
+   "code": "elif mode & 0o004:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 255,
+   "mutation": "remove `not`",
+   "code": "if not pin:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_voicemail_pin_equal_to_the_mailbox"
+  },
+  {
+   "line": 259,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX008\", \"medium\", f\"voicemail.conf [{s.name}] {key}\", f\"voicemail PIN is weak: {why}\", \"u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_voicemail_pin_equal_to_the_mailbox"
+  },
+  {
+   "line": 266,
+   "mutation": "Eq -> NotEq",
+   "code": "nat = cfg.value(s, \"rewrite_contact\") == \"yes\" or any(\"nat\" in t.lower() for sec in cfg.chain(s) for t in sec.",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 267,
+   "mutation": "string 'yes' -> ''",
+   "code": "if cfg.value(s, \"direct_media\", \"yes\") == \"yes\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_direct_media_left_at_the_pjsip_default_is_medium"
+  },
+  {
+   "line": 271,
+   "mutation": "negate the condition",
+   "code": "if cfg.value(s, opt) != \"yes\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 280,
+   "mutation": "and <-> or",
+   "code": "if k == \"disallow\" and v.strip() == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_allow_all_counts_as_every_codec"
+  },
+  {
+   "line": 282,
+   "mutation": "negate the condition",
+   "code": "elif k == \"allow\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 294,
+   "mutation": "and <-> or",
+   "code": "trunks = [s for s in _endpoints(cfg) if cfg.value(s, \"auth\") is None and _codecs(cfg, s)]",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_only_the_endpoint_without_a_shared_codec_is_named"
+  },
+  {
+   "line": 301,
+   "mutation": "Is -> IsNot",
+   "code": "if t is s:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 303,
+   "mutation": "remove `not`",
+   "code": "if not mine & _codecs(cfg, t):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 304,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", f\"no codec in common with trunk {t.name}: calls",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 311,
+   "mutation": "string 'max_contacts' -> ''",
+   "code": "mc = cfg.value(s, \"max_contacts\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 312,
+   "mutation": "IsNot -> Is",
+   "code": "if cfg.value(s, \"contact\") is not None and mc is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 312,
+   "mutation": "Is -> IsNot",
+   "code": "if cfg.value(s, \"contact\") is not None and mc is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 314,
+   "mutation": "Is -> IsNot",
+   "code": "if mc is None or not mc.isdigit() or int(mc) == 0 or int(mc) > MAX_CONTACTS_LIMIT:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 314,
+   "mutation": "remove `not`",
+   "code": "if mc is None or not mc.isdigit() or int(mc) == 0 or int(mc) > MAX_CONTACTS_LIMIT:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 314,
+   "mutation": "Eq -> NotEq",
+   "code": "if mc is None or not mc.isdigit() or int(mc) == 0 or int(mc) > MAX_CONTACTS_LIMIT:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 314,
+   "mutation": "Gt -> LtE",
+   "code": "if mc is None or not mc.isdigit() or int(mc) == 0 or int(mc) > MAX_CONTACTS_LIMIT:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 325,
+   "mutation": "Eq -> NotEq",
+   "code": "if key == \"exten\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 329,
+   "mutation": "delete the call statement",
+   "code": "out.setdefault(ctx.name, {}).setdefault(cur, []).append((prio.strip(), app.strip()))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 330,
+   "mutation": "negate the condition",
+   "code": "elif key == \"same\" and cur is not None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 343,
+   "mutation": "string '@carrier' -> ''",
+   "code": "if \"@carrier\" in apps or \"@trunk\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 343,
+   "mutation": "string '@trunk' -> ''",
+   "code": "if \"@carrier\" in apps or \"@trunk\" in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 345,
+   "mutation": "string 'Playback\\\\((invalid|ss-no' -> ''",
+   "code": "if re.search(r\"Playback\\((invalid|ss-noservice)\\)\", apps) and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_baseline_routes_match_the_expected_classes"
+  },
+  {
+   "line": 345,
+   "mutation": "string 'Dial(' -> ''",
+   "code": "if re.search(r\"Playback\\((invalid|ss-noservice)\\)\", apps) and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 351,
+   "mutation": "string 'VoiceMail(' -> ''",
+   "code": "if \"VoiceMail(\" in apps and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_route_that_only_hangs_up_is_neither_voicemail_nor_a_dial"
+  },
+  {
+   "line": 351,
+   "mutation": "string 'Dial(' -> ''",
+   "code": "if \"VoiceMail(\" in apps and \"Dial(\" not in apps:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_voicemail_only_route_and_a_dial_plus_voicemail_route_are_told_apart"
+  },
+  {
+   "line": 361,
+   "mutation": "negate the condition",
+   "code": "sev = \"critical\" if (want == \"blocked\" and got == \"trunk\") else \"high\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_international_routed_to_the_trunk_is_critical"
+  },
+  {
+   "line": 369,
+   "mutation": "string 'protocol' -> ''",
+   "code": "proto = cfg.value(s, \"protocol\", \"udp\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_tls_transport_is_not_reported"
+  },
+  {
+   "line": 369,
+   "mutation": "string 'udp' -> ''",
+   "code": "proto = cfg.value(s, \"protocol\", \"udp\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_transport_without_a_protocol_is_udp"
+  },
+  {
+   "line": 391,
+   "mutation": "Div -> Mult",
+   "code": "pjsip = parse(_read(conf_dir / \"pjsip.conf\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 392,
+   "mutation": "Div -> Mult",
+   "code": "dial = parse(_read(conf_dir / \"extensions.conf\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 393,
+   "mutation": "Div -> Mult",
+   "code": "vm = parse(_read(conf_dir / \"voicemail.conf\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 394,
+   "mutation": "Div -> Mult",
+   "code": "modes = parse_modes(_read(conf_dir / \"modes.txt\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 415,
+   "mutation": "string 'medium' -> ''",
+   "code": "ap.add_argument(\"--fail-on\", choices=SEVERITIES, default=\"medium\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 416,
+   "mutation": "string 'store_true' -> ''",
+   "code": "ap.add_argument(\"--json\", action=\"store_true\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 63,
+   "mutation": "1 -> 2",
+   "code": "return steps in ({1}, {-1})",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abcdefghijklmnop-1001-consecutive]"
+  },
+  {
+   "line": 80,
+   "mutation": "3 -> 4",
+   "code": "if n and n.lower() in low and len(n) >= 3:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_three_letter_user_name_inside_the_secret_counts_but_two_letters_do_not"
+  },
+  {
+   "line": 102,
+   "mutation": "False -> True",
+   "code": "return ipaddress.ip_network(value.strip().replace(\" \", \"\"), strict=False)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[10.77.0.0/15-high]"
+  },
+  {
+   "line": 115,
+   "mutation": "string 'username' -> ''",
+   "code": "user = cfg.value(s, \"username\") or s.name",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_secret_is_checked_against_the_username_when_it_differs_from_the_section"
+  },
+  {
+   "line": 116,
+   "mutation": "string 'auth_type' -> ''",
+   "code": "if cfg.value(s, \"auth_type\", \"userpass\") != \"userpass\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_an_auth_type_other_than_userpass_is_not_judged_as_a_password"
+  },
+  {
+   "line": 116,
+   "mutation": "string 'userpass' -> ''",
+   "code": "if cfg.value(s, \"auth_type\", \"userpass\") != \"userpass\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_missing_auth_type_means_userpass"
+  },
+  {
+   "line": 134,
+   "mutation": "string 'endpoint_identifier_orde' -> ''",
+   "code": "order = cfg.value(g, \"endpoint_identifier_order\", \"\") or \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_in_identifier_order_is_critical"
+  },
+  {
+   "line": 144,
+   "mutation": "string 'endpoint' -> ''",
+   "code": "endpoint = cfg.value(s, \"endpoint\") or \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 149,
+   "mutation": "Is -> IsNot",
+   "code": "if net is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[0.0.0.0/0-critical]"
+  },
+  {
+   "line": 150,
+   "mutation": "negate the condition",
+   "code": "if part.strip() in (\"*\", \"any\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[*-critical]"
+  },
+  {
+   "line": 153,
+   "mutation": "Eq -> NotEq",
+   "code": "if net.prefixlen == 0:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 154,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX003\", \"critical\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()} is every ad",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[0.0.0.0/0-critical]"
+  },
+  {
+   "line": 155,
+   "mutation": "negate the condition",
+   "code": "elif net.version == 4 and net.prefixlen < WIDE_PREFIX:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 169,
+   "mutation": "and <-> or",
+   "code": "if _endpoints(cfg) and all(cfg.value(e, \"acl\") or cfg.value(e, \"contact_acl\") for e in _endpoints(cfg)):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_level_acl_on_every_endpoint_is_accepted"
+  },
+  {
+   "line": 178,
+   "mutation": "string 'PBX005' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"medium\", \"logger.conf\", \"no security log channel, so a fail2ban jail has nothing",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_security_log_channel_is_medium"
+  },
+  {
+   "line": 178,
+   "mutation": "string 'medium' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"medium\", \"logger.conf\", \"no security log channel, so a fail2ban jail has nothing",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_directory_is_reported_not_crashed"
+  },
+  {
+   "line": 178,
+   "mutation": "string 'logger.conf' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"medium\", \"logger.conf\", \"no security log channel, so a fail2ban jail has nothing",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no security log]"
+  },
+  {
+   "line": 178,
+   "mutation": "string 'no security log channel,' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"medium\", \"logger.conf\", \"no security log channel, so a fail2ban jail has nothing",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no security log]"
+  },
+  {
+   "line": 178,
+   "mutation": "string 'add `security => securit' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"medium\", \"logger.conf\", \"no security log channel, so a fail2ban jail has nothing",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no security log]"
+  },
+  {
+   "line": 181,
+   "mutation": "string 'PBX005' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", \"no fail2ban-style jail: unlimited password guessi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_jail_file_is_high"
+  },
+  {
+   "line": 181,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", \"no fail2ban-style jail: unlimited password guessi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_directory_is_reported_not_crashed"
+  },
+  {
+   "line": 181,
+   "mutation": "string 'fail2ban/jail.local' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", \"no fail2ban-style jail: unlimited password guessi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no jail]"
+  },
+  {
+   "line": 181,
+   "mutation": "string 'no fail2ban-style jail: ' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", \"no fail2ban-style jail: unlimited password guessi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_jail_file_is_high"
+  },
+  {
+   "line": 181,
+   "mutation": "string 'ship a jail on the secur' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", \"no fail2ban-style jail: unlimited password guessi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no jail]"
+  },
+  {
+   "line": 189,
+   "mutation": "and <-> or",
+   "code": "retry = int(s.get(\"maxretry\") or \"\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 196,
+   "mutation": "string 'PBX005' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", f\"no enabled jail with maxretry <= {MAX_RETRY_LIMI",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_or_disabled_jail_is_high[maxretry = 5-maxretry = 50]"
+  },
+  {
+   "line": 196,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", f\"no enabled jail with maxretry <= {MAX_RETRY_LIMI",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_or_disabled_jail_is_high[maxretry = 5-maxretry = 50]"
+  },
+  {
+   "line": 196,
+   "mutation": "string 'fail2ban/jail.local' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", f\"no enabled jail with maxretry <= {MAX_RETRY_LIMI",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[weak jail]"
+  },
+  {
+   "line": 196,
+   "mutation": "string 'enable the jail and tigh' -> ''",
+   "code": "out.append(Finding(\"PBX005\", \"high\", \"fail2ban/jail.local\", f\"no enabled jail with maxretry <= {MAX_RETRY_LIMI",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[weak jail]"
+  },
+  {
+   "line": 203,
+   "mutation": "string 'identify' -> ''",
+   "code": "identified = {pjsip.value(s, \"endpoint\") for s in pjsip.of_type(\"identify\")}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_an_authenticated_endpoint_that_is_also_matched_by_address_makes_its_context_exposed"
+  },
+  {
+   "line": 206,
+   "mutation": "and <-> or",
+   "code": "unauth_contexts.add(pjsip.value(e, \"context\") or \"default\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 209,
+   "mutation": "string 'exten' -> ''",
+   "code": "if key != \"exten\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 213,
+   "mutation": "negate the condition",
+   "code": "sev = \"high\" if ctx.name in unauth_contexts else \"medium\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 220,
+   "mutation": "string 'globals' -> ''",
+   "code": "glob = {k: v for s in dial.sections if s.name == \"globals\" for k, v, _ in s.items}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[777-high]"
+  },
+  {
+   "line": 223,
+   "mutation": "string '(?:MixMonitor|Monitor)\\\\(' -> ''",
+   "code": "for m in re.finditer(r\"(?:MixMonitor|Monitor)\\(([^,)]+)\", value):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 227,
+   "mutation": "delete the call statement",
+   "code": "dirs.add(path.rsplit(\"/\", 1)[0])",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[777-high]"
+  },
+  {
+   "line": 238,
+   "mutation": "In -> NotIn",
+   "code": "probe = probe.rsplit(\"/\", 1)[0] if \"/\" in probe.strip(\"/\") else \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_a_parent_directory_mode_applies_to_the_recording_directory"
+  },
+  {
+   "line": 241,
+   "mutation": "2 -> 3",
+   "code": "elif mode & 0o002:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[755-medium]"
+  },
+  {
+   "line": 243,
+   "mutation": "BitAnd -> BitOr",
+   "code": "elif mode & 0o004:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 244,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX007\", \"medium\", d, f\"recordings are world-readable (mode {mode:o})\", \"chmod 750 and own",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[755-medium]"
+  },
+  {
+   "line": 251,
+   "mutation": "string 'general' -> ''",
+   "code": "if s.name in (\"general\", \"zonemessages\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 251,
+   "mutation": "string 'zonemessages' -> ''",
+   "code": "if s.name in (\"general\", \"zonemessages\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_the_voicemail_timezone_table_is_skipped_even_when_an_entry_looks_like_a_weak_pin"
+  },
+  {
+   "line": 266,
+   "mutation": "string 'yes' -> ''",
+   "code": "nat = cfg.value(s, \"rewrite_contact\") == \"yes\" or any(\"nat\" in t.lower() for sec in cfg.chain(s) for t in sec.",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_rewrite_contact_alone_marks_an_endpoint_as_behind_nat"
+  },
+  {
+   "line": 267,
+   "mutation": "string 'direct_media' -> ''",
+   "code": "if cfg.value(s, \"direct_media\", \"yes\") == \"yes\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 267,
+   "mutation": "string 'yes' -> ''",
+   "code": "if cfg.value(s, \"direct_media\", \"yes\") == \"yes\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_direct_media_left_at_the_pjsip_default_is_medium"
+  },
+  {
+   "line": 270,
+   "mutation": "string 'rtp_symmetric' -> ''",
+   "code": "for opt in (\"rtp_symmetric\", \"force_rport\", \"rewrite_contact\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 270,
+   "mutation": "string 'force_rport' -> ''",
+   "code": "for opt in (\"rtp_symmetric\", \"force_rport\", \"rewrite_contact\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 270,
+   "mutation": "string 'rewrite_contact' -> ''",
+   "code": "for opt in (\"rtp_symmetric\", \"force_rport\", \"rewrite_contact\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 271,
+   "mutation": "NotEq -> Eq",
+   "code": "if cfg.value(s, opt) != \"yes\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 272,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX009\", \"high\", f\"pjsip.conf [{s.name}]\", f\"NAT endpoint without {opt}=yes: one-way audio",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_nat_endpoint_without_symmetric_media_is_high[rtp_symmetric]"
+  },
+  {
+   "line": 280,
+   "mutation": "Eq -> NotEq",
+   "code": "if k == \"disallow\" and v.strip() == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 280,
+   "mutation": "Eq -> NotEq",
+   "code": "if k == \"disallow\" and v.strip() == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 282,
+   "mutation": "Eq -> NotEq",
+   "code": "elif k == \"allow\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 294,
+   "mutation": "Is -> IsNot",
+   "code": "trunks = [s for s in _endpoints(cfg) if cfg.value(s, \"auth\") is None and _codecs(cfg, s)]",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_only_the_endpoint_without_a_shared_codec_is_named"
+  },
+  {
+   "line": 303,
+   "mutation": "BitAnd -> BitOr",
+   "code": "if not mine & _codecs(cfg, t):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 314,
+   "mutation": "0 -> 1",
+   "code": "if mc is None or not mc.isdigit() or int(mc) == 0 or int(mc) > MAX_CONTACTS_LIMIT:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 325,
+   "mutation": "string 'exten' -> ''",
+   "code": "if key == \"exten\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 330,
+   "mutation": "and <-> or",
+   "code": "elif key == \"same\" and cur is not None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_same_line_before_any_exten_is_ignored"
+  },
+  {
+   "line": 332,
+   "mutation": "delete the call statement",
+   "code": "out[ctx.name][cur].append((prio.strip(), app.strip()))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 361,
+   "mutation": "and <-> or",
+   "code": "sev = \"critical\" if (want == \"blocked\" and got == \"trunk\") else \"high\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_wrong_route_is_high_unless_it_sends_a_blocked_number_to_the_trunk"
+  },
+  {
+   "line": 361,
+   "mutation": "string 'critical' -> ''",
+   "code": "sev = \"critical\" if (want == \"blocked\" and got == \"trunk\") else \"high\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_international_routed_to_the_trunk_is_critical"
+  },
+  {
+   "line": 361,
+   "mutation": "string 'high' -> ''",
+   "code": "sev = \"critical\" if (want == \"blocked\" and got == \"trunk\") else \"high\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_missing_directory_is_reported_not_crashed"
+  },
+  {
+   "line": 370,
+   "mutation": "string 'udp' -> ''",
+   "code": "if proto in (\"udp\", \"tcp\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 370,
+   "mutation": "string 'tcp' -> ''",
+   "code": "if proto in (\"udp\", \"tcp\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_unencrypted_transports_are_reported[tcp]"
+  },
+  {
+   "line": 380,
+   "mutation": "8 -> 9",
+   "code": "modes[path.strip()] = int(mode, 8)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 387,
+   "mutation": "string 'utf-8' -> ''",
+   "code": "return path.read_text(encoding=\"utf-8\") if path.exists() else \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 391,
+   "mutation": "string 'pjsip.conf' -> ''",
+   "code": "pjsip = parse(_read(conf_dir / \"pjsip.conf\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 392,
+   "mutation": "string 'extensions.conf' -> ''",
+   "code": "dial = parse(_read(conf_dir / \"extensions.conf\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 393,
+   "mutation": "string 'voicemail.conf' -> ''",
+   "code": "vm = parse(_read(conf_dir / \"voicemail.conf\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 394,
+   "mutation": "string 'modes.txt' -> ''",
+   "code": "modes = parse_modes(_read(conf_dir / \"modes.txt\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 428,
+   "mutation": "GtE -> Lt",
+   "code": "return 1 if any(f.rank() >= limit for f in findings) else 0",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_zero_on_the_baseline"
+  },
+  {
+   "line": 63,
+   "mutation": "1 -> 2",
+   "code": "return steps in ({1}, {-1})",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_voicemail_pins_are_named[654321-consecutive]"
+  },
+  {
+   "line": 119,
+   "mutation": "string 'PBX001' -> ''",
+   "code": "out.append(Finding(\"PBX001\", \"high\", f\"pjsip.conf [{s.name}]\", \"auth section without a password\", \"set a long ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_auth_section_without_password_is_flagged"
+  },
+  {
+   "line": 119,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX001\", \"high\", f\"pjsip.conf [{s.name}]\", \"auth section without a password\", \"set a long ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_auth_section_without_password_is_flagged"
+  },
+  {
+   "line": 119,
+   "mutation": "string 'auth section without a p' -> ''",
+   "code": "out.append(Finding(\"PBX001\", \"high\", f\"pjsip.conf [{s.name}]\", \"auth section without a password\", \"set a long ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_auth_section_without_password_is_flagged"
+  },
+  {
+   "line": 119,
+   "mutation": "string 'set a long random passwo' -> ''",
+   "code": "out.append(Finding(\"PBX001\", \"high\", f\"pjsip.conf [{s.name}]\", \"auth section without a password\", \"set a long ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[no password]"
+  },
+  {
+   "line": 123,
+   "mutation": "string 'PBX001' -> ''",
+   "code": "out.append(Finding(\"PBX001\", \"critical\" if pw.lower() in COMMON_SECRETS or pw == user or pw.isdigit() else \"hi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_weak_secret_on_the_endpoint_it_belongs_to"
+  },
+  {
+   "line": 123,
+   "mutation": "negate the condition",
+   "code": "out.append(Finding(\"PBX001\", \"critical\" if pw.lower() in COMMON_SECRETS or pw == user or pw.isdigit() else \"hi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_weak_secret_on_the_endpoint_it_belongs_to"
+  },
+  {
+   "line": 124,
+   "mutation": "string 'generate 20 or more rand' -> ''",
+   "code": "f\"pjsip.conf [{s.name}]\", f\"SIP secret is weak: {why}\", \"generate 20 or more random characters\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_every_finding_has_a_where_a_message_and_a_fix"
+  },
+  {
+   "line": 132,
+   "mutation": "string 'PBX002' -> ''",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{s.name}]\", \"an anonymous endpoint accepts calls from u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_endpoint_is_critical"
+  },
+  {
+   "line": 132,
+   "mutation": "string 'critical' -> ''",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{s.name}]\", \"an anonymous endpoint accepts calls from u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_endpoint_is_critical"
+  },
+  {
+   "line": 132,
+   "mutation": "string 'an anonymous endpoint ac' -> ''",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{s.name}]\", \"an anonymous endpoint accepts calls from u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[anonymous endpoint]"
+  },
+  {
+   "line": 132,
+   "mutation": "string 'remove it; identify ever' -> ''",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{s.name}]\", \"an anonymous endpoint accepts calls from u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[anonymous endpoint]"
+  },
+  {
+   "line": 136,
+   "mutation": "string 'PBX002' -> ''",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{g.name}]\", \"endpoint_identifier_order includes anonymo",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_in_identifier_order_is_critical"
+  },
+  {
+   "line": 136,
+   "mutation": "string 'critical' -> ''",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{g.name}]\", \"endpoint_identifier_order includes anonymo",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_in_identifier_order_is_critical"
+  },
+  {
+   "line": 136,
+   "mutation": "string 'endpoint_identifier_orde' -> ''",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{g.name}]\", \"endpoint_identifier_order includes anonymo",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[anonymous in the identifier order]"
+  },
+  {
+   "line": 136,
+   "mutation": "string 'drop anonymous from the ' -> ''",
+   "code": "out.append(Finding(\"PBX002\", \"critical\", f\"pjsip.conf [{g.name}]\", \"endpoint_identifier_order includes anonymo",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[anonymous in the identifier order]"
+  },
+  {
+   "line": 150,
+   "mutation": "In -> NotIn",
+   "code": "if part.strip() in (\"*\", \"any\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[*-critical]"
+  },
+  {
+   "line": 151,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX003\", \"critical\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()!r} is any ad",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[*-critical]"
+  },
+  {
+   "line": 153,
+   "mutation": "0 -> 1",
+   "code": "if net.prefixlen == 0:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[0.0.0.0/0-critical]"
+  },
+  {
+   "line": 155,
+   "mutation": "and <-> or",
+   "code": "elif net.version == 4 and net.prefixlen < WIDE_PREFIX:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 156,
+   "mutation": "delete the call statement",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()} covers a very w",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[10.0.0.0/8-high]"
+  },
+  {
+   "line": 158,
+   "mutation": "string 'auth' -> ''",
+   "code": "if cfg.value(s, \"auth\") is None and s.name not in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 159,
+   "mutation": "string 'PBX003' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", \"endpoint has no auth and no identify, so nothi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_with_neither_auth_nor_identify_is_flagged"
+  },
+  {
+   "line": 159,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", \"endpoint has no auth and no identify, so nothi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_endpoint_is_critical"
+  },
+  {
+   "line": 159,
+   "mutation": "string 'endpoint has no auth and' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", \"endpoint has no auth and no identify, so nothi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[anonymous endpoint]"
+  },
+  {
+   "line": 159,
+   "mutation": "string 'add auth or an identify ' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", \"endpoint has no auth and no identify, so nothi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[anonymous endpoint]"
+  },
+  {
+   "line": 166,
+   "mutation": "string 'permit' -> ''",
+   "code": "permits = [_net(p) for p in cfg.values(s, \"permit\")]",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 167,
+   "mutation": "and <-> or",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_deny_that_is_not_a_deny_all_does_not_make_an_acl"
+  },
+  {
+   "line": 167,
+   "mutation": "and <-> or",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_acl_that_permits_everything_counts_as_missing"
+  },
+  {
+   "line": 177,
+   "mutation": "and <-> or",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_security_channel_needs_the_name_and_the_level"
+  },
+  {
+   "line": 183,
+   "mutation": "string 'utf-8' -> ''",
+   "code": "sections = parse(jail.read_text(encoding=\"utf-8\")).sections",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 186,
+   "mutation": "and <-> or",
+   "code": "if (s.get(\"enabled\") or \"\").lower() != \"true\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 190,
+   "mutation": "string 'bantime' -> ''",
+   "code": "ban = int(s.get(\"bantime\", \"0\"))",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 205,
+   "mutation": "string 'auth' -> ''",
+   "code": "if pjsip.value(e, \"auth\") is None or e.name in identified:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_internal_context_is_medium"
+  },
+  {
+   "line": 206,
+   "mutation": "string 'default' -> ''",
+   "code": "unauth_contexts.add(pjsip.value(e, \"context\") or \"default\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_an_unauthenticated_endpoint_without_a_context_exposes_the_default_context"
+  },
+  {
+   "line": 213,
+   "mutation": "In -> NotIn",
+   "code": "sev = \"high\" if ctx.name in unauth_contexts else \"medium\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 213,
+   "mutation": "string 'high' -> ''",
+   "code": "sev = \"high\" if ctx.name in unauth_contexts else \"medium\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 213,
+   "mutation": "string 'medium' -> ''",
+   "code": "sev = \"high\" if ctx.name in unauth_contexts else \"medium\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_internal_context_is_medium"
+  },
+  {
+   "line": 224,
+   "mutation": "1 -> 2",
+   "code": "path = m.group(1)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 225,
+   "mutation": "string '\\\\$\\\\{(\\\\w+)\\\\}' -> ''",
+   "code": "path = re.sub(r\"\\$\\{(\\w+)\\}\", lambda mm: glob.get(mm.group(1), mm.group(0)), path)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 238,
+   "mutation": "0 -> 1",
+   "code": "probe = probe.rsplit(\"/\", 1)[0] if \"/\" in probe.strip(\"/\") else \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_a_parent_directory_mode_applies_to_the_recording_directory"
+  },
+  {
+   "line": 240,
+   "mutation": "string 'PBX007' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"low\", d, \"recording directory has no declared mode\", \"declare it in modes.txt wi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_undeclared_recording_directory_mode_is_low"
+  },
+  {
+   "line": 240,
+   "mutation": "string 'low' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"low\", d, \"recording directory has no declared mode\", \"declare it in modes.txt wi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_undeclared_recording_directory_mode_is_low"
+  },
+  {
+   "line": 240,
+   "mutation": "string 'recording directory has ' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"low\", d, \"recording directory has no declared mode\", \"declare it in modes.txt wi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[undeclared recording mode]"
+  },
+  {
+   "line": 240,
+   "mutation": "string 'declare it in modes.txt ' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"low\", d, \"recording directory has no declared mode\", \"declare it in modes.txt wi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[undeclared recording mode]"
+  },
+  {
+   "line": 243,
+   "mutation": "4 -> 5",
+   "code": "elif mode & 0o004:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_others_with_only_the_execute_bit_do_not_make_recordings_readable"
+  },
+  {
+   "line": 266,
+   "mutation": "string 'rewrite_contact' -> ''",
+   "code": "nat = cfg.value(s, \"rewrite_contact\") == \"yes\" or any(\"nat\" in t.lower() for sec in cfg.chain(s) for t in sec.",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_rewrite_contact_alone_marks_an_endpoint_as_behind_nat"
+  },
+  {
+   "line": 266,
+   "mutation": "In -> NotIn",
+   "code": "nat = cfg.value(s, \"rewrite_contact\") == \"yes\" or any(\"nat\" in t.lower() for sec in cfg.chain(s) for t in sec.",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 268,
+   "mutation": "string 'PBX009' -> ''",
+   "code": "out.append(Finding(\"PBX009\", \"medium\", f\"pjsip.conf [{s.name}]\", \"direct_media is on (the PJSIP default), phon",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_direct_media_left_at_the_pjsip_default_is_medium"
+  },
+  {
+   "line": 268,
+   "mutation": "string 'medium' -> ''",
+   "code": "out.append(Finding(\"PBX009\", \"medium\", f\"pjsip.conf [{s.name}]\", \"direct_media is on (the PJSIP default), phon",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_endpoint_is_critical"
+  },
+  {
+   "line": 268,
+   "mutation": "string 'direct_media is on (the ' -> ''",
+   "code": "out.append(Finding(\"PBX009\", \"medium\", f\"pjsip.conf [{s.name}]\", \"direct_media is on (the PJSIP default), phon",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_direct_media_left_at_the_pjsip_default_is_medium"
+  },
+  {
+   "line": 268,
+   "mutation": "string 'set direct_media=no' -> ''",
+   "code": "out.append(Finding(\"PBX009\", \"medium\", f\"pjsip.conf [{s.name}]\", \"direct_media is on (the PJSIP default), phon",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[anonymous endpoint]"
+  },
+  {
+   "line": 271,
+   "mutation": "string 'yes' -> ''",
+   "code": "if cfg.value(s, opt) != \"yes\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 280,
+   "mutation": "string 'disallow' -> ''",
+   "code": "if k == \"disallow\" and v.strip() == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 280,
+   "mutation": "string 'all' -> ''",
+   "code": "if k == \"disallow\" and v.strip() == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 282,
+   "mutation": "string 'allow' -> ''",
+   "code": "elif k == \"allow\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 285,
+   "mutation": "negate the condition",
+   "code": "if c == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 298,
+   "mutation": "string 'PBX010' -> ''",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", \"no codec is allowed on this endpoint\", \"allow ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_with_no_codec_at_all_is_high"
+  },
+  {
+   "line": 298,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", \"no codec is allowed on this endpoint\", \"allow ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_anonymous_endpoint_is_critical"
+  },
+  {
+   "line": 298,
+   "mutation": "string 'no codec is allowed on t' -> ''",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", \"no codec is allowed on this endpoint\", \"allow ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_with_no_codec_at_all_is_high"
+  },
+  {
+   "line": 298,
+   "mutation": "string 'allow ulaw,alaw' -> ''",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", \"no codec is allowed on this endpoint\", \"allow ",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[anonymous endpoint]"
+  },
+  {
+   "line": 312,
+   "mutation": "string 'contact' -> ''",
+   "code": "if cfg.value(s, \"contact\") is not None and mc is None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 315,
+   "mutation": "string 'PBX011' -> ''",
+   "code": "out.append(Finding(\"PBX011\", \"medium\", f\"pjsip.conf [{s.name}]\", f\"max_contacts is {mc or 'unset'}: any number",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_unbounded_or_large_max_contacts_is_medium[0]"
+  },
+  {
+   "line": 315,
+   "mutation": "string 'medium' -> ''",
+   "code": "out.append(Finding(\"PBX011\", \"medium\", f\"pjsip.conf [{s.name}]\", f\"max_contacts is {mc or 'unset'}: any number",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_unbounded_or_large_max_contacts_is_medium[0]"
+  },
+  {
+   "line": 330,
+   "mutation": "Eq -> NotEq",
+   "code": "elif key == \"same\" and cur is not None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 330,
+   "mutation": "IsNot -> Is",
+   "code": "elif key == \"same\" and cur is not None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 361,
+   "mutation": "Eq -> NotEq",
+   "code": "sev = \"critical\" if (want == \"blocked\" and got == \"trunk\") else \"high\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_international_routed_to_the_trunk_is_critical"
+  },
+  {
+   "line": 361,
+   "mutation": "Eq -> NotEq",
+   "code": "sev = \"critical\" if (want == \"blocked\" and got == \"trunk\") else \"high\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_international_routed_to_the_trunk_is_critical"
+  },
+  {
+   "line": 362,
+   "mutation": "string 'PBX012' -> ''",
+   "code": "out.append(Finding(\"PBX012\", sev, f\"extensions.conf [{context}]\", f\"dialling {number} is routed to {got}, expe",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_the_one_digit_short_pattern_sends_a_ten_digit_number_to_the_refusal"
+  },
+  {
+   "line": 362,
+   "mutation": "string 'fix the pattern so the b' -> ''",
+   "code": "out.append(Finding(\"PBX012\", sev, f\"extensions.conf [{context}]\", f\"dialling {number} is routed to {got}, expe",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[wrong route]"
+  },
+  {
+   "line": 371,
+   "mutation": "string 'PBX013' -> ''",
+   "code": "out.append(Finding(\"PBX013\", \"info\", f\"pjsip.conf [{s.name}]\", f\"{proto} signalling is not encrypted and media",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 371,
+   "mutation": "string 'info' -> ''",
+   "code": "out.append(Finding(\"PBX013\", \"info\", f\"pjsip.conf [{s.name}]\", f\"{proto} signalling is not encrypted and media",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 371,
+   "mutation": "string 'use TLS and SRTP on any ' -> ''",
+   "code": "out.append(Finding(\"PBX013\", \"info\", f\"pjsip.conf [{s.name}]\", f\"{proto} signalling is not encrypted and media",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_every_finding_has_a_where_a_message_and_a_fix"
+  },
+  {
+   "line": 62,
+   "mutation": "1 -> 2",
+   "code": "steps = {ord(b) - ord(a) for a, b in zip(s, s[1:])}",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_weak_secret_is_named_with_its_reason[abcdefghijklmnop-1001-consecutive]"
+  },
+  {
+   "line": 123,
+   "mutation": "and <-> or",
+   "code": "out.append(Finding(\"PBX001\", \"critical\" if pw.lower() in COMMON_SECRETS or pw == user or pw.isdigit() else \"hi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_weak_secret_on_the_endpoint_it_belongs_to"
+  },
+  {
+   "line": 123,
+   "mutation": "string 'critical' -> ''",
+   "code": "out.append(Finding(\"PBX001\", \"critical\" if pw.lower() in COMMON_SECRETS or pw == user or pw.isdigit() else \"hi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_cli_exits_one_when_a_secret_is_weak"
+  },
+  {
+   "line": 123,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX001\", \"critical\" if pw.lower() in COMMON_SECRETS or pw == user or pw.isdigit() else \"hi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_short_secret_that_is_not_a_default_or_digits_is_high_not_critical"
+  },
+  {
+   "line": 155,
+   "mutation": "Eq -> NotEq",
+   "code": "elif net.version == 4 and net.prefixlen < WIDE_PREFIX:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[10.0.0.0/8-high]"
+  },
+  {
+   "line": 155,
+   "mutation": "Lt -> GtE",
+   "code": "elif net.version == 4 and net.prefixlen < WIDE_PREFIX:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 167,
+   "mutation": "IsNot -> Is",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 167,
+   "mutation": "Eq -> NotEq",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 167,
+   "mutation": "IsNot -> Is",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 167,
+   "mutation": "GtE -> Lt",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 169,
+   "mutation": "string 'acl' -> ''",
+   "code": "if _endpoints(cfg) and all(cfg.value(e, \"acl\") or cfg.value(e, \"contact_acl\") for e in _endpoints(cfg)):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_level_acl_on_every_endpoint_is_accepted"
+  },
+  {
+   "line": 169,
+   "mutation": "string 'contact_acl' -> ''",
+   "code": "if _endpoints(cfg) and all(cfg.value(e, \"acl\") or cfg.value(e, \"contact_acl\") for e in _endpoints(cfg)):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_contact_acl_on_every_endpoint_is_accepted"
+  },
+  {
+   "line": 177,
+   "mutation": "In -> NotIn",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 177,
+   "mutation": "In -> NotIn",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 189,
+   "mutation": "string 'maxretry' -> ''",
+   "code": "retry = int(s.get(\"maxretry\") or \"\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 206,
+   "mutation": "string 'context' -> ''",
+   "code": "unauth_contexts.add(pjsip.value(e, \"context\") or \"default\")",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 211,
+   "mutation": "0 -> 1",
+   "code": "name = value.partition(\",\")[0].strip()",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 214,
+   "mutation": "string 'PBX006' -> ''",
+   "code": "out.append(Finding(\"PBX006\", sev, f\"extensions.conf [{ctx.name}] line {line}\", f\"catch-all pattern {name} acce",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_catch_all_in_the_trunk_context_is_high[_.]"
+  },
+  {
+   "line": 214,
+   "mutation": "string 'match specific numbers o' -> ''",
+   "code": "out.append(Finding(\"PBX006\", sev, f\"extensions.conf [{ctx.name}] line {line}\", f\"catch-all pattern {name} acce",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_every_finding_has_a_where_a_message_and_a_fix"
+  },
+  {
+   "line": 238,
+   "mutation": "1 -> 2",
+   "code": "probe = probe.rsplit(\"/\", 1)[0] if \"/\" in probe.strip(\"/\") else \"\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_a_parent_directory_mode_applies_to_the_recording_directory"
+  },
+  {
+   "line": 242,
+   "mutation": "string 'PBX007' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"high\", d, f\"recording directory is world-writable (mode {mode:o})\", \"chmod 750 a",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[777-high]"
+  },
+  {
+   "line": 242,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"high\", d, f\"recording directory is world-writable (mode {mode:o})\", \"chmod 750 a",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[777-high]"
+  },
+  {
+   "line": 242,
+   "mutation": "string 'chmod 750 and own it by ' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"high\", d, f\"recording directory is world-writable (mode {mode:o})\", \"chmod 750 a",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_every_finding_has_a_where_a_message_and_a_fix"
+  },
+  {
+   "line": 254,
+   "mutation": "0 -> 1",
+   "code": "pin = value.partition(\",\")[0].strip()",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 259,
+   "mutation": "string 'PBX008' -> ''",
+   "code": "out.append(Finding(\"PBX008\", \"medium\", f\"voicemail.conf [{s.name}] {key}\", f\"voicemail PIN is weak: {why}\", \"u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_voicemail_pin_equal_to_the_mailbox"
+  },
+  {
+   "line": 259,
+   "mutation": "string 'medium' -> ''",
+   "code": "out.append(Finding(\"PBX008\", \"medium\", f\"voicemail.conf [{s.name}] {key}\", f\"voicemail PIN is weak: {why}\", \"u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_voicemail_pin_equal_to_the_mailbox"
+  },
+  {
+   "line": 259,
+   "mutation": "string 'use six random digits' -> ''",
+   "code": "out.append(Finding(\"PBX008\", \"medium\", f\"voicemail.conf [{s.name}] {key}\", f\"voicemail PIN is weak: {why}\", \"u",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[weak voicemail pin]"
+  },
+  {
+   "line": 266,
+   "mutation": "string 'nat' -> ''",
+   "code": "nat = cfg.value(s, \"rewrite_contact\") == \"yes\" or any(\"nat\" in t.lower() for sec in cfg.chain(s) for t in sec.",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 285,
+   "mutation": "Eq -> NotEq",
+   "code": "if c == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 286,
+   "mutation": "BitOr= -> BitAnd=",
+   "code": "allowed |= set(ALL_CODECS)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_allow_all_counts_as_every_codec"
+  },
+  {
+   "line": 287,
+   "mutation": "negate the condition",
+   "code": "elif c and not c.startswith(\"!\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 294,
+   "mutation": "string 'auth' -> ''",
+   "code": "trunks = [s for s in _endpoints(cfg) if cfg.value(s, \"auth\") is None and _codecs(cfg, s)]",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_only_the_endpoint_without_a_shared_codec_is_named"
+  },
+  {
+   "line": 304,
+   "mutation": "string 'PBX010' -> ''",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", f\"no codec in common with trunk {t.name}: calls",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 304,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", f\"no codec in common with trunk {t.name}: calls",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_endpoint_whose_codecs_do_not_meet_the_trunk_is_high"
+  },
+  {
+   "line": 304,
+   "mutation": "string 'allow at least one share' -> ''",
+   "code": "out.append(Finding(\"PBX010\", \"high\", f\"pjsip.conf [{s.name}]\", f\"no codec in common with trunk {t.name}: calls",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[disjoint codec]"
+  },
+  {
+   "line": 330,
+   "mutation": "string 'same' -> ''",
+   "code": "elif key == \"same\" and cur is not None:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 361,
+   "mutation": "string 'blocked' -> ''",
+   "code": "sev = \"critical\" if (want == \"blocked\" and got == \"trunk\") else \"high\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_international_routed_to_the_trunk_is_critical"
+  },
+  {
+   "line": 361,
+   "mutation": "string 'trunk' -> ''",
+   "code": "sev = \"critical\" if (want == \"blocked\" and got == \"trunk\") else \"high\"",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_international_routed_to_the_trunk_is_critical"
+  },
+  {
+   "line": 123,
+   "mutation": "In -> NotIn",
+   "code": "out.append(Finding(\"PBX001\", \"critical\" if pw.lower() in COMMON_SECRETS or pw == user or pw.isdigit() else \"hi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_review_flags_a_weak_secret_on_the_endpoint_it_belongs_to"
+  },
+  {
+   "line": 123,
+   "mutation": "Eq -> NotEq",
+   "code": "out.append(Finding(\"PBX001\", \"critical\" if pw.lower() in COMMON_SECRETS or pw == user or pw.isdigit() else \"hi",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_short_secret_that_is_not_a_default_or_digits_is_high_not_critical"
+  },
+  {
+   "line": 150,
+   "mutation": "string 'any' -> ''",
+   "code": "if part.strip() in (\"*\", \"any\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_trunk_matched_by_the_word_any_is_critical_with_advice"
+  },
+  {
+   "line": 154,
+   "mutation": "string 'PBX003' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"critical\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()} is every ad",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[0.0.0.0/0-critical]"
+  },
+  {
+   "line": 154,
+   "mutation": "string 'critical' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"critical\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()} is every ad",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[0.0.0.0/0-critical]"
+  },
+  {
+   "line": 154,
+   "mutation": "string \"match the carrier's sign\" -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"critical\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()} is every ad",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[open trunk]"
+  },
+  {
+   "line": 155,
+   "mutation": "4 -> 5",
+   "code": "elif net.version == 4 and net.prefixlen < WIDE_PREFIX:",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[10.0.0.0/8-high]"
+  },
+  {
+   "line": 167,
+   "mutation": "0 -> 1",
+   "code": "if any(_net(d) is not None and _net(d).prefixlen == 0 for d in denies) and permits and all(p is not None and p",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 177,
+   "mutation": "string 'security' -> ''",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_security_channel_needs_the_name_and_the_level"
+  },
+  {
+   "line": 177,
+   "mutation": "string 'security' -> ''",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_security_channel_needs_the_name_and_the_level"
+  },
+  {
+   "line": 186,
+   "mutation": "string 'enabled' -> ''",
+   "code": "if (s.get(\"enabled\") or \"\").lower() != \"true\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 227,
+   "mutation": "0 -> 1",
+   "code": "dirs.add(path.rsplit(\"/\", 1)[0])",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 244,
+   "mutation": "string 'PBX007' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"medium\", d, f\"recordings are world-readable (mode {mode:o})\", \"chmod 750 and own",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[755-medium]"
+  },
+  {
+   "line": 244,
+   "mutation": "string 'medium' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"medium\", d, f\"recordings are world-readable (mode {mode:o})\", \"chmod 750 and own",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_recording_directory_modes[755-medium]"
+  },
+  {
+   "line": 244,
+   "mutation": "string 'chmod 750 and own it by ' -> ''",
+   "code": "out.append(Finding(\"PBX007\", \"medium\", d, f\"recordings are world-readable (mode {mode:o})\", \"chmod 750 and own",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[world-readable recordings]"
+  },
+  {
+   "line": 272,
+   "mutation": "string 'PBX009' -> ''",
+   "code": "out.append(Finding(\"PBX009\", \"high\", f\"pjsip.conf [{s.name}]\", f\"NAT endpoint without {opt}=yes: one-way audio",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_nat_endpoint_without_symmetric_media_is_high[rtp_symmetric]"
+  },
+  {
+   "line": 272,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX009\", \"high\", f\"pjsip.conf [{s.name}]\", f\"NAT endpoint without {opt}=yes: one-way audio",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_nat_endpoint_without_symmetric_media_is_high[rtp_symmetric]"
+  },
+  {
+   "line": 285,
+   "mutation": "string 'all' -> ''",
+   "code": "if c == \"all\":",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_allow_all_counts_as_every_codec"
+  },
+  {
+   "line": 287,
+   "mutation": "and <-> or",
+   "code": "elif c and not c.startswith(\"!\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_a_codec_that_is_removed_with_a_bang_is_not_allowed"
+  },
+  {
+   "line": 288,
+   "mutation": "delete the call statement",
+   "code": "allowed.add(c)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 315,
+   "mutation": "and <-> or",
+   "code": "out.append(Finding(\"PBX011\", \"medium\", f\"pjsip.conf [{s.name}]\", f\"max_contacts is {mc or 'unset'}: any number",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_unset_max_contacts_is_medium"
+  },
+  {
+   "line": 419,
+   "mutation": "2 -> 3",
+   "code": "expect = tuple(tuple(x.partition(\"=\")[::2]) for x in a.expect) if a.expect else DEFAULT_EXPECT",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_custom_expectations_on_the_command_line"
+  },
+  {
+   "line": 151,
+   "mutation": "string 'PBX003' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"critical\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()!r} is any ad",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[*-critical]"
+  },
+  {
+   "line": 151,
+   "mutation": "string 'critical' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"critical\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()!r} is any ad",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[*-critical]"
+  },
+  {
+   "line": 151,
+   "mutation": "string \"match the carrier's sign\" -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"critical\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()!r} is any ad",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_a_trunk_matched_by_the_word_any_is_critical_with_advice"
+  },
+  {
+   "line": 156,
+   "mutation": "string 'PBX003' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()} covers a very w",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[10.0.0.0/8-high]"
+  },
+  {
+   "line": 156,
+   "mutation": "string 'high' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()} covers a very w",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_wide_or_open_identify_match_is_flagged[10.0.0.0/8-high]"
+  },
+  {
+   "line": 156,
+   "mutation": "string 'narrow it to the carrier' -> ''",
+   "code": "out.append(Finding(\"PBX003\", \"high\", f\"pjsip.conf [{s.name}]\", f\"identify match {part.strip()} covers a very w",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_every_finding_of_every_scenario_says_where_what_and_how_to_fix_it[wide trunk]"
+  },
+  {
+   "line": 225,
+   "mutation": "1 -> 2",
+   "code": "path = re.sub(r\"\\$\\{(\\w+)\\}\", lambda mm: glob.get(mm.group(1), mm.group(0)), path)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 225,
+   "mutation": "0 -> 1",
+   "code": "path = re.sub(r\"\\$\\{(\\w+)\\}\", lambda mm: glob.get(mm.group(1), mm.group(0)), path)",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review_guards.py::test_an_undefined_variable_in_a_recording_path_is_left_as_written"
+  },
+  {
+   "line": 227,
+   "mutation": "1 -> 2",
+   "code": "dirs.add(path.rsplit(\"/\", 1)[0])",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_only_reports_the_unencrypted_transport"
+  },
+  {
+   "line": 287,
+   "mutation": "remove `not`",
+   "code": "elif c and not c.startswith(\"!\"):",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  },
+  {
+   "line": 177,
+   "mutation": "string 'utf-8' -> ''",
+   "code": "if not logger.exists() or not any(\"security\" in v.replace(\" \", \"\") and \"security\" in k for s in parse(logger.r",
+   "status": "KILLED",
+   "killed_by": "tests/test_pbx_review.py::test_generated_baseline_has_nothing_medium_or_worse"
+  }
+ ]
+}

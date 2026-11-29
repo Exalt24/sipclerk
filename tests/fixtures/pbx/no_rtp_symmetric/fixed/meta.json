@@ -1,0 +1,9 @@
+{
+  "probe": "ext-1005-1003",
+  "ok": true,
+  "symptom": "Erin, in the branch office behind the router, can be heard by Carol but hears nothing.",
+  "meta": {
+    "caller": "1005",
+    "callee": "1003"
+  }
+}

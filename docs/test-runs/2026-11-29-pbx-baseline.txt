@@ -1,0 +1,488 @@
+PBX lab, working baseline
+run: 2026-11-29 08:56 UTC (Windows with Docker Desktop)
+PBX: Asterisk 22.12.0 built by root @ buildkitsandbox on a x86_64 running Linux on 2026-11-29 07:31:24 UTC
+softphones and carrier caller: SIPp v3.6.1-SCTP-PCAP-RTPSTREAM.
+carrier stand-in that terminates outbound calls: a second Asterisk of the same build
+mail catcher: axllent/mailpit
+
+== registrations: six extensions, two behind the NAT: PASS ==
+  [PASS] all six REGISTER runs ended with 200 OK ({'1001': 0, '1002': 0, '1003': 0, '1004': 0, '1005': 0, '1006': 0})
+  [PASS] each registration was challenged once (401) and accepted once (200) (6 x 401, 6 x 200)
+  [PASS] 1005 behind the NAT is stored with the router address 10.77.10.100 (Contact:  1005/sip:1005@10.77.10.100:5075;x-ast-orig-hos b630d381cb Avail         4.079)
+  [PASS] 1006 behind the NAT is stored with the router address 10.77.10.100 (Contact:  1006/sip:1006@10.77.10.100:5076;x-ast-orig-hos bbe261f622 Avail         4.107)
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  0.07s 10.77.10.41:5072 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.07s 10.77.10.10:5060 -> 10.77.10.41:5072  SIP/2.0 401 Unauthorized
+  SIP +  0.07s 10.77.10.41:5072 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.07s 10.77.10.10:5060 -> 10.77.10.41:5072  SIP/2.0 200 OK
+  SIP +  0.13s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.13s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.13s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.13s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  0.20s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.20s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 401 Unauthorized
+  SIP +  0.20s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.20s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 200 OK
+  SIP +  0.26s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.26s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 401 Unauthorized
+  SIP +  0.26s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.27s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  0.33s 10.77.10.100:5076 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.33s 10.77.10.10:5060 -> 10.77.10.100:5076  SIP/2.0 401 Unauthorized
+  SIP +  0.33s 10.77.10.100:5076 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.33s 10.77.10.10:5060 -> 10.77.10.100:5076  SIP/2.0 200 OK
+    Contact:  <Aor/ContactUri..............................> <Hash....> <Status> <RTT(ms)..>
+    Contact:  1001/sip:1001@10.77.10.41:5071                 aadbed8993 Unavail         nan
+    Contact:  1002/sip:1002@10.77.10.41:5072                 0e50cff077 Unavail         nan
+    Contact:  1003/sip:1003@10.77.10.41:5073                 a218c03d45 NonQual         nan
+    Contact:  1004/sip:1004@10.77.10.41:5074                 a471cb8c2e NonQual         nan
+    Contact:  1005/sip:1005@10.77.10.100:5075;x-ast-orig-hos b630d381cb Avail         4.079
+    Contact:  1006/sip:1006@10.77.10.100:5076;x-ast-orig-hos bbe261f622 Avail         4.107
+    Contact:  carrier/sip:10.77.30.20:5060                   8a3e8e687d NonQual         nan
+
+== extension to extension: 1001 calls 1002: PASS ==
+  [PASS] caller's SIPp run finished cleanly (rc=0)
+  [PASS] callee's phone saw the BYE (rc=0)
+  [PASS] RTP from 1001 reached the PBX (202 packets)
+  [PASS] RTP from 1002 reached the PBX (202 packets)
+  [PASS] RTP from the PBX reached 1001 (202 packets)
+  [PASS] RTP from the PBX reached 1002 (202 packets)
+  [PASS] CDR row: answered, billsec of at least 3 ({'start': '2026-11-29 08:50:53', 'clid': '"Alice" <1001>', 'src': '1001', 'dst': '1002', 'dcontext': 'from-internal', 'channel': 'PJSIP/1001-00000000', 'dstchannel': 'PJSIP/1002-00000001', 'lastapp': 'Dial', 'duration': '4', 'billsec': '4', 'disposition': 'ANSWERED', 'uniqueid': '1795942253.0', 'userfield': 'internal', 'accountcode': ''})
+  [PASS] a recording file was written and holds audio ([('int-1001-1002-1795942253.0.wav', 64684)])
+  [PASS] the recording holds the 440 Hz tone both phones sent (1.00 of the loudest second's energy is at 440 Hz)
+  SIP +  0.00s 10.77.10.41:5072 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5072  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5072 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5072  SIP/2.0 200 OK
+  SIP +  1.08s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.08s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  1.08s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.08s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  2.58s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:1002@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  2.58s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:1002@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:1002@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  2.59s 10.77.10.10:5060 -> 10.77.10.41:5072  INVITE sip:1002@10.77.10.41:5072 SIP/2.0
+  SIP +  2.59s 10.77.10.41:5072 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  2.59s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 180 Ringing
+  SIP +  3.09s 10.77.10.41:5072 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  3.09s 10.77.10.10:5060 -> 10.77.10.41:5072  ACK sip:1002@10.77.10.41:5072 SIP/2.0
+  SIP +  3.09s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  3.09s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:1002@10.77.10.10 SIP/2.0
+  SIP +  7.10s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:1002@10.77.10.10 SIP/2.0
+  SIP +  7.10s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  7.10s 10.77.10.10:5060 -> 10.77.10.41:5072  BYE sip:1002@10.77.10.41:5072 SIP/2.0
+  SIP +  7.10s 10.77.10.41:5072 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  RTP phones-lan:6020 -> pbx:10066  202 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10022  202 packets, payload types [0]
+  RTP pbx:10022 -> phones-lan:6010  202 packets, payload types [0]
+  RTP pbx:10066 -> phones-lan:6020  202 packets, payload types [0]
+
+== extension to extension: 1005 calls 1003: PASS ==
+  [PASS] caller's SIPp run finished cleanly (rc=0)
+  [PASS] callee's phone saw the BYE (rc=0)
+  [PASS] RTP from 1005 reached the PBX (202 packets)
+  [PASS] RTP from 1003 reached the PBX (202 packets)
+  [PASS] RTP from the PBX reached 1005 (197 packets)
+  [PASS] RTP from the PBX reached 1003 (198 packets)
+  [PASS] CDR row: answered, billsec of at least 3 ({'start': '2026-11-29 08:51:09', 'clid': '"Erin" <1005>', 'src': '1005', 'dst': '1003', 'dcontext': 'from-internal', 'channel': 'PJSIP/1005-00000002', 'dstchannel': 'PJSIP/1003-00000003', 'lastapp': 'Dial', 'duration': '4', 'billsec': '4', 'disposition': 'ANSWERED', 'uniqueid': '1795942269.2', 'userfield': 'internal', 'accountcode': ''})
+  [PASS] a recording file was written and holds audio ([('int-1005-1003-1795942269.2.wav', 64684)])
+  [PASS] the recording holds the 440 Hz tone both phones sent (1.00 of the loudest second's energy is at 440 Hz)
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  2.00s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.00s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 401 Unauthorized
+  SIP +  2.00s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.00s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  3.50s 10.77.10.100:5075 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  3.50s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 401 Unauthorized
+  SIP +  3.51s 10.77.10.100:5075 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  3.51s 10.77.10.100:5075 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  3.51s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 100 Trying
+  SIP +  3.51s 10.77.10.10:5060 -> 10.77.10.41:5073  INVITE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  3.51s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  3.51s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 180 Ringing
+  SIP +  4.02s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  4.02s 10.77.10.10:5060 -> 10.77.10.41:5073  ACK sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  4.02s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  4.02s 10.77.10.100:5075 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  8.02s 10.77.10.100:5075 -> 10.77.10.10:5060  BYE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  8.02s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  8.03s 10.77.10.10:5060 -> 10.77.10.41:5073  BYE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  8.03s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  RTP phones-lan:6030 -> pbx:10016  202 packets, payload types [0]
+  RTP router(NAT):6050 -> pbx:10092  202 packets, payload types [0]
+  RTP pbx:10016 -> phones-lan:6030  198 packets, payload types [0]
+  RTP pbx:10092 -> router(NAT):6050  197 packets, payload types [0]
+
+== extension to extension: 1003 calls 1005: PASS ==
+  [PASS] caller's SIPp run finished cleanly (rc=0)
+  [PASS] callee's phone saw the BYE (rc=0)
+  [PASS] RTP from 1003 reached the PBX (202 packets)
+  [PASS] RTP from 1005 reached the PBX (202 packets)
+  [PASS] RTP from the PBX reached 1003 (198 packets)
+  [PASS] RTP from the PBX reached 1005 (198 packets)
+  [PASS] CDR row: answered, billsec of at least 3 ({'start': '2026-11-29 08:51:25', 'clid': '"Carol" <1003>', 'src': '1003', 'dst': '1005', 'dcontext': 'from-internal', 'channel': 'PJSIP/1003-00000004', 'dstchannel': 'PJSIP/1005-00000005', 'lastapp': 'Dial', 'duration': '4', 'billsec': '4', 'disposition': 'ANSWERED', 'uniqueid': '1795942285.4', 'userfield': 'internal', 'accountcode': ''})
+  [PASS] a recording file was written and holds audio ([('int-1003-1005-1795942285.4.wav', 64684)])
+  [PASS] the recording holds the 440 Hz tone both phones sent (1.00 of the loudest second's energy is at 440 Hz)
+  SIP +  0.00s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  2.02s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.02s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  2.02s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.03s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  3.53s 10.77.10.41:5073 -> 10.77.10.10:5060  INVITE sip:1005@10.77.10.10 SIP/2.0
+  SIP +  3.53s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  3.53s 10.77.10.41:5073 -> 10.77.10.10:5060  ACK sip:1005@10.77.10.10 SIP/2.0
+  SIP +  3.53s 10.77.10.41:5073 -> 10.77.10.10:5060  INVITE sip:1005@10.77.10.10 SIP/2.0
+  SIP +  3.53s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 100 Trying
+  SIP +  3.53s 10.77.10.10:5060 -> 10.77.10.100:5075  INVITE sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP +  3.53s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  3.53s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 180 Ringing
+  SIP +  4.04s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  4.04s 10.77.10.10:5060 -> 10.77.10.100:5075  ACK sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP +  4.04s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  4.04s 10.77.10.41:5073 -> 10.77.10.10:5060  ACK sip:1005@10.77.10.10 SIP/2.0
+  SIP +  8.05s 10.77.10.41:5073 -> 10.77.10.10:5060  BYE sip:1005@10.77.10.10 SIP/2.0
+  SIP +  8.05s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  8.05s 10.77.10.10:5060 -> 10.77.10.100:5075  BYE sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP +  8.05s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  RTP router(NAT):6050 -> pbx:10004  202 packets, payload types [0]
+  RTP phones-lan:6030 -> pbx:10090  202 packets, payload types [0]
+  RTP pbx:10090 -> phones-lan:6030  198 packets, payload types [0]
+  RTP pbx:10004 -> router(NAT):6050  198 packets, payload types [0]
+
+== ring group 600: three phones ring, the one behind the NAT answers: PASS ==
+  [PASS] caller ended cleanly, 1005 answered, 1003 and 1004 were cancelled ((0, 0, 0, 0))
+  [PASS] CDR: answered, dstchannel is PJSIP/1005 ({'start': '2026-11-29 08:51:41', 'clid': '"Alice" <1001>', 'src': '1001', 'dst': '600', 'dcontext': 'from-internal', 'channel': 'PJSIP/1001-00000006', 'dstchannel': 'PJSIP/1005-00000009', 'lastapp': 'Dial', 'duration': '5', 'billsec': '4', 'disposition': 'ANSWERED', 'uniqueid': '1795942301.6', 'userfield': 'ringgroup', 'accountcode': ''})
+  [PASS] RTP reached the NAT phone through the router (198 packets)
+  [PASS] the group call was recorded ([('group-1001-1795942301.6.wav', 64684)])
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  0.59s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.59s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 401 Unauthorized
+  SIP +  0.60s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.60s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 200 OK
+  SIP +  1.19s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.19s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 401 Unauthorized
+  SIP +  1.19s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.19s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  2.73s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.73s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  2.73s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.73s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  4.23s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:600@10.77.10.10 SIP/2.0
+  SIP +  4.23s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  4.24s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:600@10.77.10.10 SIP/2.0
+  SIP +  4.24s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:600@10.77.10.10 SIP/2.0
+  SIP +  4.24s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  4.24s 10.77.10.10:5060 -> 10.77.10.41:5073  INVITE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  4.24s 10.77.10.10:5060 -> 10.77.10.41:5074  INVITE sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP +  4.24s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  4.24s 10.77.10.10:5060 -> 10.77.10.100:5075  INVITE sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP +  4.24s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  4.24s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 180 Ringing
+  SIP +  4.24s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  5.75s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  5.75s 10.77.10.10:5060 -> 10.77.10.100:5075  ACK sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP +  5.75s 10.77.10.10:5060 -> 10.77.10.41:5073  CANCEL sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  5.75s 10.77.10.10:5060 -> 10.77.10.41:5074  CANCEL sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP +  5.75s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  5.75s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  5.75s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  5.75s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:600@10.77.10.10 SIP/2.0
+  SIP +  5.75s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 487 Request Terminated
+  SIP +  5.75s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 487 Request Terminated
+  SIP +  5.75s 10.77.10.10:5060 -> 10.77.10.41:5074  ACK sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP +  5.75s 10.77.10.10:5060 -> 10.77.10.41:5073  ACK sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  9.76s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:600@10.77.10.10 SIP/2.0
+  SIP +  9.76s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  9.76s 10.77.10.10:5060 -> 10.77.10.100:5075  BYE sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP +  9.76s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  RTP router(NAT):6050 -> pbx:10090  202 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10080  202 packets, payload types [0]
+  RTP pbx:10080 -> phones-lan:6010  198 packets, payload types [0]
+  RTP pbx:10090 -> router(NAT):6050  198 packets, payload types [0]
+
+== inbound trunk call through the IVR, digit 1: PASS ==
+  [PASS] carrier call completed (200 OK, media, BYE) (rc=0)
+  [PASS] the destination phone was rung and saw the BYE (rc=0)
+  [PASS] the digit 1 was seen by the PBX as RFC 4733 events (['1'])
+  [PASS] the PBX log shows DTMF 1 received on the trunk channel
+  [PASS] CDR: the carrier channel is answered with the normalised caller ID 2025550199 ({'start': '2026-11-29 08:51:58', 'clid': '"" <2025550199>', 'src': '2025550199', 'dst': '700', 'dcontext': 'from-internal', 'channel': 'PJSIP/carrier-0000000a', 'dstchannel': 'PJSIP/1001-0000000b', 'lastapp': 'Queue', 'duration': '14', 'billsec': '14', 'disposition': 'ANSWERED', 'uniqueid': '1795942318.10', 'userfield': 'queue', 'accountcode': ''})
+  [PASS] CDR: a leg reached PJSIP/1001 ({'start': '2026-11-29 08:51:58', 'clid': '"" <2025550199>', 'src': '2025550199', 'dst': '700', 'dcontext': 'from-internal', 'channel': 'PJSIP/carrier-0000000a', 'dstchannel': 'PJSIP/1001-0000000b', 'lastapp': 'Queue', 'duration': '14', 'billsec': '14', 'disposition': 'ANSWERED', 'uniqueid': '1795942318.10', 'userfield': 'queue', 'accountcode': ''})
+  [PASS] RTP from the PBX reached 1001 (374 packets)
+  [PASS] RTP from the PBX reached the carrier (464 packets)
+  [PASS] a recording of the queue call exists ([('queue-2025550199-1795942318.10.wav', 128044)])
+  [PASS] the queue log records ENTERQUEUE and CONNECT to Alice (ENTERQUEUE||2025550199|1 ; CONNECT|0|1795942320.11|0 ; COMPLETECALLER|0|12|1)
+  digits sent as RFC 4733 events: ['1']; heard inband: ['']
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.07s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.07s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 401 Unauthorized
+  SIP +  1.07s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.07s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 200 OK
+  SIP +  2.15s 10.77.30.21:5081 -> 10.77.30.10:5060  INVITE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  2.15s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 100 Trying
+  SIP +  2.15s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP +  2.15s 10.77.30.21:5081 -> 10.77.30.10:5060  ACK sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  4.03s 10.77.10.10:5060 -> 10.77.10.41:5071  INVITE sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP +  4.03s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  4.54s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  4.54s 10.77.10.10:5060 -> 10.77.10.41:5071  ACK sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP + 16.16s 10.77.30.21:5081 -> 10.77.30.10:5060  BYE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP + 16.16s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP + 16.16s 10.77.10.10:5060 -> 10.77.10.41:5071  BYE sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP + 16.16s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  RTP carrier-sipp:6100 -> pbx(trunk):10024  498 packets, payload types [0, 101]
+  RTP phones-lan:6010 -> pbx:10094  400 packets, payload types [0]
+  RTP pbx(trunk):10024 -> carrier-sipp:6100  464 packets, payload types [0]
+  RTP pbx:10094 -> phones-lan:6010  374 packets, payload types [0]
+
+== inbound trunk call through the IVR, digit 2: PASS ==
+  [PASS] carrier call completed (200 OK, media, BYE) (rc=0)
+  [PASS] the destination phone was rung and saw the BYE (rc=0)
+  [PASS] the digit 2 was seen by the PBX as RFC 4733 events (['2'])
+  [PASS] the PBX log shows DTMF 2 received on the trunk channel
+  [PASS] CDR: the carrier channel is answered with the normalised caller ID 2025550199 ({'start': '2026-11-29 08:52:27', 'clid': '"" <2025550199>', 'src': '2025550199', 'dst': '600', 'dcontext': 'from-internal', 'channel': 'PJSIP/carrier-0000000c', 'dstchannel': 'PJSIP/1005-0000000f', 'lastapp': 'Dial', 'duration': '12', 'billsec': '12', 'disposition': 'ANSWERED', 'uniqueid': '1795942345.12', 'userfield': 'ringgroup', 'accountcode': ''})
+  [PASS] CDR: a leg reached PJSIP/1005 ({'start': '2026-11-29 08:52:27', 'clid': '"" <2025550199>', 'src': '2025550199', 'dst': '600', 'dcontext': 'from-internal', 'channel': 'PJSIP/carrier-0000000c', 'dstchannel': 'PJSIP/1005-0000000f', 'lastapp': 'Dial', 'duration': '12', 'billsec': '12', 'disposition': 'ANSWERED', 'uniqueid': '1795942345.12', 'userfield': 'ringgroup', 'accountcode': ''})
+  [PASS] RTP from the PBX reached 1005 (346 packets)
+  [PASS] RTP from the PBX reached the carrier (486 packets)
+  digits sent as RFC 4733 events: ['2']; heard inband: ['']
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  2.02s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.02s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 401 Unauthorized
+  SIP +  2.03s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  2.03s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 200 OK
+  SIP +  3.10s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  3.10s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 401 Unauthorized
+  SIP +  3.10s 10.77.10.100:5075 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  3.10s 10.77.10.10:5060 -> 10.77.10.100:5075  SIP/2.0 200 OK
+  SIP +  4.64s 10.77.30.21:5081 -> 10.77.30.10:5060  INVITE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  4.64s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 100 Trying
+  SIP +  4.64s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP +  4.64s 10.77.30.21:5081 -> 10.77.30.10:5060  ACK sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  6.53s 10.77.10.10:5060 -> 10.77.10.41:5073  INVITE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  6.53s 10.77.10.10:5060 -> 10.77.10.41:5074  INVITE sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP +  6.53s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  6.53s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  6.53s 10.77.10.10:5060 -> 10.77.10.100:5075  INVITE sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP +  6.53s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  7.53s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  7.53s 10.77.10.10:5060 -> 10.77.10.100:5075  ACK sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP +  7.53s 10.77.10.10:5060 -> 10.77.10.41:5073  CANCEL sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  7.53s 10.77.10.10:5060 -> 10.77.10.41:5074  CANCEL sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP +  7.53s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  7.53s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  7.53s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 487 Request Terminated
+  SIP +  7.53s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 487 Request Terminated
+  SIP +  7.53s 10.77.10.10:5060 -> 10.77.10.41:5073  ACK sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  7.54s 10.77.10.10:5060 -> 10.77.10.41:5074  ACK sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP + 18.65s 10.77.30.21:5081 -> 10.77.30.10:5060  BYE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP + 18.65s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP + 18.65s 10.77.10.10:5060 -> 10.77.10.100:5075  BYE sip:1005@10.77.10.100:5075 SIP/2.0
+  SIP + 18.65s 10.77.10.100:5075 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  RTP carrier-sipp:6100 -> pbx(trunk):10058  498 packets, payload types [0, 101]
+  RTP router(NAT):6050 -> pbx:10000  400 packets, payload types [0]
+  RTP pbx(trunk):10058 -> carrier-sipp:6100  486 packets, payload types [0]
+  RTP pbx:10000 -> router(NAT):6050  346 packets, payload types [0]
+
+== inbound trunk call through the IVR, digit 3: PASS ==
+  [PASS] carrier call completed (200 OK, media, BYE) (rc=0)
+  [PASS] the destination phone was rung and saw the BYE (rc=0)
+  [PASS] the digit 3 was seen by the PBX as RFC 4733 events (['3'])
+  [PASS] the PBX log shows DTMF 3 received on the trunk channel
+  [PASS] CDR: the carrier channel is answered with the normalised caller ID 2025550199 ({'start': '2026-11-29 08:52:47', 'clid': '"" <2025550199>', 'src': '2025550199', 'dst': '3', 'dcontext': 'ivr', 'channel': 'PJSIP/carrier-00000010', 'dstchannel': 'PJSIP/1004-00000011', 'lastapp': 'Dial', 'duration': '14', 'billsec': '14', 'disposition': 'ANSWERED', 'uniqueid': '1795942367.16', 'userfield': 'ivr', 'accountcode': ''})
+  [PASS] CDR: a leg reached PJSIP/1004 ({'start': '2026-11-29 08:52:47', 'clid': '"" <2025550199>', 'src': '2025550199', 'dst': '3', 'dcontext': 'ivr', 'channel': 'PJSIP/carrier-00000010', 'dstchannel': 'PJSIP/1004-00000011', 'lastapp': 'Dial', 'duration': '14', 'billsec': '14', 'disposition': 'ANSWERED', 'uniqueid': '1795942367.16', 'userfield': 'ivr', 'accountcode': ''})
+  [PASS] RTP from the PBX reached 1004 (374 packets)
+  [PASS] RTP from the PBX reached the carrier (465 packets)
+  digits sent as RFC 4733 events: ['3']; heard inband: ['']
+  SIP +  0.00s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 200 OK
+  SIP +  0.60s 10.77.30.21:5081 -> 10.77.30.10:5060  INVITE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  0.60s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 100 Trying
+  SIP +  0.61s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP +  0.61s 10.77.30.21:5081 -> 10.77.30.10:5060  ACK sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  2.49s 10.77.10.10:5060 -> 10.77.10.41:5074  INVITE sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP +  2.49s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  2.99s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  2.99s 10.77.10.10:5060 -> 10.77.10.41:5074  ACK sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP + 14.61s 10.77.30.21:5081 -> 10.77.30.10:5060  BYE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP + 14.61s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP + 14.61s 10.77.10.10:5060 -> 10.77.10.41:5074  BYE sip:1004@10.77.10.41:5074 SIP/2.0
+  SIP + 14.61s 10.77.10.41:5074 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  RTP carrier-sipp:6100 -> pbx(trunk):10062  498 packets, payload types [0, 101]
+  RTP phones-lan:6040 -> pbx:10056  400 packets, payload types [0]
+  RTP pbx(trunk):10062 -> carrier-sipp:6100  465 packets, payload types [0]
+  RTP pbx:10056 -> phones-lan:6040  374 packets, payload types [0]
+
+== IVR timeout: no digit pressed, the menu falls through to the operator: PASS ==
+  [PASS] carrier call completed and the operator (1004) answered (carrier rc=0, operator rc=0)
+  [PASS] the menu hit its timeout extension
+
+== inbound call whose carrier sends the digit as a tone in the audio (no telephone-event offered): trunk dtmf_mode=auto hears it: PASS ==
+  [PASS] carrier call completed (200 OK, media, BYE) (rc=0)
+  [PASS] the destination phone was rung and saw the BYE (rc=0)
+  [PASS] the carrier's audio carries the digit 1 as a dual tone and no RFC 4733 event (['1'])
+  [PASS] the PBX recognised the digit and entered the queue
+  digits sent as RFC 4733 events: ['']; heard inband: ['1']
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.54s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.54s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 401 Unauthorized
+  SIP +  1.54s 10.77.10.41:5074 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.54s 10.77.10.10:5060 -> 10.77.10.41:5074  SIP/2.0 200 OK
+  SIP +  3.08s 10.77.30.21:5081 -> 10.77.30.10:5060  INVITE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  3.08s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 100 Trying
+  SIP +  3.08s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP +  3.08s 10.77.30.21:5081 -> 10.77.30.10:5060  ACK sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  4.98s 10.77.10.10:5060 -> 10.77.10.41:5071  INVITE sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP +  4.98s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  5.49s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP +  5.49s 10.77.10.10:5060 -> 10.77.10.41:5071  ACK sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP + 17.08s 10.77.30.21:5081 -> 10.77.30.10:5060  BYE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP + 17.08s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP + 17.09s 10.77.10.10:5060 -> 10.77.10.41:5071  BYE sip:1001@10.77.10.41:5071 SIP/2.0
+  SIP + 17.09s 10.77.10.41:5071 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  RTP carrier-sipp:6100 -> pbx(trunk):10048  495 packets, payload types [0]
+  RTP phones-lan:6010 -> pbx:10012  400 packets, payload types [0]
+  RTP pbx(trunk):10048 -> carrier-sipp:6100  465 packets, payload types [0]
+  RTP pbx:10012 -> phones-lan:6010  373 packets, payload types [0]
+
+== outbound call: 1001 dials 9 plus ten digits, caller ID rule applied, carrier answers: PASS ==
+  [PASS] the call was answered and ended cleanly (rc=0)
+  [PASS] the PBX sent an INVITE to the carrier with the company caller ID ("Alice" <sip:2025550100@10.77.30.10>;tag=dc074dfe-4c6b-4549-8e40-788a40a0e659)
+  [PASS] the dialled number reached the carrier without the 9 (INVITE sip:2025550123@10.77.30.20:5060 SIP/2.0)
+  [PASS] RTP flowed on the trunk both ways (353 packets)
+  [PASS] CDR: answered, dstchannel PJSIP/carrier, the extension kept in accountcode while src shows the company number ({'start': '2026-11-29 08:53:55', 'clid': '"Alice" <2025550100>', 'src': '2025550100', 'dst': '92025550123', 'dcontext': 'from-internal', 'channel': 'PJSIP/1001-00000016', 'dstchannel': 'PJSIP/carrier-00000017', 'lastapp': 'Dial', 'duration': '3', 'billsec': '3', 'disposition': 'ANSWERED', 'uniqueid': '1795942435.22', 'userfield': 'outbound', 'accountcode': '1001'})
+  [PASS] the carrier's own CDR shows caller ID 2025550100 ({'start': '2026-11-29 08:53:55', 'clid': '"Alice" <2025550100>', 'src': '2025550100', 'dst': '2025550123', 'dcontext': 'from-pbx', 'channel': 'PJSIP/pbx-00000000', 'dstchannel': '', 'lastapp': 'Playback', 'duration': '3', 'billsec': '3', 'disposition': 'ANSWERED', 'uniqueid': '1795942435.0', 'userfield': '', 'accountcode': ''})
+  [PASS] the outbound call was recorded ([('out-2025550123-1795942435.22.wav', 56684)])
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.50s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  1.51s 10.77.30.10:5060 -> 10.77.30.20:5060  INVITE sip:2025550123@10.77.30.20:5060 SIP/2.0
+  SIP +  1.51s 10.77.30.20:5060 -> 10.77.30.10:5060  SIP/2.0 100 Trying
+  SIP +  1.51s 10.77.30.20:5060 -> 10.77.30.10:5060  SIP/2.0 200 OK
+  SIP +  1.51s 10.77.30.10:5060 -> 10.77.30.20:5060  ACK sip:10.77.30.20:5060 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  5.02s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  5.02s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  5.02s 10.77.30.10:5060 -> 10.77.30.20:5060  BYE sip:10.77.30.20:5060 SIP/2.0
+  SIP +  5.02s 10.77.30.20:5060 -> 10.77.30.10:5060  SIP/2.0 200 OK
+  RTP phones-lan:6010 -> pbx:10022  177 packets, payload types [0]
+  RTP carrier:10056 -> pbx(trunk):10066  176 packets, payload types [0]
+  RTP pbx(trunk):10066 -> carrier:10056  177 packets, payload types [0]
+  RTP pbx:10022 -> phones-lan:6010  176 packets, payload types [0]
+
+== outbound caller ID and class of service: 1006 is barred from dialling out: PASS ==
+  [PASS] the PBX sent no INVITE to the carrier (0 INVITEs)
+  [PASS] the PBX played the refusal message (Playback invalid)
+  SIP +  0.00s 10.77.10.100:5076 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.100:5076  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.100:5076 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.100:5076  SIP/2.0 200 OK
+  SIP +  1.50s 10.77.10.100:5076 -> 10.77.10.10:5060  INVITE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.100:5076  SIP/2.0 401 Unauthorized
+  SIP +  1.51s 10.77.10.100:5076 -> 10.77.10.10:5060  ACK sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.100:5076 -> 10.77.10.10:5060  INVITE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.100:5076  SIP/2.0 100 Trying
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.100:5076  SIP/2.0 200 OK
+  SIP +  1.51s 10.77.10.100:5076 -> 10.77.10.10:5060  ACK sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  4.52s 10.77.10.100:5076 -> 10.77.10.10:5060  BYE sip:92025550123@10.77.10.10 SIP/2.0
+  SIP +  4.52s 10.77.10.10:5060 -> 10.77.10.100:5076  SIP/2.0 200 OK
+
+== voicemail left for 1004 (direct) and mailed: PASS ==
+  [PASS] the caller's call ended cleanly (rc=0)
+  [PASS] a message file is in the INBOX of 1004 (['msg0000.wav'])
+  [PASS] the mail catcher holds one message (1 message(s))
+  [PASS] mailed to dave@pbx.test with the recording attached (subject '[PBX]: New message 1 in mailbox 1004', attachments ['msg0000.wav 89324 B'])
+  mail: from pbx@pbx.test to ['dave@pbx.test'] subject '[PBX]: New message 1 in mailbox 1004'
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:81004@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:81004@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:81004@10.77.10.10 SIP/2.0
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  1.51s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  1.51s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:81004@10.77.10.10 SIP/2.0
+  SIP +  7.52s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:81004@10.77.10.10 SIP/2.0
+  SIP +  7.52s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+
+== voicemail left for 1003 (phone rang out, 20 s timeout) and mailed: PASS ==
+  [PASS] the caller's call ended cleanly (rc=0)
+  [PASS] a message file is in the INBOX of 1003 (['msg0000.wav'])
+  [PASS] the mail catcher holds one message (1 message(s))
+  [PASS] mailed to carol@pbx.test with the recording attached (subject '[PBX]: New message 1 in mailbox 1003', attachments ['msg0000.wav 34284 B'])
+  mail: from pbx@pbx.test to ['carol@pbx.test'] subject '[PBX]: New message 1 in mailbox 1003'
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 401 Unauthorized
+  SIP +  0.00s 10.77.10.41:5073 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  0.00s 10.77.10.10:5060 -> 10.77.10.41:5073  SIP/2.0 200 OK
+  SIP +  1.08s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.08s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  1.08s 10.77.10.41:5071 -> 10.77.10.10:5060  REGISTER sip:10.77.10.10 SIP/2.0
+  SIP +  1.08s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP +  2.58s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 401 Unauthorized
+  SIP +  2.58s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.41:5071 -> 10.77.10.10:5060  INVITE sip:1003@10.77.10.10 SIP/2.0
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 100 Trying
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.41:5073  INVITE sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP +  2.58s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 180 Ringing
+  SIP +  2.58s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 180 Ringing
+  SIP + 22.59s 10.77.10.10:5060 -> 10.77.10.41:5073  CANCEL sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP + 22.59s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+  SIP + 22.59s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 200 OK
+  SIP + 22.59s 10.77.10.41:5071 -> 10.77.10.10:5060  ACK sip:1003@10.77.10.10 SIP/2.0
+  SIP + 22.59s 10.77.10.41:5073 -> 10.77.10.10:5060  SIP/2.0 487 Request Terminated
+  SIP + 22.59s 10.77.10.10:5060 -> 10.77.10.41:5073  ACK sip:1003@10.77.10.41:5073 SIP/2.0
+  SIP + 37.60s 10.77.10.41:5071 -> 10.77.10.10:5060  BYE sip:1003@10.77.10.10 SIP/2.0
+  SIP + 37.60s 10.77.10.10:5060 -> 10.77.10.41:5071  SIP/2.0 200 OK
+
+== time-of-day routing: forced closed, the menu sends the caller to the after-hours voicemail: PASS ==
+  [PASS] carrier call completed (rc=0)
+  [PASS] the closed branch ran (message played, no menu)
+  [PASS] a message was left in the 1001 INBOX (['msg0000.wav'])
+  [PASS] the voicemail mail arrived for alice@pbx.test (1 message(s))
+  SIP +  0.00s 10.77.30.21:5081 -> 10.77.30.10:5060  INVITE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP +  0.00s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 100 Trying
+  SIP +  0.00s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+  SIP +  0.00s 10.77.30.21:5081 -> 10.77.30.10:5060  ACK sip:2025550100@10.77.30.10 SIP/2.0
+  SIP + 18.01s 10.77.30.21:5081 -> 10.77.30.10:5060  BYE sip:2025550100@10.77.30.10 SIP/2.0
+  SIP + 18.01s 10.77.30.10:5060 -> 10.77.30.21:5081  SIP/2.0 200 OK
+
+== time-of-day routing on the clock: now Sun 08:55 UTC, so the PBX should be closed: PASS ==
+  [PASS] carrier call completed (rc=0)
+  [PASS] closed: the after-hours message played and the menu did not run
+
+TOTALS at the PBX over 16 captures: 30 INVITE dialogs, 25 answered with 200 OK, 17529 RTP packets counted
+SUMMARY: 16 of 16 runs passed, 90 of 90 checks

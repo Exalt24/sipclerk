@@ -1,0 +1,9 @@
+{
+  "probe": "register-1001",
+  "ok": true,
+  "symptom": "Alice says her phone shows 'registration failed' since the password was changed.",
+  "meta": {
+    "rc": 0,
+    "ext": "1001"
+  }
+}
