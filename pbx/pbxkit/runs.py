@@ -114,6 +114,12 @@ def names() -> dict[str, str]:
             spec.PHONES_NAT_IP: "phones-nat", spec.CARRIER_PBX_IP: "carrier", spec.CARRIER_SIPP_IP: "carrier-sipp"}
 
 
+def log_problems(lab: Lab, limit: int = 6) -> list[str]:
+    """The PBX's own warnings and errors for the run, so a failed call comes with the PBX's reason."""
+    keep = [ln.strip()[:200] for ln in lab.log_since_mark().splitlines() if ("ERROR[" in ln or "WARNING[" in ln) and "Remote UNIX" not in ln]
+    return [f"PBX log: {ln}" for ln in keep[:limit]]
+
+
 def set_hours(lab: Lab, mode: str) -> None:
     asterisk(C_PBX, f"dialplan set global FORCE_HOURS {mode}")
 
@@ -171,7 +177,7 @@ def call_ext(lab: Lab, caller: str, callee: str, hold_ms: int = 4000, session_na
     r.check("a recording file was written and holds audio", bool(recs) and recs[0][1] > 20000, str(recs))
     tone = lab.recording_tone(recs[0][0]) if recs else 0.0
     r.check("the recording holds the 440 Hz tone both phones sent", tone >= 0.5, f"{tone:.2f} of the loudest second's energy is at 440 Hz")
-    r.lines += sip_lines(pk) + flow_lines(pk, who)
+    r.lines += sip_lines(pk) + flow_lines(pk, who) + log_problems(lab)
     return r, s.evidence(f"ext-{caller}-{callee}", r.ok, phone="phone-nat" if spec.ext_by_number(caller).nat else "phone-lan")
 
 
@@ -224,7 +230,7 @@ def carrier_ivr(lab: Lab, digit: str, pcap_name: str | None = None, pts: str = "
     r.check("the destination phone was rung and saw the BYE", rc_a == 0, f"rc={rc_a}")
     sent = [f for f in pcap.rtp_flows(pk, "in") if f.src == spec.CARRIER_SIPP_IP]
     r.lines += [f"digits sent as RFC 4733 events: {[pcap.rfc4733_digits(f) for f in sent]}; heard inband: {[pcap.inband_digits(f) for f in sent]}"]
-    r.lines += sip_lines(pk) + flow_lines(pk, names())
+    r.lines += sip_lines(pk) + flow_lines(pk, names()) + log_problems(lab)
     return r, s.evidence(f"ivr-{digit}", rc_a == 0, "caller pressed 1 and was not connected to the sales queue" if digit == "1" else "", meta={"digit": digit})
 
 

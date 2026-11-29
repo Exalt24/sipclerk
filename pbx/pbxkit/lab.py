@@ -197,14 +197,21 @@ class Lab:
             time.sleep(0.2)
         raise TimeoutError(f"nothing is listening on UDP {port} in {container}")
 
-    def wait_contact_available(self, ext: str, timeout: float = 20.0) -> None:
-        """The PBX qualifies a contact every few seconds; a call to it works once the answer to that OPTIONS was seen."""
+    def wait_contact_available(self, ext: str, timeout: float = 25.0) -> None:
+        """Ask the PBX to qualify the contact now (an OPTIONS the listening phone answers) and wait until two checks in a row read Avail.
+
+        Waiting for the periodic qualify is not enough: right after a new REGISTER the status line can still be the one of the contact
+        the registration replaced, and a call placed then is answered by voicemail ("Could not create dialog to invalid URI").
+        """
         end = time.time() + timeout
+        good = 0
         while time.time() < end:
-            for line in asterisk(C_PBX, "pjsip show contacts").splitlines():
-                if line.strip().startswith(f"Contact:  {ext}/") and " Avail " in line:
-                    return
-            time.sleep(0.4)
+            asterisk(C_PBX, f"pjsip qualify {ext}")
+            time.sleep(0.5)
+            avail = any(line.strip().startswith(f"Contact:  {ext}/") and " Avail " in line for line in asterisk(C_PBX, "pjsip show contacts").splitlines())
+            good = good + 1 if avail else 0
+            if good >= 2:
+                return
         raise TimeoutError(f"contact of {ext} never became available")
 
     def carrier_call(self, label: str, pcap: str, cid: str = "+12025550199", did: str = spec.DID, hold_ms: int = 9000,
