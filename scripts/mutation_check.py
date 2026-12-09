@@ -33,9 +33,10 @@ sys.path.insert(0, str(HERE))
 from mutants import MUTANTS as UNIT_BASE, Mutant  # noqa: E402
 from mutants_derived import DERIVED_MUTANTS, PIPELINE_DERIVED, derive  # noqa: E402
 from mutants_found import FOUND_MUTANTS  # noqa: E402
+from mutants_nl import NL_MUTANTS  # noqa: E402
 from mutants_pipeline import PIPELINE_MUTANTS  # noqa: E402
 
-MUTANTS = [*UNIT_BASE, *FOUND_MUTANTS, *DERIVED_MUTANTS]
+MUTANTS = [*UNIT_BASE, *FOUND_MUTANTS, *DERIVED_MUTANTS, *NL_MUTANTS]
 
 
 def apply(m: Mutant, text: str) -> str:
@@ -54,7 +55,7 @@ def apply(m: Mutant, text: str) -> str:
 def run_pytest(args: list[str], timeout: int) -> tuple[int, str]:
     env = dict(os.environ, PYTHONPYCACHEPREFIX=tempfile.mkdtemp(prefix="mut-pyc-"), PYTHONDONTWRITEBYTECODE="1")
     try:
-        p = subprocess.run([sys.executable, "-m", "pytest", *args, "-x", "-q", "--tb=no", "-rf", "-p", "no:cacheprovider", "-m", "not voice and not pbx_lab"],
+        p = subprocess.run([sys.executable, "-m", "pytest", *args, "-x", "-q", "--tb=no", "-rf", "-p", "no:cacheprovider", "-m", "not voice and not pbx_lab and not dutch_speech"],
                            cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout)
         return p.returncode, p.stdout + p.stderr
     except subprocess.TimeoutExpired as e:

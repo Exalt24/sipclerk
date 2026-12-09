@@ -27,6 +27,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
+from sipclerk.intake import parsers_nl
 from sipclerk.intake.parsers import mask_for_transcript
 from sipclerk.store import decrypt, encrypt
 
@@ -73,8 +74,9 @@ OUTCOME_FOR_CONSOLE = {"transferred": "HANDED_OFF", "intake_complete": "INFO_GIV
                        "intake_needs_review": "INFO_GIVEN", "declined": "UNRESOLVED", "declined_out_of_scope": "UNRESOLVED"}
 
 
-def build_console_payload(record: dict, transcript: list[dict], duration_s: int, display_name: str) -> dict:
-    """The console's documented ingest body. It masks identifiers itself on arrival; we also mask digits and emails in the lines."""
+def build_console_payload(record: dict, transcript: list[dict], duration_s: int, display_name: str, language: str = "en") -> dict:
+    """The console's documented ingest body. It masks identifiers itself on arrival; we also mask digits and emails in the lines (spoken Dutch digits too)."""
+    mask = mask_for_transcript if language == "en" else parsers_nl.mask_for_transcript
     name = record["fields"].get("full_name", {}).get("value") or "Unknown caller"
     return {
         "externalId": f'{record["tenant_id"]}-{record["call_id"]}'[:80],
@@ -85,7 +87,7 @@ def build_console_payload(record: dict, transcript: list[dict], duration_s: int,
         "reason": "OTHER",  # the console's reasons are clinic ones (APPOINTMENT, INSURANCE, ...); a law intake maps to OTHER
         "outcome": OUTCOME_FOR_CONSOLE.get(record["outcome"], "UNRESOLVED"),
         "patientName": name[:80],
-        "transcript": [{"speaker": t["speaker"], "text": mask_for_transcript(t["text"])[:2000]} for t in transcript[:200]],
+        "transcript": [{"speaker": t["speaker"], "text": mask(t["text"])[:2000]} for t in transcript[:200]],
     }
 
 
@@ -100,7 +102,7 @@ def queue_call(outbox: "Outbox", cfg, record: dict, transcript: list[dict], dura
         if outbox.enqueue("bridge", key, build_bridge_payload(record, summary), **kw):
             queued.append("bridge")
     if only in (None, "console") and cfg.integrations.call_console:
-        if outbox.enqueue("console", key, build_console_payload(record, transcript, duration_s, cfg.display_name), **kw):
+        if outbox.enqueue("console", key, build_console_payload(record, transcript, duration_s, cfg.display_name, cfg.language), **kw):
             queued.append("console")
     return queued
 

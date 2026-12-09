@@ -130,7 +130,7 @@ def lab(tmp_path, registry, now):
 
 def config(tenant, bridge=True, console=True):
     c = tenant.config
-    return types.SimpleNamespace(tenant_id=c.tenant_id, display_name=c.display_name, integrations=types.SimpleNamespace(case_management=bridge, call_console=console))
+    return types.SimpleNamespace(tenant_id=c.tenant_id, display_name=c.display_name, language=c.language, integrations=types.SimpleNamespace(case_management=bridge, call_console=console))
 
 
 @pytest.mark.parametrize("tenant_id", ["ashgrovepell", "tidewaterquint"])

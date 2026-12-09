@@ -1,0 +1,57 @@
+name: Dutch speech
+
+# The Dutch calls with the real models (Piper speaks the caller, Whisper small reads it, over real SIP and RTP on the runner's loopback).
+# It downloads about 600 MB of models, so it runs only when the Dutch path changes, and by hand. The Dutch tests that need no model run in CI.yml with everything else.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sipclerk/intake/parsers_nl.py"
+      - "sipclerk/intake/lines.py"
+      - "sipclerk/intake/machine.py"
+      - "sipclerk/guard_nl.py"
+      - "sipclerk/voice/**"
+      - "tenants/nl/**"
+      - "voice_scripts/scenarios_nl.py"
+      - "tests/test_dutch_speech.py"
+      - "requirements-dutch.txt"
+      - ".github/workflows/dutch-speech.yml"
+  pull_request:
+    paths:
+      - "sipclerk/intake/parsers_nl.py"
+      - "sipclerk/guard_nl.py"
+      - "sipclerk/voice/**"
+      - "tenants/nl/**"
+      - "tests/test_dutch_speech.py"
+      - "requirements-dutch.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dutch-speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SIPCLERK_DEVICE: cpu
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements-dutch.txt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: models
+          key: dutch-models-${{ hashFiles('scripts/fetch_models.py') }}
+      - name: Fetch the Dutch models
+        run: python scripts/fetch_models.py --dutch-only
+      - name: Spoken Dutch calls
+        run: python -m pytest -m dutch_speech -q

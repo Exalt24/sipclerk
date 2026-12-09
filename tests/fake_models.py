@@ -25,9 +25,12 @@ class FakeModels:
         self.script = list(script or [])
         self.heard: list[float] = []
         self.said: list[str] = []
+        self.languages_heard: list[str] = []
+        self.voices_used: list[str] = []
         self.tts_cache: dict = {}
 
-    async def transcribe(self, pcm16_16k: bytes) -> Transcript:
+    async def transcribe(self, pcm16_16k: bytes, language: str = "en") -> Transcript:
+        self.languages_heard.append(language)
         self.heard.append(len(pcm16_16k) / 32000)
         text = self.script.pop(0) if self.script else ""
         return Transcript(text, 0.0 if text else 1.0, len(pcm16_16k) / 32000, 0.0)
@@ -35,6 +38,7 @@ class FakeModels:
     async def stream_synthesis(self, text: str, voice: str):
         for s in split_sentences(text):
             self.said.append(s)
+            self.voices_used.append(voice)
             yield speech_tone(s), True
 
     async def synthesize(self, text: str, voice: str):

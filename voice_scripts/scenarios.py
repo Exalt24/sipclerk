@@ -13,6 +13,7 @@ All callers, firms and numbers are invented.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 ASHGROVE = "+14155550101"
 TIDEWATER = "+13055550102"
@@ -43,6 +44,7 @@ class Scenario:
     staff_mode: str = "answer"
     expects_transfer: bool = False
     note: str = ""
+    wav_dir: Path | None = None  # where this scenario's clips are, when not the committed folder (the Dutch clips are rendered at run time)
 
 
 def say(text: str, voice: str = "am_adam") -> Step:

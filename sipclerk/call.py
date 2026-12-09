@@ -13,6 +13,7 @@ from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineParams, PipelineTask
 
 from sipclerk import audio, delivery, guard
+from sipclerk.intake import lines
 from sipclerk.intake.machine import IntakeMachine
 from sipclerk.sip import message as sm
 from sipclerk.sip.phone import tone
@@ -195,6 +196,12 @@ class CallSession:
         f = self.machine.fields
         name = f["full_name"].value
         area = f["practice_area"].value
+        if self.cfg.language == "nl":  # spoken to staff by the Dutch voice, so it is Dutch
+            bits = [f"Beller {name}." if name else "Naam van de beller niet vastgelegd."]
+            if area:
+                bits.append(f"Soort zaak {self.cfg.area(str(area)).label if self.cfg.area(str(area)) else area}.")
+            bits.append("Reden van doorverbinden: " + reason.replace("_", " ").split(":")[0] + ".")
+            return " ".join(bits)
         bits = [f"Caller {name}." if name else "Caller name not captured."]
         if area:
             bits.append(f"Matter type {self.cfg.area(str(area)).label if self.cfg.area(str(area)) else area}.")
@@ -300,6 +307,10 @@ class CallSession:
         fallback = (f"{f.get('full_name', 'An unnamed caller')} called {self.cfg.display_name}"
                     + (f" about {self.cfg.area(str(f['practice_area'])).label}" if f.get("practice_area") and self.cfg.area(str(f["practice_area"])) else "")
                     + f". Outcome: {record['outcome'].replace('_', ' ')}.")
+        if self.cfg.language == "nl":  # the model's summary prompt is English: a Dutch call gets the plain Dutch line, written from the record
+            area = self.cfg.area(str(f["practice_area"])) if f.get("practice_area") else None
+            return (f"{f.get('full_name', 'Een naamloze beller')} belde {self.cfg.display_name}" + (f" over {area.label}" if area else "")
+                    + f". Uitkomst: {lines.OUTCOMES_NL.get(record['outcome'], record['outcome'].replace('_', ' '))}.")
         text = await self.llm.summarize(facts)
         if text and guard.check_output(text).ok:
             return text

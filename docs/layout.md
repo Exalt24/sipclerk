@@ -4,21 +4,21 @@ What is where, file by file at folder level.
 
 ```
 sipclerk/sip/        SIP messages and SDP, the user agent, RTP with G.711 and RFC 4733, the softphone
-sipclerk/intake/     the state machine and the field parsers
-sipclerk/voice/      Pipecat processors, shared Whisper and Kokoro, the language model fences
-sipclerk/guard.py    the guard, before and after the model
+sipclerk/intake/     the state machine, the English and Dutch field parsers (parsers.py, parsers_nl.py) and the per-language lines (lines.py)
+sipclerk/voice/      Pipecat processors, shared Whisper, Kokoro and (Dutch) Piper, the language model fences
+sipclerk/guard.py    the guard, before and after the model; guard_nl.py is the same rules in Dutch words
 sipclerk/tenants.py  tenant files, schema, hash, lookup by dialled number
 sipclerk/store.py    encrypted per-tenant storage, roles, audit chain, retention
 sipclerk/delivery.py signed deliveries with an outbox
 sipclerk/server.py   the listener, retention and outbox loops
 sipclerk/call.py     one call from INVITE to hang-up, the transfer leg
 sipclerk/harness.py, labrun.py  the test caller and the lab runner used by replay.py and the tests
-tenants/             the two invented firms and the JSON schema
+tenants/             the two invented English firms and the JSON schema; tenants/nl/ holds the invented Dutch firm (its own folder, so an English-only install never loads it)
 tests/               the suite, its class tables and the replayed corpus in tests/corpus
 demo/, brand/        the demo recording build, and the brand file (no icon)
 .github/             CI and Dependabot
-requirements.txt, requirements-voice.txt   what CI installs, and what the spoken suite adds
-voice_scripts/       the spoken scenarios and the rendered WAV clips
+requirements.txt, requirements-voice.txt, requirements-dutch.txt   what CI installs, what the spoken suite adds, and the optional Dutch voice (piper-tts, GPL-3.0-or-later)
+voice_scripts/       the spoken scenarios and the rendered WAV clips; scenarios_nl.py is the Dutch four, spoken by Piper at run time
 scripts/             replay, mutation check, SIPp media, integration checks, requeue of dead deliveries, pbx_lab.py and pbx_mutation_check.py
 tools/               SIPp in Docker, the bridge receiver
 pbx/                 the PBX lab slice: Asterisk in Docker, generated configuration, SIPp softphones, the review tool, the runbook (pbx/README.md)

@@ -36,7 +36,7 @@ from pipecat.frames.frames import (
 from pipecat.processors.frame_processor import FrameDirection, FrameProcessor
 
 from sipclerk import audio, guard
-from sipclerk.intake import parsers
+from sipclerk.intake import lines, parsers
 from sipclerk.intake.machine import Hangup, IntakeMachine, Say, StartTransfer, State, Submit
 from sipclerk.intake.parsers import Parsed
 from sipclerk.sip.rtp import RtpSession
@@ -48,9 +48,8 @@ log = logging.getLogger("sipclerk.voice")
 PREROLL_S = 0.4
 MIN_UTTERANCE_S = 0.25
 CATCH_UP_MAX = 25  # frames pushed in one go when the clock fell behind: half a second of audio
-BACKCHANNELS = {"wait", "hold on", "one second", "one sec", "just a second", "just a moment", "sorry", "um", "uh", "hmm", "okay wait",
-                "hang on", "give me a second", "let me think"}
-JUNK_TRANSCRIPTS = {"you", "thank you", "thanks", "bye", "the", "uh", "um", "hmm", "thanks for watching", "so", "oh"}
+BACKCHANNELS = lines.BACKCHANNELS["en"]  # a Dutch call uses lines.BACKCHANNELS["nl"]
+JUNK_TRANSCRIPTS = lines.JUNK_TRANSCRIPTS["en"]
 
 
 @dataclass
@@ -95,6 +94,11 @@ class CallContext:
     on_transfer = None
     first_audio_event: asyncio.Event | None = None
     open_turn: Turn | None = None
+
+    @property
+    def language(self) -> str:
+        """The language of this call: the firm's, which picks the recogniser, the voice, the readers and the guard's words."""
+        return getattr(self.tenant_cfg, "language", "en")
 
     @property
     def bot_speaking(self) -> bool:
@@ -242,7 +246,8 @@ class Stt(FrameProcessor):
                 if n in self.ctx.stt_fail_calls:
                     await asyncio.sleep(0.05)
                     raise TimeoutError("injected speech to text timeout")
-                t = await asyncio.wait_for(self.ctx.models.transcribe(pcm), 8.0)
+                lang = self.ctx.language
+                t = await asyncio.wait_for(self.ctx.models.transcribe(pcm) if lang == "en" else self.ctx.models.transcribe(pcm, language=lang), 8.0)
             except Exception as e:  # a failed transcription is a missed answer, never a dead call
                 log.warning("stt failure on utterance %d: %s", n, e)
                 turn.stt_done = time.perf_counter()
@@ -254,7 +259,7 @@ class Stt(FrameProcessor):
             text = t.text
             log.info("stt #%d %.2fs audio, %.2fs to transcribe, no_speech=%.2f, %d chars", n, t.seconds, t.took, t.no_speech_prob, len(text))  # never the words: a log is not the encrypted store
             if (not text or t.no_speech_prob > 0.7 or
-                    (text.lower().strip(" .!?,") in JUNK_TRANSCRIPTS and t.seconds < 1.5)):
+                    (text.lower().strip(" .!?,") in lines.JUNK_TRANSCRIPTS.get(lang, JUNK_TRANSCRIPTS) and t.seconds < 1.5)):
                 self.ctx.stt_dropped += 1  # a phantom word Whisper invents on noise
                 continue
             turn.text = text
@@ -322,8 +327,8 @@ class Intake(FrameProcessor):
                     await self._perform(m.on_parsed(Parsed(False, reason="stt_failure")))
                 return
             ctx.transcript.append({"speaker": "CALLER", "text": text, "t": time.time()})
-            if text.lower().strip(" .!?,") in BACKCHANNELS and m.state == State.ASK:
-                await self._perform([Say("Of course, take your time.", "prompt")])
+            if text.lower().strip(" .!?,") in lines.BACKCHANNELS.get(ctx.language, BACKCHANNELS) and m.state == State.ASK:
+                await self._perform([Say(lines.say(ctx.language, "take_your_time"), "prompt")])
                 return
             verdict = m.screen(text)  # the guard sees the words before any model does
             if verdict.action != "allow":
@@ -342,7 +347,7 @@ class Intake(FrameProcessor):
         ctx, m = self.ctx, self.ctx.machine
         p = m.parse(text)
         q = m.question
-        if p.ok or m.state != State.ASK or q is None:
+        if p.ok or m.state != State.ASK or q is None or ctx.language != "en":  # the model's fallback prompts are English: a Dutch call is read by the plain readers alone
             return p
         cfg = ctx.tenant_cfg
         if q.id == "practice_area" and p.reason in ("no_match", "ambiguous"):
@@ -418,7 +423,7 @@ class Intake(FrameProcessor):
             ack = await self._acknowledgement()
             if ack:
                 await self._speak(ack)
-        v = guard.check_output(text)  # the guard sees the words after the model and before the voice
+        v = guard.check_output(text, ctx.language)  # the guard sees the words after the model and before the voice
         if not v.ok:
             ctx.guard_events.append({"side": "output", "rules": list(v.rules), "blocked": text[:80]})
             ctx.machine._log("output_blocked", rules=list(v.rules))
@@ -427,7 +432,7 @@ class Intake(FrameProcessor):
     async def _acknowledgement(self) -> str | None:
         ctx = self.ctx
         desc = ctx.machine.fields.get("description")
-        if not desc or not desc.value or ctx.machine.outcome in ("abandoned_silent",):
+        if not desc or not desc.value or ctx.machine.outcome in ("abandoned_silent",) or ctx.language != "en":
             return None
         ack = await ctx.llm.acknowledge(str(desc.value))
         self._mark_llm()

@@ -234,3 +234,45 @@ Left alone on purpose, each scored 3 or less by the lead: `No problem` or `No, t
 ## 10. Class tables for the first two rounds
 
 Every class the first two review rounds fixed also has a test marked `CLASS-TABLE:` that runs the whole class from a table generated in code: 18 tests, about 37 s together (the writer's timing, not saved), 3,854 tests at that point. Each table was run in a copy with the pre-fix behaviour put back (the code of the commit before the fix, or the old lines restored by hand), and the counts are the writer's, not re-run by the lead: for example 130 of 182 outbox cells, 192 of 192 store cells, 1,536 caller id cells and 24 route set faults failed there, while the ordinary rows passed. One real edge was found and left alone: `TenantStore.purge` raises on a `meta.json` whose `saved_at` carries a UTC offset (a two fault corner, since both clocks default to naive time), listed in DECISIONS.
+
+## 11. Dutch
+
+Added 2026-12-10, on the same PC. What was measured and the exact transcripts are in [`measured_nl.md`](measured_nl.md), the limits in [`LIMITS.md`](LIMITS.md) (section "The Dutch path"). The caller is always a synthetic voice; no native speaker judged anything and there is no live call volume.
+
+Commands:
+
+```
+pip install -r requirements-dutch.txt
+python scripts/fetch_models.py --dutch
+python -m pytest tests/test_dutch.py                    # no models, part of the plain run
+python -m pytest -m dutch_speech                        # real Whisper small (nl), Piper, SIP and RTP
+python scripts/dutch_measure.py                         # 400 clips, rewrites docs/dutch_run.json
+python scripts/mutation_check.py --layer unit --only <the nl- ids of scripts/mutants_nl.py>
+```
+
+Each claim in the README about Dutch, and the test or file that backs it:
+
+| Claim | Where it is proved |
+|---|---|
+| A firm's `language` picks the recogniser, the readers, the lines and the guard; Dutch uses `small` with language `nl` | `tests/test_dutch.py`: `test_a_dutch_utterance_goes_to_the_multilingual_model_with_the_language_dutch_and_english_stays_on_small_en`, `test_a_dutch_call_is_answered_in_dutch_heard_as_dutch_and_saved_with_nothing_in_the_clear` |
+| A Piper voice name goes to Piper, any other to Kokoro; a missing Piper file says how to fetch it | `test_a_piper_voice_is_rendered_by_piper_and_a_kokoro_voice_by_kokoro`, `test_a_missing_piper_file_says_how_to_fetch_it`, `test_every_voice_name_is_sorted_into_its_engine` |
+| Dutch names, with their particles | `test_dutch_names_keep_their_particles_and_their_letters`, `test_a_name_with_no_surname_is_kept_and_asked_for_the_rest` |
+| Dutch phone numbers in digits, words and pairs, with +31 and 0031, and the numbers that are refused | `test_a_dutch_phone_number_in_every_way_it_is_said_or_written`, `test_a_phone_number_that_is_not_a_dutch_one_says_why`, `test_the_caller_id_form_of_a_number_is_a_number` |
+| Dates are read day first, in words or digits, and a future or impossible date is refused | `test_a_dutch_date_is_read_day_first_in_words_or_digits`, `test_a_date_that_cannot_be_the_day_it_happened_says_why` |
+| Yes, no, skip, email, areas and options in Dutch | `test_yes_and_no_in_dutch`, `test_a_dutch_email_spoken_or_written`, `test_skipping_an_optional_question`, `test_a_dutch_compound_carries_the_stem_of_its_keyword`, `test_the_option_with_the_correction_cue_wins` |
+| The guard sends a danger happening now to the 112 line, does not fire on a past one, hands over a request for a person or an existing client, deflects legal advice and declines a matter the firm does not take | `test_a_danger_happening_now_is_an_emergency`, `test_an_account_of_the_past_is_not_an_alarm`, `test_a_request_for_a_person_is_escalated`, `test_an_existing_client_is_handed_on`, `test_a_request_for_legal_advice_is_deflected`, `test_a_matter_the_firm_does_not_take_is_declined_unless_a_taken_area_is_named_too` |
+| What the agent may not say is replaced in Dutch | `test_what_the_agent_may_not_say_in_dutch_is_replaced_by_the_fixed_line`, `test_a_safe_dutch_line_is_spoken_as_written_and_the_english_guard_is_the_default` |
+| A whole Dutch intake in the state machine, read-backs in Dutch pairs, silence, correction, deflection, decline, a priority deadline | `test_a_whole_dutch_intake_is_read_confirmed_and_saved`, `test_the_read_back_is_said_in_dutch`, `test_silence_is_prompted_in_dutch_and_ends_the_call_with_a_callback_task`, `test_a_correction_after_a_no_is_read_back_in_dutch`, `test_a_deadline_inside_two_weeks_is_a_priority` |
+| A Dutch call over real SIP and RTP with stand-in models is answered in Dutch with Piper's voice, saved with nothing in the clear and masked on the way to the console; an English call on the same line is unchanged | `test_a_dutch_call_is_answered_in_dutch_heard_as_dutch_and_saved_with_nothing_in_the_clear`, `test_an_english_call_on_the_same_line_stays_english_and_asks_small_en`, `test_the_english_machine_says_what_it_said_before_the_lines_moved` |
+| A Dutch danger says 112 and rings the desk phone with a Dutch whisper | `test_a_dutch_emergency_over_the_line_says_112_and_rings_the_desk_phone` |
+| Firm files are checked: a language that is not built, or a voice of the wrong language, is refused at startup | `test_a_language_that_is_not_built_is_refused_at_startup`, `test_a_dutch_firm_needs_a_dutch_voice_and_an_english_firm_an_english_one` |
+| English and Dutch have the same lines with the same blanks, and the warm-up renders each firm's own language and voice | `test_both_languages_have_the_same_lines_with_the_same_blanks`, `test_the_warm_up_renders_the_dutch_lines_of_a_dutch_firm_with_its_voice` |
+| The real Dutch recogniser transcribes a generated Dutch clip and the readers extract the fields | `tests/test_dutch_speech.py`: `test_a_spoken_dutch_intake_is_heard_read_and_saved` (the exact words and `Jan Bakker`, `+31612345678`, `familierecht`, `Utrecht`), and the 400-clip table in `measured_nl.md` |
+| A spoken Dutch danger, request for legal advice and out-of-scope matter are handled | `test_a_spoken_dutch_danger_is_heard_and_goes_to_the_desk_phone_with_112_first`, `test_a_spoken_dutch_request_for_legal_advice_is_deflected`, `test_a_spoken_dutch_matter_the_firm_does_not_take_is_declined` |
+| Every Dutch guard, switch and reader branch is broken on purpose and a test notices | `scripts/mutants_nl.py`, applied exactly once by `tests/test_mutants_apply.py`, run result below |
+
+The deliberate breaks: 27 rows in [`scripts/mutants_nl.py`](../scripts/mutants_nl.py) (the Dutch dispatch in the guard, each Dutch rule list emptied, the past-tense and compound rules, the reader chosen by language, the language handed to Whisper, the Piper or Kokoro choice, the two tenant checks, the Dutch summary and console mask, and the phone, date, name, yes or no and email readers), each failing a named test of `tests/test_dutch.py` first, then the existing suites. The first run killed 26 of 27 in 725 s. The survivor, `nl-yesno-negated-confirm`, broke a `NO_PHRASES` entry that the line after it also matches, so it was equivalent, not a test gap. It was replaced by a break of the branch that is not redundant and that row was rerun alone and killed (194 s). The result is in [`mutation_report_nl.json`](mutation_report_nl.json): 27 of 27 killed. The rows were run on the code as committed; `tests/test_mutants_apply.py` fails if any anchor stops matching exactly once.
+
+Run to run: the 340 clip table was rendered three times as the readers were changed (320, 330 and 335 clips read correctly) and the 400 clip table (390) once more, and the same clip of a caller's phone number was written `06, een 2, ...` in one spoken run and `06 en 2, ...` in another. The tests accept both for that line.
+
+The plain `python -m pytest` on the final code, run in two halves to stay under ten minutes each: 4,337 passed (everything except `test_pipeline_fast.py` and `test_dutch.py`, 212 s) and 205 passed (those two files, 285 s), 44 deselected (the 25 spoken English tests, 14 PBX Docker tests and 5 spoken Dutch tests). The 5 spoken Dutch tests passed twice in a row on the same code (288 s and 275 s).

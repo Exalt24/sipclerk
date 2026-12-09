@@ -9,11 +9,12 @@ import mutation_check  # noqa: E402
 from mutants import MUTANTS as UNIT_BASE  # noqa: E402
 from mutants_derived import DERIVED_MUTANTS, PIPELINE_DERIVED  # noqa: E402
 from mutants_found import FOUND_MUTANTS  # noqa: E402
+from mutants_nl import NL_MUTANTS  # noqa: E402
 from mutants_pipeline import PIPELINE_MUTANTS  # noqa: E402
 
 # CLASS-TABLE: every mutant of every layer against the current text of the file it breaks
 LAYERS = {
-    "unit": [*UNIT_BASE, *FOUND_MUTANTS, *DERIVED_MUTANTS],
+    "unit": [*UNIT_BASE, *FOUND_MUTANTS, *DERIVED_MUTANTS, *NL_MUTANTS],
     "pipeline": [*PIPELINE_MUTANTS, *PIPELINE_DERIVED],
 }
 

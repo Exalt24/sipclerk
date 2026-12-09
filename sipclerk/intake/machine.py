@@ -18,38 +18,17 @@ from datetime import date, datetime
 from enum import Enum
 
 from sipclerk import guard
-from sipclerk.intake import parsers
+from sipclerk.intake import lines, parsers, parsers_nl
 from sipclerk.intake.parsers import Parsed
 from sipclerk.tenants import LoadedTenant, Question
 
 # Fixed lines the machine and the pipeline can say, so the speech cache can be filled before the first call.
-FIXED_LINES = [
-    "If anyone is in immediate danger, please hang up and call 911 now.",
-    "I cannot give legal advice, and an attorney is the right person for that question.",
-    "I cannot give legal advice or say how a matter would turn out. An attorney will look at your details.",
-    "Is that right?",
-    "Please say yes or no.",
-    "Sorry, was that right?",
-    "Thanks.",
-    "Sorry, I did not catch that.",
-    "Sorry about that.",
-    "That is fine, I will not record this call.",
-    "I will not record this call.",
-    "Sorry, is it all right if the firm records this call?",
-    "Is it all right if the firm records this call? Please say yes or no.",
-    "I am not hearing anything, so I will end the call. Please ring again whenever you are ready.",
-    "Are you still there?",
-    "I will make sure someone calls you back.",
-    "Thank you. I also need your last name.",
-    "That date has not happened yet. Roughly when did it take place?",
-    "That was more digits than a phone number. Please say it again, area code first.",
-    "Please say the rest of the number.",
-    "Of course, take your time.",
-    "I want to be careful here. I cannot give legal advice. An attorney will review your details.",
-]
+FIXED_LINES = lines.fixed_lines("en")
 import re
 
 SAME_NUMBER = re.compile(r"\b(?:this|same|that) (?:number|one|phone)\b|\bcalling from\b|\bsame as (?:this|the one)\b")
+READERS = {"en": parsers, "nl": parsers_nl}  # the readers of what a caller said, per tenant language: the same names and contract in each
+SAMES = {"en": SAME_NUMBER, "nl": parsers_nl.SAME_NUMBER}
 MAX_SILENCES = 3  # consecutive silent prompts before the call is ended
 MAX_UNCLEAR_CONFIRMS = 1
 
@@ -101,6 +80,8 @@ class IntakeMachine:
     def __init__(self, tenant: LoadedTenant, call_id: str, caller_number: str, now_utc: datetime):
         self.tenant = tenant
         self.cfg = tenant.config
+        self.lang = self.cfg.language
+        self.rd = READERS[self.lang]
         self.call_id = call_id
         self.caller_number = caller_number
         self.started_at = now_utc
@@ -125,6 +106,10 @@ class IntakeMachine:
         self.submitted = False
 
     # ------------------------------------------------------------------ helpers
+
+    def _say(self, key: str, **kw: object) -> str:
+        """One of the machine's own sentences, in the language of this call."""
+        return lines.say(self.lang, key, **kw)
 
     @property
     def _consent_required(self) -> bool:
@@ -171,7 +156,7 @@ class IntakeMachine:
         for d in self.cfg.disclosures:
             if d.ask_consent and not self._consent_required:
                 # a notice jurisdiction: the disclosure is given, and the caller is not asked
-                acts.append(Say(d.text.replace("Is that all right with you?", "").strip(), "disclosure"))
+                acts.append(Say(d.text.replace(self._say("consent_question"), "").strip(), "disclosure"))
             elif d.ask_consent:
                 acts.append(Say(d.text, "disclosure"))
                 self.consent_asked = True
@@ -207,16 +192,16 @@ class IntakeMachine:
     def parse(self, text: str) -> Parsed:
         """The deterministic reading of what the caller said, for whatever the machine is waiting on."""
         if self.state in (State.CONSENT, State.CONFIRM):
-            return parsers.parse_yesno(text)
+            return self.rd.parse_yesno(text)
         q = self.question
         if q is None:
             return Parsed(False, reason="no_question")
-        if q.type == "phone" and SAME_NUMBER.search(parsers._norm(text)) and len(parsers.spoken_digits(text)) < 7:  # a number the caller dictated beats the caller ID
+        if q.type == "phone" and SAMES[self.lang].search(self.rd._norm(text)) and len(self.rd.spoken_digits(text)) < 7:  # a number the caller dictated beats the caller ID
             # `this number is fine`, `the number I'm calling from`: the caller ID, offered back for the read-back like any other number.
-            own = parsers.parse_phone(self.caller_number or "")
+            own = self.rd.parse_phone(self.caller_number or "")
             if own.ok:
                 return own
-        return parsers.parse_for(q, text, today=self.today, areas=self.cfg.practice_areas)
+        return self.rd.parse_for(q, text, today=self.today, areas=self.cfg.practice_areas)
 
     def handle_text(self, text: str) -> list[Action]:
         """Guard, then read, then act: the whole turn with no model. The voice pipeline adds a model only on the read step."""
@@ -232,7 +217,7 @@ class IntakeMachine:
             return []
         self._log("guard", rule=v.rule, action=v.action, matched=v.matched)
         if v.action == "emergency":
-            return [Say("If anyone is in immediate danger, please hang up and call 911 now.", "notice")] + self._escalate("emergency")
+            return [Say(self._say("danger"), "notice")] + self._escalate("emergency")
         if v.action in ("escalate",):
             return self._escalate(v.rule)
         if v.action == "out_of_scope":
@@ -242,9 +227,9 @@ class IntakeMachine:
         if v.action == "deflect":
             self.legal_advice_hits += 1
             if self.legal_advice_hits >= 2 and self.cfg.guard.legal_advice_repeat_escalates:
-                return [Say("I cannot give legal advice, and an attorney is the right person for that question.", "notice")] + \
+                return [Say(self._say("advice_repeat"), "notice")] + \
                     self._escalate("legal_advice_repeat")
-            return [Say("I cannot give legal advice or say how a matter would turn out. An attorney will look at your details.", "notice")] + \
+            return [Say(self._say("advice"), "notice")] + \
                 self._reask()
         return []
 
@@ -284,7 +269,7 @@ class IntakeMachine:
             self.pending = p.value
             fs.source = source
             self.state = State.CONFIRM
-            return [Say(f"I have {parsers.readback(q, p.value)}. Is that right?")]
+            return [Say(self._say("have", v=self.rd.readback(q, p.value)))]
         fs.value, fs.source, fs.confirmed = p.value, source, False
         return self._advance()
 
@@ -314,7 +299,7 @@ class IntakeMachine:
             return p, None  # nothing usable was said: an ordinary failed answer
         combined = fs.partial + digits
         if len(combined) >= 10:
-            merged = parsers.validate_phone_digits(combined)  # a caller who starts the whole number over is already ok above
+            merged = self.rd.validate_phone_digits(combined)  # a caller who starts the whole number over is already ok above
             fs.partial, fs.partial_rounds = "", 0
             return merged, None
         fs.partial_rounds += 1
@@ -323,7 +308,7 @@ class IntakeMachine:
             return p, None
         fs.partial = combined
         self._log("phone_partial", heard=len(combined))
-        return p, [Say(f"I have {parsers.speak_partial(combined)} so far. Please say the rest of the number.")]
+        return p, [Say(self._say("so_far", v=self.rd.speak_partial(combined)))]
 
     def _failed(self, q: Question, fs: FieldState, p: Parsed) -> list[Action]:
         fs.retries += 1
@@ -338,16 +323,16 @@ class IntakeMachine:
 
     def _reprompt_text(self, q: Question, p: Parsed) -> str:
         if p.reason == "too_short" and q.type == "phone":
-            return f"I only caught {p.detail} digits. Please say the whole number, or use your keypad."
+            return self._say("only_caught", n=p.detail)
         if p.reason == "too_long" and q.type == "phone":
-            return "That was more digits than a phone number. Please say it again, area code first."
+            return self._say("too_long")
         if p.reason == "need_last_name":
-            return "Thank you. I also need your last name."  # also in FIXED_LINES
+            return self._say("need_last_name")  # also in FIXED_LINES
         if p.reason == "in_the_future":
-            return "That date has not happened yet. Roughly when did it take place?"
+            return self._say("in_the_future")
         if q.reprompt:
-            return "Sorry, I did not catch that. " + q.reprompt
-        return "Sorry, I did not catch that. " + q.prompt
+            return self._say("not_caught") + q.reprompt
+        return self._say("not_caught") + q.prompt
 
     def _confirm_answer(self, p: Parsed, source: str) -> list[Action]:
         q = self.question
@@ -357,18 +342,18 @@ class IntakeMachine:
             if self.unclear_confirms > MAX_UNCLEAR_CONFIRMS:
                 self.unclear_confirms = 0
                 return self._rejected_confirm(q, fs)
-            return [Say(f"Sorry, was that right? I have {parsers.readback(q, self.pending)}. Please say yes or no.")]
+            return [Say(self._say("was_that_right", v=self.rd.readback(q, self.pending)))]
         self.unclear_confirms = 0
         if p.value is True:
             fs.value, fs.confirmed, fs.source = self.pending, True, fs.source or source
             self.pending = None
             return self._advance()
         if p.remainder:  # "no, it's Jordan Reyes": take the correction and read it back again
-            corrected = parsers.parse_for(q, p.remainder, today=self.today, areas=self.cfg.practice_areas)
+            corrected = self.rd.parse_for(q, p.remainder, today=self.today, areas=self.cfg.practice_areas)
             if corrected.ok:
                 self.pending = corrected.value
                 self._log("caller_correction")
-                return [Say(f"Thanks. I have {parsers.readback(q, corrected.value)}. Is that right?")]
+                return [Say(self._say("thanks_have", v=self.rd.readback(q, corrected.value)))]
         return self._rejected_confirm(q, fs)
 
     def _rejected_confirm(self, q: Question, fs: FieldState) -> list[Action]:
@@ -381,7 +366,7 @@ class IntakeMachine:
                 return self._escalate("retry_limit:" + q.id)
             fs.skipped = True
             return self._advance()
-        return [Say("Sorry about that. " + q.prompt)]
+        return [Say(self._say("sorry_about") + q.prompt)]
 
     def _consent_answer(self, p: Parsed) -> list[Action]:
         if p.ok and p.value is True:
@@ -393,14 +378,14 @@ class IntakeMachine:
             self.recording = False
             self.state = State.ASK
             self._log("recording_consent", granted=False)
-            return [Say("That is fine, I will not record this call."), Say(self.question.prompt)]
+            return [Say(self._say("consent_no")), Say(self.question.prompt)]
         self.unclear_confirms += 1
         if self.unclear_confirms > MAX_UNCLEAR_CONFIRMS:
             self.recording = False  # no clear yes means no recording
             self.state = State.ASK
             self._log("recording_consent", granted=False, unclear=True)
-            return [Say("I will not record this call."), Say(self.question.prompt)]
-        return [Say("Sorry, is it all right if the firm records this call? Please say yes or no.")]
+            return [Say(self._say("consent_unclear")), Say(self.question.prompt)]
+        return [Say(self._say("consent_again"))]
 
     def on_dtmf(self, digit: str) -> list[Action]:
         """A keypad digit. Zero is always a person; star repeats; digits fill a phone field; pound ends the entry."""
@@ -418,14 +403,14 @@ class IntakeMachine:
             digits, self.keypad = self.keypad, ""
             if not digits:
                 return []
-            return self.on_parsed(parsers.validate_phone_digits(digits), source="keypad")
+            return self.on_parsed(self.rd.validate_phone_digits(digits), source="keypad")
         if digit.isdigit():
             self.keypad += digit
             # A US number is ten digits, and no area code starts with 1, so ten digits not starting with 1 are complete and a caller who forgets pound
             # is not left waiting; a number that starts with 1 is the eleven digit form.
             if len(self.keypad) == (11 if self.keypad.startswith("1") else 10):
                 digits, self.keypad = self.keypad, ""
-                return self.on_parsed(parsers.validate_phone_digits(digits), source="keypad")
+                return self.on_parsed(self.rd.validate_phone_digits(digits), source="keypad")
         return []
 
     def on_silence_timeout(self) -> list[Action]:
@@ -437,14 +422,14 @@ class IntakeMachine:
         if self.silences >= MAX_SILENCES:
             self.outcome = "abandoned_silent"
             self.tasks.append({"kind": "callback", "reason": "caller went silent mid-intake"})
-            return self._finish([Say("I am not hearing anything, so I will end the call. Please ring again whenever you are ready.", "notice")],
+            return self._finish([Say(self._say("silent_end"), "notice")],
                                 "silence")
         q = self.question
         if self.state == State.CONSENT:
-            return [Say("Is it all right if the firm records this call? Please say yes or no.")]
+            return [Say(self._say("consent_repeat"))]
         if self.state == State.CONFIRM:
-            return [Say(f"Are you still there? I have {parsers.readback(q, self.pending)}. Is that right?")]
-        return [Say("Are you still there? " + q.prompt)]
+            return [Say(self._say("still_there_have", v=self.rd.readback(q, self.pending)))]
+        return [Say(self._say("still_there") + q.prompt)]
 
     def on_transfer_result(self, ok: bool, detail: str = "") -> list[Action]:
         self.transfer.update({"result": "connected" if ok else "failed", "detail": detail})
@@ -460,9 +445,9 @@ class IntakeMachine:
 
     def _reask(self) -> list[Action]:
         if self.state == State.CONSENT:
-            return [Say("Is it all right if the firm records this call?")]
+            return [Say(self._say("consent_reask"))]
         if self.state == State.CONFIRM:
-            return [Say(f"I have {parsers.readback(self.question, self.pending)}. Is that right?")]
+            return [Say(self._say("have", v=self.rd.readback(self.question, self.pending)))]
         return [Say(self.question.prompt)] if self.question else []
 
     def _advance(self) -> list[Action]:
@@ -496,7 +481,7 @@ class IntakeMachine:
             return [Say(self.cfg.transfer.announce, "notice"), StartTransfer(reason)]
         self.outcome = "callback_requested"
         self.tasks.append({"kind": "callback", "reason": f"caller needs a person ({reason}); office closed or transfer disabled"})
-        text = self.cfg.after_hours_message if not self.in_hours else "I will make sure someone calls you back."
+        text = self.cfg.after_hours_message if not self.in_hours else self._say("callback")
         return self._finish([Say(text, "notice")], "escalated_no_transfer")
 
     def _finish(self, says: list[Say], reason: str) -> list[Action]:

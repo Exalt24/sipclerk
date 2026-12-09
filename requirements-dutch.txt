@@ -1,0 +1,4 @@
+-r requirements-voice.txt
+# The Dutch voice. piper-tts is GPL-3.0-or-later, so it is an optional install, never part of requirements.txt, and nothing in sipclerk imports it unless a firm names a Piper voice.
+# The Piper voices (nl_NL-pim-medium, nl_BE-nathalie-medium) are separate files that scripts/fetch_models.py --dutch downloads.
+piper-tts==1.9.0

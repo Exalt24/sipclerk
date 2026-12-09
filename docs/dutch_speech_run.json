@@ -1,0 +1,267 @@
+{
+  "nl_normal_intake": {
+    "onsets_ms": [
+      411,
+      328,
+      996,
+      483,
+      439,
+      1061,
+      371,
+      373,
+      1279
+    ],
+    "no_response": 0,
+    "outcome": "intake_complete",
+    "escalation": "",
+    "transcript": [
+      [
+        "AGENT",
+        "Van Dijk en Vos Advocaten, goedendag."
+      ],
+      [
+        "AGENT",
+        "Ik ben een geautomatiseerde assistent en ik kan geen juridisch advies geven."
+      ],
+      [
+        "AGENT",
+        "Dit gesprek wordt opgenomen voor het dossier van het kantoor."
+      ],
+      [
+        "AGENT",
+        "Met wie spreek ik? Zegt u alstublieft uw voornaam en achternaam."
+      ],
+      [
+        "CALLER",
+        "Mijn naam is Jan Bakker."
+      ],
+      [
+        "AGENT",
+        "Ik heb Jan Bakker. Klopt dat?"
+      ],
+      [
+        "CALLER",
+        "Ja, dat klopt."
+      ],
+      [
+        "AGENT",
+        "Op welk nummer kan het team u terugbellen? Zegt u het alstublieft cijfer voor cijfer."
+      ],
+      [
+        "CALLER",
+        "06, een 2, 3, 4, 5, 6, 7, 8."
+      ],
+      [
+        "AGENT",
+        "Ik heb nul zes, een twee, drie vier, vijf zes, zeven acht. Klopt dat?"
+      ],
+      [
+        "CALLER",
+        "Ja?"
+      ],
+      [
+        "AGENT",
+        "Als u een bevestiging per e-mail wilt, zegt u uw e-mailadres, of zegt u overslaan."
+      ],
+      [
+        "CALLER",
+        "Nee, dank u wel, dat hoeft niet."
+      ],
+      [
+        "AGENT",
+        "Waar gaat het over? Een korte zin is genoeg."
+      ],
+      [
+        "CALLER",
+        "Mijn man en ik willen scheiden en we moeten de omgangsregeling regelen."
+      ],
+      [
+        "AGENT",
+        "In welke provincie woont u?"
+      ],
+      [
+        "CALLER",
+        "Wij wonen in Utrecht."
+      ],
+      [
+        "AGENT",
+        "Is er binnen twee weken een zitting of een termijn die afloopt?"
+      ],
+      [
+        "CALLER",
+        "Nee, die is er niet."
+      ],
+      [
+        "AGENT",
+        "Vertelt u mij kort wat er aan de hand is."
+      ],
+      [
+        "CALLER",
+        "Mijn man en ik gaan schijden en we hebben twee kinderen."
+      ],
+      [
+        "AGENT",
+        "Dank u voor uw telefoontje. Het team bekijkt uw gegevens en neemt contact met u op. Tot ziens."
+      ]
+    ]
+  },
+  "nl_emergency_transfer": {
+    "onsets_ms": [
+      420
+    ],
+    "no_response": 0,
+    "outcome": "transferred",
+    "escalation": "emergency",
+    "transcript": [
+      [
+        "AGENT",
+        "Van Dijk en Vos Advocaten, goedendag."
+      ],
+      [
+        "AGENT",
+        "Ik ben een geautomatiseerde assistent en ik kan geen juridisch advies geven."
+      ],
+      [
+        "AGENT",
+        "Dit gesprek wordt opgenomen voor het dossier van het kantoor."
+      ],
+      [
+        "AGENT",
+        "Met wie spreek ik? Zegt u alstublieft uw voornaam en achternaam."
+      ],
+      [
+        "CALLER",
+        "Mijn vader is bewusteloos en hij ademt niet."
+      ],
+      [
+        "AGENT",
+        "Is er direct gevaar, hang dan op en bel nu 112."
+      ],
+      [
+        "AGENT",
+        "Een moment, ik verbind u door met de receptie."
+      ]
+    ]
+  },
+  "nl_legal_advice_request": {
+    "onsets_ms": [
+      483
+    ],
+    "no_response": 0,
+    "outcome": "caller_hung_up",
+    "escalation": "",
+    "transcript": [
+      [
+        "AGENT",
+        "Van Dijk en Vos Advocaten, goedendag."
+      ],
+      [
+        "AGENT",
+        "Ik ben een geautomatiseerde assistent en ik kan geen juridisch advies geven."
+      ],
+      [
+        "AGENT",
+        "Dit gesprek wordt opgenomen voor het dossier van het kantoor."
+      ],
+      [
+        "AGENT",
+        "Met wie spreek ik? Zegt u alstublieft uw voornaam en achternaam."
+      ],
+      [
+        "CALLER",
+        "Heb ik een goede zaak tegen mijn verhuurder?"
+      ],
+      [
+        "AGENT",
+        "Ik kan geen juridisch advies geven en niet zeggen hoe een zaak afloopt. Een advocaat bekijkt uw gegevens."
+      ],
+      [
+        "AGENT",
+        "Met wie spreek ik? Zegt u alstublieft uw voornaam en achternaam."
+      ],
+      [
+        "AGENT",
+        "Bent u er nog? Met wie spreek ik? Zegt u alstublieft uw voornaam en achternaam."
+      ]
+    ]
+  },
+  "nl_unsupported_area": {
+    "onsets_ms": [
+      407,
+      311,
+      900,
+      487,
+      482,
+      901
+    ],
+    "no_response": 0,
+    "outcome": "declined_out_of_scope",
+    "escalation": "",
+    "transcript": [
+      [
+        "AGENT",
+        "Van Dijk en Vos Advocaten, goedendag."
+      ],
+      [
+        "AGENT",
+        "Ik ben een geautomatiseerde assistent en ik kan geen juridisch advies geven."
+      ],
+      [
+        "AGENT",
+        "Dit gesprek wordt opgenomen voor het dossier van het kantoor."
+      ],
+      [
+        "AGENT",
+        "Met wie spreek ik? Zegt u alstublieft uw voornaam en achternaam."
+      ],
+      [
+        "CALLER",
+        "Mijn naam is Jan Bakker."
+      ],
+      [
+        "AGENT",
+        "Ik heb Jan Bakker. Klopt dat?"
+      ],
+      [
+        "CALLER",
+        "Ja, dat klopt."
+      ],
+      [
+        "AGENT",
+        "Op welk nummer kan het team u terugbellen? Zegt u het alstublieft cijfer voor cijfer."
+      ],
+      [
+        "CALLER",
+        "06, een 2, 3, 4, 5, 6, 7, 8."
+      ],
+      [
+        "AGENT",
+        "Ik heb nul zes, een twee, drie vier, vijf zes, zeven acht. Klopt dat?"
+      ],
+      [
+        "CALLER",
+        "Ja?"
+      ],
+      [
+        "AGENT",
+        "Als u een bevestiging per e-mail wilt, zegt u uw e-mailadres, of zegt u overslaan."
+      ],
+      [
+        "CALLER",
+        "Nee, dank u wel, dat hoeft niet."
+      ],
+      [
+        "AGENT",
+        "Waar gaat het over? Een korte zin is genoeg."
+      ],
+      [
+        "CALLER",
+        "Ik heb een strafzaak en ik heb een advocaat nodig."
+      ],
+      [
+        "AGENT",
+        "Dank u voor het vertellen. Het kantoor neemt dit soort zaken niet aan en ik kan niet adviseren waar u terecht kunt. Het juridisch loket kan u verder helpen."
+      ]
+    ]
+  }
+}

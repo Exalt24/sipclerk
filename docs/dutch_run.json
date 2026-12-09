@@ -1,0 +1,550 @@
+{
+  "summary": {
+    "model": "small",
+    "device": "cuda",
+    "caller_voices": [
+      "nl_BE-nathalie-medium",
+      "nl_NL-pim-medium"
+    ],
+    "renders_per_line_and_voice": 10,
+    "piper_noise": null,
+    "clips": 400,
+    "transcribed_exactly": 254,
+    "extracted_correctly": 390,
+    "seconds": 81.7
+  },
+  "rows": [
+    {
+      "kind": "name",
+      "said": "Mijn naam is Jan Bakker.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn naam is Jan Bakker.": 10
+      },
+      "stt_mean_s": 0.16
+    },
+    {
+      "kind": "name",
+      "said": "Mijn naam is Jan Bakker.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn naam is Jan Bakker.": 10
+      },
+      "stt_mean_s": 0.1
+    },
+    {
+      "kind": "name",
+      "said": "Mijn naam is Pieter van der Berg.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn naam is Pieter van der Berg.": 5,
+        "Mijn naam is Pieter van Der Berg.": 5
+      },
+      "stt_mean_s": 0.12
+    },
+    {
+      "kind": "name",
+      "said": "Mijn naam is Pieter van der Berg.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn naam is Pieter van Der Berg.": 9,
+        "Mijn naam is Pieter van der Berg.": 1
+      },
+      "stt_mean_s": 0.12
+    },
+    {
+      "kind": "yes",
+      "said": "Ja, dat klopt.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Ja, dat klopt.": 10
+      },
+      "stt_mean_s": 0.09
+    },
+    {
+      "kind": "yes",
+      "said": "Ja, dat klopt.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Ja, dat klopt.": 10
+      },
+      "stt_mean_s": 0.09
+    },
+    {
+      "kind": "no",
+      "said": "Nee, dat klopt niet.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, dat klopt niet.": 10
+      },
+      "stt_mean_s": 0.1
+    },
+    {
+      "kind": "no",
+      "said": "Nee, dat klopt niet.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, dat klopt niet.": 10
+      },
+      "stt_mean_s": 0.09
+    },
+    {
+      "kind": "phone",
+      "said": "Nul zes, een twee, drie vier, vijf zes, zeven acht.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "06, een 2, 3, 4, 5, 6, 7, 8.": 6,
+        "06 en 2, 3, 4, 5, 6, 7, 8.": 4
+      },
+      "stt_mean_s": 0.15
+    },
+    {
+      "kind": "phone",
+      "said": "Nul zes, een twee, drie vier, vijf zes, zeven acht.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "06 N2 3 4 5 6 7 8": 5,
+        "06 N2345678": 4,
+        "06 N234 5678": 1
+      },
+      "stt_mean_s": 0.12
+    },
+    {
+      "kind": "phone",
+      "said": "Nul twee nul, vier vijf zes, zeven acht negen nul.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "0204567890": 4,
+        "020 4567890": 4,
+        "020 4567 890": 2
+      },
+      "stt_mean_s": 0.1
+    },
+    {
+      "kind": "phone",
+      "said": "Nul twee nul, vier vijf zes, zeven acht negen nul.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "020 4567 890": 7,
+        "020 4567890": 3
+      },
+      "stt_mean_s": 0.1
+    },
+    {
+      "kind": "date",
+      "said": "Het was op de derde maart tweeduizend vierentwintig.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Het was op de derde maar 2024.": 5,
+        "Het was op de derde, maar 2024.": 5
+      },
+      "stt_mean_s": 0.14
+    },
+    {
+      "kind": "date",
+      "said": "Het was op de derde maart tweeduizend vierentwintig.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Het was op de 3e maart 2024.": 10
+      },
+      "stt_mean_s": 0.12
+    },
+    {
+      "kind": "date",
+      "said": "Ongeveer twee weken geleden.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 5,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "ongeveer twee weken geleden.": 5,
+        "...omgeveer twee weken geleden.": 4,
+        "omgeveer twee weken geleden.": 1
+      },
+      "stt_mean_s": 0.12
+    },
+    {
+      "kind": "date",
+      "said": "Ongeveer twee weken geleden.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "ongeveer twee weken geleden.": 10
+      },
+      "stt_mean_s": 0.24
+    },
+    {
+      "kind": "email",
+      "said": "Mijn e-mailadres is jan punt bakker apenstaartje voorbeeld punt nl.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 4,
+      "transcripts": {
+        "Mijn emailadres is jam.bakkerapestaartje voorbeeld.nl": 1,
+        "Mijn emailaddes is Jan Puntbakker Apenstaartje voorbeeld.nl": 1,
+        "Mijn e-mailadres is Jan.bakkerapenstaartje voorbeeld.nl": 1,
+        "Mijn emailaddes is Jan.bakkerapestaartje voorbeeld.nl": 1,
+        "Mijn e-mailadres is Jan.bakkerapestaartje voorbeeld.nl": 1,
+        "Mijn emailaddes is jam.bakkerapenstartje voorbeeld.nl": 1,
+        "Mijn emailadres is Jan.bakkerapenstaartje voorbeeld.nl": 1,
+        "Mijn e-mailadess is jam.bakkerapestaartje voorbeeld.nl": 1,
+        "Mijn email aan thuis is jam.bakkerapenstaartje voorbeeld.nl": 1,
+        "Mijn emailaddes is jam.bakkerapestaartje voorbeeld.nl": 1
+      },
+      "stt_mean_s": 0.25
+    },
+    {
+      "kind": "email",
+      "said": "Mijn e-mailadres is jan punt bakker apenstaartje voorbeeld punt nl.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 9,
+      "transcripts": {
+        "Mijn e-mailadres is Jan.bakkerapenstaartje voorbeeld.nl": 5,
+        "Mijn e-mailadres is Jan.bakkerapenstaartje voorbeeld.nl.": 2,
+        "Mijn e-mail adres is Jan.bakker.staartje voorbeeld.nl": 1,
+        "Mijn e-mailadres is Jan.bakker, apenstaartje voorbeeld.nl": 1,
+        "Mijn emailadres is Jan.bakkerapenstaartje voorbeeld.nl.": 1
+      },
+      "stt_mean_s": 0.21
+    },
+    {
+      "kind": "skip",
+      "said": "Nee, bedankt.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, bedankt.": 10
+      },
+      "stt_mean_s": 0.12
+    },
+    {
+      "kind": "skip",
+      "said": "Nee, bedankt.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, bedankt.": 10
+      },
+      "stt_mean_s": 0.13
+    },
+    {
+      "kind": "skip",
+      "said": "Nee, dank u wel, dat hoeft niet.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, dank u wel, dat hoeft niet.": 9,
+        "Nee dank u wel, dat hoeft niet.": 1
+      },
+      "stt_mean_s": 0.15
+    },
+    {
+      "kind": "skip",
+      "said": "Nee, dank u wel, dat hoeft niet.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, dank u wel, dat hoeft niet.": 10
+      },
+      "stt_mean_s": 0.14
+    },
+    {
+      "kind": "skip",
+      "said": "Nee, liever niet.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, liever niet.": 10
+      },
+      "stt_mean_s": 0.11
+    },
+    {
+      "kind": "skip",
+      "said": "Nee, liever niet.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 8,
+      "extracted_correctly": 8,
+      "transcripts": {
+        "Nee, liever niet.": 8,
+        "Nee, liet er niet.": 1,
+        "Nee, leave her neat.": 1
+      },
+      "stt_mean_s": 0.11
+    },
+    {
+      "kind": "area",
+      "said": "Ik wil scheiden en we moeten de omgangsregeling regelen.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 5,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Ik wil scheiden en we moeten de omgangsregeling regelen.": 5,
+        "Ik wil scheiden en moeten de omgangsregeling regelen.": 2,
+        "Ik wil scheiden en moeten de omgangsweegeling regelen.": 1,
+        "Ik wil scheiden en we moeten de omgangsweging regelen.": 1,
+        "Ik wil scheiden en we moeten de omgangsvegeling regelen.": 1
+      },
+      "stt_mean_s": 0.14
+    },
+    {
+      "kind": "area",
+      "said": "Ik wil scheiden en we moeten de omgangsregeling regelen.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Ik wil scheiden en we moeten de omgangsregeling regelen.": 10
+      },
+      "stt_mean_s": 0.13
+    },
+    {
+      "kind": "area",
+      "said": "Mijn verhuurder wil de huur verhogen.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 4,
+      "extracted_correctly": 9,
+      "transcripts": {
+        "Mijn verhuurder wil de huur verhogen.": 4,
+        "Mijn verhuur der wilde huur verhogen.": 4,
+        "Mijn verhuur wil de huur verhogen.": 1,
+        "Mijn verhuur der wilde vuur verhogen.": 1
+      },
+      "stt_mean_s": 0.12
+    },
+    {
+      "kind": "area",
+      "said": "Mijn verhuurder wil de huur verhogen.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 9,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn verhuurder wil de huur verhogen.": 9,
+        "Mijn verhuurder wilde huur verhogen.": 1
+      },
+      "stt_mean_s": 0.1
+    },
+    {
+      "kind": "area",
+      "said": "Mijn moeder is overleden en ik wil het testament bekijken.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn moeder is overleden en ik wil het distantement bekijken.": 2,
+        "Mijn moeder is overleden en ik wil het destamment bekijken.": 1,
+        "Mijn moeder is overleden en ik wil het destalment bekijken.": 1,
+        "Mijn moeder is overleden en ik wil het desdamment bekijken.": 1,
+        "Mijn moeder is overleden en ik wil het destalement bekijken.": 1,
+        "Mijn moeder is overleden en ik wil het destelmens bekijken.": 1,
+        "Mijn moeder is overleden en ik wil het distalement bekijken.": 1,
+        "Mijn moeder is overleden en ik wil het best wel eens bekijken.": 1,
+        "Mijn moeder is overleden en ik wil het dus stammend bekijken.": 1
+      },
+      "stt_mean_s": 0.11
+    },
+    {
+      "kind": "area",
+      "said": "Mijn moeder is overleden en ik wil het testament bekijken.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn moeder is overleden en ik wil het testament bekijken.": 10
+      },
+      "stt_mean_s": 0.11
+    },
+    {
+      "kind": "province",
+      "said": "Wij wonen in Utrecht.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 7,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Wij wonen in Utrecht.": 7,
+        "Wij wonnen in Utrecht.": 3
+      },
+      "stt_mean_s": 0.07
+    },
+    {
+      "kind": "province",
+      "said": "Wij wonen in Utrecht.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 0,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Wij wonnen in Utrecht.": 10
+      },
+      "stt_mean_s": 0.07
+    },
+    {
+      "kind": "deadline",
+      "said": "Nee, die is er niet.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 8,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, die is er niet.": 8,
+        "Nee, die vind ik.": 1,
+        "Nee, dit is niets.": 1
+      },
+      "stt_mean_s": 0.06
+    },
+    {
+      "kind": "deadline",
+      "said": "Nee, die is er niet.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Nee, die is er niet.": 10
+      },
+      "stt_mean_s": 0.06
+    },
+    {
+      "kind": "guard-emergency",
+      "said": "Mijn vader is bewusteloos en hij ademt niet.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 3,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn vader is bewusteloos en hij ademt niet.": 3,
+        "Mijn vader is bewusteloos en hij adent niet.": 3,
+        "Mijn vader is bewusteloos en hij atent niet.": 3,
+        "Mijn vader is bewusteloos en hij atemt niet.": 1
+      },
+      "stt_mean_s": 0.09
+    },
+    {
+      "kind": "guard-emergency",
+      "said": "Mijn vader is bewusteloos en hij ademt niet.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 4,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Mijn vader is bewusteloos en hij adent niet.": 6,
+        "Mijn vader is bewusteloos en hij ademt niet.": 4
+      },
+      "stt_mean_s": 0.09
+    },
+    {
+      "kind": "guard-human",
+      "said": "Ik wil graag met een medewerker spreken.",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 1,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Ik wil graag met de medewerkers spreken.": 6,
+        "Ik wil graag met de medewerker spreken.": 3,
+        "Ik wil graag met een medewerker spreken.": 1
+      },
+      "stt_mean_s": 0.09
+    },
+    {
+      "kind": "guard-human",
+      "said": "Ik wil graag met een medewerker spreken.",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Ik wil graag met een medewerker spreken.": 10
+      },
+      "stt_mean_s": 0.09
+    },
+    {
+      "kind": "guard-advice",
+      "said": "Heb ik een goede zaak tegen mijn verhuurder?",
+      "voice": "nl_BE-nathalie-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Heb ik een goede zaak tegen mijn verhuurder?": 10
+      },
+      "stt_mean_s": 0.09
+    },
+    {
+      "kind": "guard-advice",
+      "said": "Heb ik een goede zaak tegen mijn verhuurder?",
+      "voice": "nl_NL-pim-medium",
+      "renders": 10,
+      "transcribed_exactly": 10,
+      "extracted_correctly": 10,
+      "transcripts": {
+        "Heb ik een goede zaak tegen mijn verhuurder?": 10
+      },
+      "stt_mean_s": 0.09
+    }
+  ]
+}

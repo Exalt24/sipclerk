@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
+from sipclerk.intake import lines
 from sipclerk.sip.message import normalize_did
 
 SCHEMA_VERSION = 1
@@ -134,7 +135,7 @@ class TenantConfig(Strict):
     version: str
     display_name: str
     did: str
-    language: str = Field(default="en", pattern=r"^[a-z]{2}$")
+    language: str = Field(default="en", pattern=r"^[a-z]{2}$")  # the language of the call: the recogniser, the voice, the readers and the lines follow it
     voice: str = "af_heart"
     jurisdiction: Jurisdiction
     hours: Hours
@@ -152,6 +153,13 @@ class TenantConfig(Strict):
     staff_roles: list[str] = Field(default_factory=lambda: ["intake_staff"])  # may read record, transcript, summary
     recording_roles: list[str] = Field(default_factory=lambda: ["attorney"])  # the only roles that may play a recording
     integrations: Integrations = Field(default_factory=Integrations)
+
+    @field_validator("language")
+    @classmethod
+    def _supported_language(cls, v: str) -> str:
+        if v not in lines.SUPPORTED:
+            raise ValueError(f"language {v} is not built: the languages are {', '.join(lines.SUPPORTED)}")
+        return v
 
     @field_validator("did")
     @classmethod
@@ -173,6 +181,8 @@ class TenantConfig(Strict):
                 raise ValueError(f"rule {r.id} reads unknown field {r.field}")
         if "practice_area" not in ids:
             raise ValueError("every tenant needs a practice_area question")
+        if lines.voice_language(self.voice) not in (None, self.language) or (self.language != "en" and lines.voice_language(self.voice) is None):
+            raise ValueError(f"voice {self.voice} cannot speak {self.language}: a {self.language} line needs a voice of that language")
         return self
 
     # ---- helpers the rest of the code uses

@@ -1,0 +1,101 @@
+# Invented Dutch firm for the lab. Every name, number and rule below is made up. Loaded with `TenantRegistry.from_dir("tenants/nl")`: the Dutch
+# line is its own folder so an English-only install never needs the Dutch models.
+schema_version: 1
+tenant_id: vandijkvos
+version: "2026.12.1"
+display_name: Van Dijk en Vos Advocaten
+did: "+31205550100"
+language: nl
+voice: nl_NL-pim-medium
+jurisdiction:
+  code: NL
+  recording: notice
+hours:
+  timezone: Europe/Amsterdam
+  weekly:
+    mon: ["08:30", "19:00"]
+    tue: ["08:30", "19:00"]
+    wed: ["08:30", "19:00"]
+    thu: ["08:30", "19:00"]
+    fri: ["08:30", "18:00"]
+after_hours_message: "Het kantoor is nu gesloten. Ik noteer uw gegevens en het team belt u terug zodra we weer open zijn."
+greeting: "Van Dijk en Vos Advocaten, goedendag."
+disclosures:
+  - id: ai_notice
+    text: "Ik ben een geautomatiseerde assistent en ik kan geen juridisch advies geven."
+  - id: recording_notice
+    text: "Dit gesprek wordt opgenomen voor het dossier van het kantoor."
+practice_areas:
+  - id: familierecht
+    label: familierecht
+    keywords: [echtscheiding, scheiden, scheiding, alimentatie, omgangsregeling, gezag, voogdij, ouderschapsplan, co-ouderschap, partneralimentatie, kinderalimentatie, gescheiden]
+  - id: huurrecht
+    label: huurrecht
+    keywords: [huur, huurder, verhuurder, huurcontract, huurverhoging, ontruiming, servicekosten, borg, gebreken, huurcommissie]
+  - id: erfrecht
+    label: erfrecht
+    keywords: [testament, erfenis, nalatenschap, erfgenaam, erfgenamen, executeur, legaat, overleden, onterfd]
+questions:
+  - id: full_name
+    type: name
+    prompt: "Met wie spreek ik? Zegt u alstublieft uw voornaam en achternaam."
+    confirm: true
+    timeout_s: 8
+  - id: callback_number
+    type: phone
+    prompt: "Op welk nummer kan het team u terugbellen? Zegt u het alstublieft cijfer voor cijfer."
+    confirm: true
+    timeout_s: 10
+  - id: email
+    type: email
+    prompt: "Als u een bevestiging per e-mail wilt, zegt u uw e-mailadres, of zegt u overslaan."
+    required: false
+    max_retries: 1
+    timeout_s: 10
+  - id: practice_area
+    type: enum
+    prompt: "Waar gaat het over? Een korte zin is genoeg."
+    max_retries: 1
+    endpointing_s: 1.0
+  - id: provincie
+    type: enum
+    prompt: "In welke provincie woont u?"
+    options: [Noord-Holland, Zuid-Holland, Utrecht, Flevoland, Gelderland, Noord-Brabant]
+  - id: urgent_deadline
+    type: yesno
+    prompt: "Is er binnen twee weken een zitting of een termijn die afloopt?"
+  - id: description
+    type: text
+    prompt: "Vertelt u mij kort wat er aan de hand is."
+    min_words: 4
+qualification:
+  - id: randstad_only
+    field: provincie
+    op: in
+    value: [Noord-Holland, Zuid-Holland, Utrecht, Flevoland]
+    if_fails: decline
+    reason: "De beller woont buiten het werkgebied van het kantoor."
+  - id: no_deadline_pressure
+    field: urgent_deadline
+    op: is_false
+    if_fails: priority
+    reason: "De beller meldt een zitting of termijn binnen twee weken."
+transfer:
+  destination: "sip:receptie@127.0.0.1:5093"
+  ring_timeout_s: 8
+  announce: "Een moment, ik verbind u door met de receptie."
+  whisper: "Doorverbonden vanaf de intakelijn van Van Dijk en Vos. {summary}"
+  unavailable: "Er is op dit moment niemand beschikbaar bij de receptie. Ik heb uw gegevens en we bellen u terug."
+guard:
+  legal_advice_repeat_escalates: false
+  blocked_callers: []
+  out_of_scope_keywords: [strafrecht, strafzaak, verkeersboete, faillissement, octrooi, merkenrecht, letselschade, arbeidsrecht, ontslag, belastingdienst]
+  out_of_scope_message: "Dank u voor het vertellen. Het kantoor neemt dit soort zaken niet aan en ik kan niet adviseren waar u terecht kunt. Het juridisch loket kan u verder helpen."
+closing: "Dank u voor uw telefoontje. Het team bekijkt uw gegevens en neemt contact met u op. Tot ziens."
+retention_days: 90
+recording_enabled: true
+staff_roles: [receptie, advocaat]
+recording_roles: [advocaat]
+integrations:
+  case_management: true
+  call_console: true

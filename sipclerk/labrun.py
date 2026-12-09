@@ -20,7 +20,7 @@ from sipclerk.sip.stack import SipStack
 from sipclerk.store import TenantStore
 from sipclerk.voice.llm import Llm
 from sipclerk.voice.models import Models
-from voice_scripts.scenarios import ASHGROVE, Scenario
+from voice_scripts.scenarios import Scenario
 
 # Tuesday 10:30 in Los Angeles and 13:30 in Miami, and a Sunday night
 IN_HOURS = datetime(2026, 10, 27, 17, 30)
@@ -43,9 +43,10 @@ class StubReceiver:
 
 
 class LabRig:
-    def __init__(self, models: Models | None, *, timeout_scale: float = 0.5, data_dir: Path | None = None,
+    def __init__(self, models: Models | None, *, tenants_dir: Path | None = None, timeout_scale: float = 0.5, data_dir: Path | None = None,
                  sender=None, llm_factory=Llm, master_key: bytes | None = None, host: str = "127.0.0.1", port: int = 0, rtp_host: str = "127.0.0.1", bridge_url: str = "http://127.0.0.1:9/hook", console_url: str = "http://127.0.0.1:9/ingest"):
         self.models = models
+        self.tenants_dir = tenants_dir  # None: the two English firms in tenants/
         self.master_key = master_key
         self.host, self.port, self.rtp_host = host, port, rtp_host
         self.timeout_scale = timeout_scale
@@ -60,15 +61,21 @@ class LabRig:
         self.staff_stacks: list[SipStack] = []
         self.results: list[CallResult] = []
 
+    def _tenant_ids(self) -> list[str]:
+        import yaml
+
+        folder = self.tenants_dir or Path(__file__).resolve().parent.parent / "tenants"
+        return [yaml.safe_load(f.read_text(encoding="utf-8"))["tenant_id"] for f in sorted(folder.glob("*.yaml"))]
+
     async def __aenter__(self) -> LabRig:
         ports = {}
-        for tenant in ("ashgrovepell", "tidewaterquint"):
+        for tenant in self._tenant_ids():
             stack = SipStack("127.0.0.1", 0)
             await stack.start()
             self.staff[tenant] = StaffEndpoint(stack)
             self.staff_stacks.append(stack)
             ports[tenant] = stack.port
-        self.registry = make_registry(ports, self.timeout_scale, ring_timeout_s=6)
+        self.registry = make_registry(ports, self.timeout_scale, ring_timeout_s=6, tenants_dir=self.tenants_dir)
         from sipclerk.server import master_key_from_env
 
         self.store = TenantStore(self.data_dir, self.registry, self.master_key or master_key_from_env(), clock=lambda: self.now)
@@ -100,7 +107,8 @@ class LabRig:
         self.faults.stt_fail_calls = set(sc.stt_fail_calls)
         self.faults.llm_fail = sc.llm_down
         self.stub.statuses = list(sc.webhook_statuses)
-        tenant = "tidewaterquint" if sc.did != ASHGROVE else "ashgrovepell"
+        found = self.registry.by_did(sc.did)
+        tenant = found.config.tenant_id if found else next(iter(self.staff))  # an unknown number is the 404 case
         self.staff[tenant].mode = sc.staff_mode
         before = len(self.results)
         def busy() -> bool:  # the line's own view: still speaking, or working out its answer

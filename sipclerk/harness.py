@@ -52,13 +52,14 @@ def write_wav(path: Path, pcm: bytes, rate: int = audio.TELEPHONE_RATE) -> None:
         w.writeframes(pcm)
 
 
-def make_registry(staff_ports: dict[str, int] | None = None, timeout_scale: float = 1.0, ring_timeout_s: float | None = None) -> TenantRegistry:
-    """The two real tenant files, with the desk-phone port and the question timeouts adjusted for a test run.
+def make_registry(staff_ports: dict[str, int] | None = None, timeout_scale: float = 1.0, ring_timeout_s: float | None = None,
+                  tenants_dir: Path | None = None) -> TenantRegistry:
+    """The real tenant files (the two English firms, or the folder given), with the desk-phone port and the question timeouts adjusted for a test run.
 
     The adjusted copy has its own config hash; the repository files are never changed.
     """
     tmp = Path(tempfile.mkdtemp(prefix="sipclerk-tenants-"))
-    for f in (ROOT / "tenants").glob("*.yaml"):
+    for f in (tenants_dir or ROOT / "tenants").glob("*.yaml"):
         raw = yaml.safe_load(f.read_text(encoding="utf-8"))
         if timeout_scale != 1.0:
             for q in raw["questions"]:
@@ -220,7 +221,7 @@ async def _bridge_check(call: PhoneCall, staff: StaffEndpoint, out: Played) -> N
 
 
 def _clip(step: Step, sc: Scenario, seed: int) -> bytes:
-    pcm = read_wav_8k(WAV_DIR / wav_name(step.voice, step.text))
+    pcm = read_wav_8k((sc.wav_dir or WAV_DIR) / wav_name(step.voice, step.text))
     pcm = pcm + bytes(int(audio.TELEPHONE_RATE * 0.05) * 2)
     if sc.snr_db is not None:
         speech = pcm

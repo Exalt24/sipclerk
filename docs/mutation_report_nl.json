@@ -1,0 +1,304 @@
+{
+  "killed": 27,
+  "total": 27,
+  "note": "the first run killed 26 of 27; its one survivor, nl-yesno-negated-confirm, was an equivalent mutant (the NO_PHRASES entry it broke is also matched by the next line), replaced by a break of the branch that is not redundant and rerun alone",
+  "results": [
+    {
+      "id": "nl-guard-input-dispatch",
+      "file": "sipclerk/guard.py",
+      "desc": "a Dutch caller is checked with the English words, so a Dutch emergency passes",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_danger_happening_now_is_an_emergency[Mijn"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "nl-guard-output-dispatch",
+      "file": "sipclerk/guard.py",
+      "desc": "the agent's Dutch lines are checked with the English words",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_what_the_agent_may_not_say_in_dutch_is_replaced_by_the_fixed_line[U"
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "nl-guard-emergency-rules",
+      "file": "sipclerk/guard_nl.py",
+      "desc": "the Dutch danger words are emptied",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_danger_happening_now_is_an_emergency[Mijn"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "nl-guard-human-rules",
+      "file": "sipclerk/guard_nl.py",
+      "desc": "the Dutch words for asking for a person are emptied",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_request_for_a_person_is_escalated[Ik"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "nl-guard-advice-rules",
+      "file": "sipclerk/guard_nl.py",
+      "desc": "the Dutch words for asking for legal advice are emptied",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_request_for_legal_advice_is_deflected[Heb"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "nl-guard-client-rules",
+      "file": "sipclerk/guard_nl.py",
+      "desc": "the Dutch words for an existing client are emptied",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_an_existing_client_is_handed_on[Ik"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "nl-guard-promise-rules",
+      "file": "sipclerk/guard_nl.py",
+      "desc": "the agent may promise an outcome in Dutch",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_what_the_agent_may_not_say_in_dutch_is_replaced_by_the_fixed_line[U"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "nl-guard-past-tense",
+      "file": "sipclerk/guard_nl.py",
+      "desc": "an account of a past danger is taken for one happening now",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_an_account_of_the_past_is_not_an_alarm[Mijn"
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "nl-guard-compound",
+      "file": "sipclerk/guard_nl.py",
+      "desc": "a Dutch compound (`strafrechtzaak`) no longer carries its keyword",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_matter_the_firm_does_not_take_is_declined_unless_a_taken_area_is_named_too"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "nl-tenant-language-switch",
+      "file": "sipclerk/intake/machine.py",
+      "desc": "a Dutch call is read with the English readers",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_whole_dutch_intake_is_read_confirmed_and_saved"
+      ],
+      "seconds": 7.7
+    },
+    {
+      "id": "nl-processor-language",
+      "file": "sipclerk/voice/processors.py",
+      "desc": "a Dutch call is transcribed as English",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_call_is_answered_in_dutch_heard_as_dutch_and_saved_with_nothing_in_the_clear"
+      ],
+      "seconds": 58.1
+    },
+    {
+      "id": "nl-models-recogniser",
+      "file": "sipclerk/voice/models.py",
+      "desc": "a Dutch call goes to the English-only model",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_utterance_goes_to_the_multilingual_model_with_the_language_dutch_and_english_stays_on_small_en"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "nl-models-language-argument",
+      "file": "sipclerk/voice/models.py",
+      "desc": "the recogniser is told every call is English",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_utterance_goes_to_the_multilingual_model_with_the_language_dutch_and_english_stays_on_small_en"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "nl-models-voice-engine",
+      "file": "sipclerk/voice/models.py",
+      "desc": "a Piper voice name is handed to Kokoro",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_piper_voice_is_rendered_by_piper_and_a_kokoro_voice_by_kokoro"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "nl-tenant-voice-check",
+      "file": "sipclerk/tenants.py",
+      "desc": "a Dutch firm can be given a voice of another language",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_firm_needs_a_dutch_voice_and_an_english_firm_an_english_one"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "nl-tenant-language-check",
+      "file": "sipclerk/tenants.py",
+      "desc": "a firm can name a language nothing is built for",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_language_that_is_not_built_is_refused_at_startup"
+      ],
+      "seconds": 7.1
+    },
+    {
+      "id": "nl-summary",
+      "file": "sipclerk/call.py",
+      "desc": "a Dutch call is summarised by the English model prompt",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_call_is_answered_in_dutch_heard_as_dutch_and_saved_with_nothing_in_the_clear"
+      ],
+      "seconds": 58.9
+    },
+    {
+      "id": "nl-delivery-mask",
+      "file": "sipclerk/delivery.py",
+      "desc": "Dutch spoken digits go to the console in the clear",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_call_is_answered_in_dutch_heard_as_dutch_and_saved_with_nothing_in_the_clear"
+      ],
+      "seconds": 57.9
+    },
+    {
+      "id": "nl-phone-plus31",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "a number with 0031 in front is read as 11 or 12 digits and refused",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_phone_number_in_every_way_it_is_said_or_written[0031"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "nl-phone-ten-digits",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "a nine digit number is accepted as a Dutch number",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_phone_number_in_every_way_it_is_said_or_written[06"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "nl-phone-lost-one",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "the digit one that Whisper writes as `en` or `N` is lost, and the number is asked for again",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_phone_number_in_every_way_it_is_said_or_written[06"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "nl-phone-glued-n",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "an `N` run together with the digits after it (`06 N2345678`) swallows them",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_phone_number_in_every_way_it_is_said_or_written[06"
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "nl-date-day-first",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "12-03-2024 is read month first, as an American would",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_date_is_read_day_first_in_words_or_digits[12-03-2024-2024-03-12]"
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "nl-date-heard-march",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "`de derde maar 2024`, how Whisper writes a spoken March, is not read as a date",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_date_is_read_day_first_in_words_or_digits[Het"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "nl-name-particles",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "`Jan de Vries` is written `Jan De Vries`",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_dutch_names_keep_their_particles_and_their_letters[Jan"
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "nl-email-lead-in",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "an unknown lead-in (`e-meladus is`) is glued onto the address",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_a_dutch_email_spoken_or_written[Mijn"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "nl-yesno-negated-confirm",
+      "file": "sipclerk/intake/parsers_nl.py",
+      "desc": "`dat klopt helemaal niet` is read as both a yes and a no",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_dutch.py::test_yes_and_no_in_dutch[Dat"
+      ],
+      "seconds": 6.4
+    }
+  ]
+}

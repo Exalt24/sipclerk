@@ -207,6 +207,10 @@ def check_input(text: str, tenant: TenantConfig, *, check_scope: bool = False, n
 
     `not_a_client` is set once the caller has answered no to "are you already a client": `my case`, `my lawyer is` and the rest then describe the matter
     they are calling about, not a relationship with this firm, so the existing client rule is not run."""
+    if tenant.language == "nl":  # the same rules in Dutch words (guard_nl.py)
+        from sipclerk import guard_nl
+
+        return guard_nl.check_input(text, tenant, check_scope=check_scope, not_a_client=not_a_client)
     t = _norm(text)
     if hit := _emergency_now(t):
         return InputVerdict("emergency", "emergency", hit)
@@ -238,8 +242,12 @@ class OutputVerdict:
     text: str = ""  # what may be spoken: the original, or the safe replacement
 
 
-def check_output(text: str) -> OutputVerdict:
+def check_output(text: str, language: str = "en") -> OutputVerdict:
     """Screen what the agent is about to say. Nothing reaches the speech engine without passing this."""
+    if language == "nl":
+        from sipclerk import guard_nl
+
+        return guard_nl.check_output(text)
     t = _norm(text)
     hits = tuple(name for name, pats in OUTPUT_RULES.items() if _match(pats, t))
     if hits:
