@@ -121,11 +121,11 @@ class Models:
         """A Piper voice from models/piper, loaded the first time a call needs it."""
         voice = self.piper.get(name)
         if voice is None:
-            from piper_tts import PiperVoice
-
             path = PIPER_DIR / f"{name}.onnx"
             if not path.exists():
                 raise FileNotFoundError(f"{path} is missing: run `python scripts/fetch_models.py --dutch`")
+            from piper_tts import PiperVoice
+
             voice = self.piper[name] = PiperVoice.load(str(path))
         return voice
 
