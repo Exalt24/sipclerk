@@ -1,0 +1,140 @@
+After hours, scripted callers, a clock set by hand. Sample firms and scripted callers; no audio and no carrier.
+
+1. the existing after hours scenario
+   Saturday evening in Los Angeles, and the clocks go back that night: the office opens Monday at 09:00 standard time, which is 17:00 UTC (summer it would be 16:00)
+   placed 2026-11-01 03:00 UTC = Sat 2026-10-31 20:00 at Ashgrove and Pell LLP (America/Los_Angeles), in_hours=False
+     AGENT  Thank you for calling Ashgrove and Pell.
+     AGENT  You are speaking with an automated assistant, not a lawyer, and it cannot give legal advice.
+     AGENT  This call may be recorded so the firm can review your details. Is that all right with you?
+     AGENT  Our office is closed right now, so I will take your details and someone will call you back on the next business day.
+     CALLER Yes, that is fine.
+     AGENT  May I have your first and last name?
+     CALLER My name is Jordan Mitchell.
+     AGENT  I have Jordan Mitchell. Is that right?
+     CALLER Yes, that is right.
+     AGENT  What is the best phone number to reach you? You can say it, or type it on your keypad and press pound.
+     CALLER four one five, five five five, zero one two three.
+     AGENT  I have four one five, five five five, zero one two three. Is that right?
+     CALLER Yes.
+     AGENT  Are you already a client of the firm?
+     CALLER No, I am not.
+     AGENT  In a sentence, what kind of matter is this?
+     CALLER I was in a car accident.
+     AGENT  Roughly when did this happen?
+     CALLER It happened about two weeks ago.
+     AGENT  Please tell me briefly what happened.
+     CALLER A truck ran a red light and hit my car on Main Street, and my neck has hurt ever since.
+     AGENT  Thank you. The office is closed right now, so I have noted your details. Someone will call you back after the office opens on Monday at 9:00 AM. Goodbye.
+     outcome=intake_complete, transfer attempted=False
+     task follow_up: attorney review of the intake, due 2026-11-02T17:00:00Z UTC = 2026-11-02T09:00:00-08:00
+     task callback: office closed when the intake was taken; call the caller back at the next opening, due 2026-11-02T17:00:00Z UTC = 2026-11-02T09:00:00-08:00
+
+2. the night before the clocks go forward
+   Saturday 23:00 in Los Angeles, and the clocks go forward at 02:00: Monday 09:00 is now 16:00 UTC, one hour earlier on the UTC clock than in winter
+   placed 2026-03-08 07:00 UTC = Sat 2026-03-07 23:00 at Ashgrove and Pell LLP (America/Los_Angeles), in_hours=False
+     AGENT  Thank you for calling Ashgrove and Pell.
+     AGENT  You are speaking with an automated assistant, not a lawyer, and it cannot give legal advice.
+     AGENT  This call may be recorded so the firm can review your details. Is that all right with you?
+     AGENT  Our office is closed right now, so I will take your details and someone will call you back on the next business day.
+     CALLER Yes, that is fine.
+     AGENT  May I have your first and last name?
+     CALLER My name is Jordan Mitchell.
+     AGENT  I have Jordan Mitchell. Is that right?
+     CALLER Yes, that is right.
+     AGENT  What is the best phone number to reach you? You can say it, or type it on your keypad and press pound.
+     CALLER four one five, five five five, zero one two three.
+     AGENT  I have four one five, five five five, zero one two three. Is that right?
+     CALLER Yes.
+     AGENT  Are you already a client of the firm?
+     CALLER No, I am not.
+     AGENT  In a sentence, what kind of matter is this?
+     CALLER I was in a car accident.
+     AGENT  Roughly when did this happen?
+     CALLER It happened about two weeks ago.
+     AGENT  Please tell me briefly what happened.
+     CALLER A truck ran a red light and hit my car on Main Street, and my neck has hurt ever since.
+     AGENT  Thank you. The office is closed right now, so I have noted your details. Someone will call you back after the office opens on Monday at 9:00 AM. Goodbye.
+     outcome=intake_complete, transfer attempted=False
+     task follow_up: attorney review of the intake, due 2026-03-09T16:00:00Z UTC = 2026-03-09T09:00:00-07:00
+     task callback: office closed when the intake was taken; call the caller back at the next opening, due 2026-03-09T16:00:00Z UTC = 2026-03-09T09:00:00-07:00
+
+3. a caller who wants a person, after hours
+   Monday 18:00 in Los Angeles: a rule calls for a person, nobody is in, so the caller hears when the office opens and a callback task is due then
+   placed 2026-11-03 02:00 UTC = Mon 2026-11-02 18:00 at Ashgrove and Pell LLP (America/Los_Angeles), in_hours=False
+     AGENT  Thank you for calling Ashgrove and Pell.
+     AGENT  You are speaking with an automated assistant, not a lawyer, and it cannot give legal advice.
+     AGENT  This call may be recorded so the firm can review your details. Is that all right with you?
+     AGENT  Our office is closed right now, so I will take your details and someone will call you back on the next business day.
+     CALLER Yes, that is fine.
+     AGENT  May I have your first and last name?
+     CALLER Actually I am already a client, my attorney is Ms Alvarez.
+     AGENT  Thank you. The office is closed right now, so I have noted your details. Someone will call you back after the office opens on Tuesday at 9:00 AM. Goodbye.
+     outcome=callback_requested, transfer attempted=False
+     task callback: caller needs a person (existing_client); office closed or transfer disabled, due 2026-11-03T17:00:00Z UTC = 2026-11-03T09:00:00-08:00
+
+4. a Saturday firm after it closes
+   Saturday 14:30 in Miami, after the 13:00 close: the next opening is Monday 08:00
+   placed 2026-10-31 18:30 UTC = Sat 2026-10-31 14:30 at Tidewater Quint Law (America/New_York), in_hours=False
+     AGENT  Tidewater Quint Law, good day.
+     AGENT  I am an automated assistant and I cannot give legal advice.
+     AGENT  This call is recorded for the firm's records.
+     AGENT  The office is closed at the moment. I will collect your details and the team will call you when we open.
+     AGENT  Who am I speaking with? Please give me your first and last name.
+     CALLER Dana Whitfield.
+     AGENT  I have Dana Whitfield. Is that right?
+     CALLER Yes.
+     AGENT  What number should the team call you back on? You can use your keypad and finish with pound.
+     CALLER Seven eight six, five five five, zero one four seven.
+     AGENT  I have seven eight six, five five five, zero one four seven. Is that right?
+     CALLER Yes, that is correct.
+     AGENT  If you would like a confirmation by email, give me an address, or say skip.
+     CALLER I would rather not.
+     AGENT  What is this about? A short sentence is fine.
+     CALLER My husband and I want a divorce and we need to sort out custody.
+     AGENT  Which state do you live in?
+     CALLER We live in Florida.
+     AGENT  Is there a court date or a filing deadline in the next two weeks?
+     CALLER Yes there is a hearing next week.
+     AGENT  Tell me a little about the situation.
+     CALLER We are separating and the hearing is about the custody schedule for our two children.
+     AGENT  Thank you. The office is closed right now, so I have noted your details. Someone will call you back after the office opens on Monday at 8:00 AM. Goodbye.
+     outcome=intake_priority, transfer attempted=False
+     task follow_up: attorney review of the intake, due 2026-11-02T13:00:00Z UTC = 2026-11-02T08:00:00-05:00
+     task callback: office closed when the intake was taken; call the caller back at the next opening, due 2026-11-02T13:00:00Z UTC = 2026-11-02T08:00:00-05:00
+
+5. a Friday evening call to the same firm
+   Friday 19:00 in Miami, an hour after the weekday close: the next opening is Saturday 09:00, not Monday
+   placed 2026-10-30 23:00 UTC = Fri 2026-10-30 19:00 at Tidewater Quint Law (America/New_York), in_hours=False
+     AGENT  Tidewater Quint Law, good day.
+     AGENT  I am an automated assistant and I cannot give legal advice.
+     AGENT  This call is recorded for the firm's records.
+     AGENT  The office is closed at the moment. I will collect your details and the team will call you when we open.
+     AGENT  Who am I speaking with? Please give me your first and last name.
+     CALLER Dana Whitfield.
+     AGENT  I have Dana Whitfield. Is that right?
+     CALLER Yes.
+     AGENT  What number should the team call you back on? You can use your keypad and finish with pound.
+     CALLER Seven eight six, five five five, zero one four seven.
+     AGENT  I have seven eight six, five five five, zero one four seven. Is that right?
+     CALLER Yes, that is correct.
+     AGENT  If you would like a confirmation by email, give me an address, or say skip.
+     CALLER I would rather not.
+     AGENT  What is this about? A short sentence is fine.
+     CALLER My husband and I want a divorce and we need to sort out custody.
+     AGENT  Which state do you live in?
+     CALLER We live in Florida.
+     AGENT  Is there a court date or a filing deadline in the next two weeks?
+     CALLER Yes there is a hearing next week.
+     AGENT  Tell me a little about the situation.
+     CALLER We are separating and the hearing is about the custody schedule for our two children.
+     AGENT  Thank you. The office is closed right now, so I have noted your details. Someone will call you back after the office opens on Saturday at 9:00 AM. Goodbye.
+     outcome=intake_priority, transfer attempted=False
+     task follow_up: attorney review of the intake, due 2026-10-31T13:00:00Z UTC = 2026-10-31T09:00:00-04:00
+     task callback: office closed when the intake was taken; call the caller back at the next opening, due 2026-10-31T13:00:00Z UTC = 2026-10-31T09:00:00-04:00
+
+6. a call that is still going when the office closes
+   call placed 2026-10-30 23:58 UTC = Fri 16:58 in Los Angeles, in_hours=True
+   the clock is moved by hand to 2026-10-31 00:02 UTC = Fri 2026-10-30 17:02 in Los Angeles; the caller now asks for a person
+   transfer started=False
+   AGENT  Thank you. The office is closed right now, so I have noted your details. Someone will call you back after the office opens on Monday at 9:00 AM. Goodbye.
+   task callback: caller needs a person (human_request); office closed or transfer disabled, due 2026-11-02T17:00:00Z UTC = 2026-11-02T09:00:00-08:00

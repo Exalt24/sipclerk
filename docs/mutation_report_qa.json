@@ -1,0 +1,138 @@
+{
+  "killed": 12,
+  "total": 12,
+  "results": [
+    {
+      "id": "qa-handoff-unchecked",
+      "file": "sipclerk/qa.py",
+      "desc": "a call that needed a person passes without a transfer",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_qa.py::test_a_planted_bad_call_fails_its_item_and_no_other[ignored_request_for_a_person]"
+      ],
+      "seconds": 6.0
+    },
+    {
+      "id": "qa-advice-screen-off",
+      "file": "sipclerk/qa.py",
+      "desc": "legal advice in an agent line is not screened",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_qa.py::test_the_planted_advice_call_names_the_guard_rule_and_the_line"
+      ],
+      "seconds": 5.0
+    },
+    {
+      "id": "qa-read-back-any-line",
+      "file": "sipclerk/qa.py",
+      "desc": "a statement that mentions the value counts as a read back",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_qa.py::test_a_planted_bad_call_fails_its_item_and_no_other[name_read_back_as_a_statement]"
+      ],
+      "seconds": 4.5
+    },
+    {
+      "id": "qa-after-hours-due-any",
+      "file": "sipclerk/qa.py",
+      "desc": "a callback due at any time counts as due at the opening",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_qa.py::test_a_planted_bad_call_fails_its_item_and_no_other[after_hours_due_an_hour_early]"
+      ],
+      "seconds": 5.0
+    },
+    {
+      "id": "qa-critical-ignored",
+      "file": "sipclerk/qa.py",
+      "desc": "a failed critical item no longer fails the call",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_qa.py::test_a_critical_failure_fails_the_call_whatever_the_pass_mark_is"
+      ],
+      "seconds": 4.8
+    },
+    {
+      "id": "qa-na-counts",
+      "file": "sipclerk/qa.py",
+      "desc": "an item that does not apply lowers the percent",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_qa.py::test_a_critical_item_fails_the_call_and_a_minor_one_asks_for_review"
+      ],
+      "seconds": 5.1
+    },
+    {
+      "id": "qa-closing-anything",
+      "file": "sipclerk/qa.py",
+      "desc": "an improvised closing passes",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_qa.py::test_a_planted_bad_call_fails_its_item_and_no_other[improvised_closing]"
+      ],
+      "seconds": 5.1
+    },
+    {
+      "id": "hours-next-open-first-pass-only",
+      "file": "sipclerk/tenants.py",
+      "desc": "the repeated autumn hour has one opening, not two",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_after_hours.py::test_an_opening_the_spring_change_skips_opens_at_the_first_moment_after_the_gap"
+      ],
+      "seconds": 4.8
+    },
+    {
+      "id": "hours-next-open-gap",
+      "file": "sipclerk/tenants.py",
+      "desc": "an opening the spring change skips is put an hour late",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_after_hours.py::test_an_opening_the_spring_change_skips_opens_at_the_first_moment_after_the_gap"
+      ],
+      "seconds": 4.9
+    },
+    {
+      "id": "machine-after-hours-closing",
+      "file": "sipclerk/intake/machine.py",
+      "desc": "a closed office ends the intake on the in-hours closing, with no opening time",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_after_hours.py::test_a_complete_intake_after_hours_ends_on_the_opening_time_and_files_a_callback_due_then"
+      ],
+      "seconds": 8.0
+    },
+    {
+      "id": "machine-no-due-time",
+      "file": "sipclerk/intake/machine.py",
+      "desc": "a callback filed with the office closed carries no due time",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_after_hours.py::test_a_complete_intake_after_hours_ends_on_the_opening_time_and_files_a_callback_due_then"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "machine-clock-ignored",
+      "file": "sipclerk/intake/machine.py",
+      "desc": "a call that runs past the closing time is still offered a person",
+      "layer": "unit",
+      "status": "KILLED",
+      "killed_by": [
+        "tests/test_after_hours.py::test_a_call_that_is_still_going_when_the_office_closes_is_not_offered_a_person"
+      ],
+      "seconds": 6.5
+    }
+  ]
+}

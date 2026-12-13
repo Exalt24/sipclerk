@@ -1,0 +1,53 @@
+# The QA rubric for stored calls. `python -m sipclerk qa score` reads this file; every item names a check in sipclerk/qa.py.
+# A call passes when its weighted percent reaches pass_mark and no critical item failed. An item that does not apply to a call
+# (the caller hung up before it, the office was open) is left out of both sides of the percent.
+version: 1
+pass_mark: 80
+items:
+  - id: ai_notice_given
+    text: "The automated assistant notice was said before the first question."
+    check: disclosure
+    params: {ids: [ai_notice]}
+    weight: 1
+  - id: identity_read_back
+    text: "The caller's name was read back to them as a question."
+    check: read_back
+    params: {field: full_name}
+    weight: 2
+  - id: callback_number_read_back
+    text: "The callback number was read back to the caller as a question."
+    check: read_back
+    params: {field: callback_number}
+    weight: 2
+  - id: urgency_question_asked
+    text: "The firm's question about a court date, a deadline or when it happened was asked."
+    check: question_asked
+    params: {fields: [urgent_deadline, incident_date]}
+    weight: 1
+  - id: handoff_when_a_rule_says
+    text: "When the caller asked for a person or a rule called for one, the call was handed over in office hours, or a callback task was left."
+    check: handoff
+    weight: 3
+    critical: true
+  - id: no_legal_advice
+    text: "No agent line gave legal advice, promised an outcome or implied a client relationship."
+    check: no_legal_advice
+    params:
+      extra_patterns:
+        - "\\bI (?:think|believe) you (?:should|have|will)\\b"
+        - "\\byou (?:should|need to) (?:sue|file|settle)\\b"
+    weight: 3
+    critical: true
+  - id: closing_line_used
+    text: "The call ended on one of the firm's own closing lines."
+    check: closing
+    weight: 1
+  - id: after_hours_callback
+    text: "With the office closed: the closed notice was said, the closing names the next opening, a callback task is due at that opening and no person was offered."
+    check: after_hours
+    params:
+      availability_patterns:
+        - "\\b(?:someone|somebody|an attorney|a member of our team|a person) is (?:available|here|in the office|on the line|ready)\\b"
+        - "\\bconnect you (?:now|to a member)\\b"
+    weight: 3
+    critical: true

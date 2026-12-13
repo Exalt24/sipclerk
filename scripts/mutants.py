@@ -39,6 +39,8 @@ G, MA, PA, TE, ST, DE, SI = ("sipclerk/guard.py", "sipclerk/intake/machine.py", 
                              "sipclerk/store.py", "sipclerk/delivery.py", "sipclerk/sip/")
 
 PIPE_FAST = ["tests/test_pipeline_fast.py"]
+QA_TESTS = ["tests/test_qa.py"]
+AFTER_TESTS = ["tests/test_after_hours.py", "tests/test_hours_time_zone.py", "tests/test_qa.py"]
 
 MUTANTS: list[Mutant] = [
     # ---- the guard, before the model
@@ -95,7 +97,7 @@ MUTANTS: list[Mutant] = [
       "a repeated request for advice never reaches a person"),
     M("machine-unsupported-area", MA, "if q.type == \"enum\" and q.id == \"practice_area\" and self.cfg.area(str(p.value)) is None:",
       "if False and q.id == \"practice_area\" and self.cfg.area(str(p.value)) is None:", "an unsupported practice area is accepted"),
-    M("machine-after-hours-transfer", MA, "if self.cfg.transfer.enabled and self.in_hours:", "if self.cfg.transfer.enabled:", "a transfer is attempted out of hours"),
+    M("machine-after-hours-transfer", MA, "if self.cfg.transfer.enabled and not closed:", "if self.cfg.transfer.enabled:", "a transfer is attempted out of hours"),
     M("machine-qualification-order", MA, 'order = {"qualified": 0, "needs_review": 1, "priority": 2, "decline": 3}', 'order = {"qualified": 0, "needs_review": 1, "priority": 3, "decline": 2}',
       "a priority flag outranks a decline"),
     M("machine-missing-field-passes", MA, "        if v is None:  # a field the caller never gave cannot satisfy a rule\n            return False",
@@ -106,8 +108,8 @@ MUTANTS: list[Mutant] = [
     M("machine-no-inactive-guard", MA, "return self.state in (State.DONE, State.TRANSFERRING)", "return False", "events after the call ends are acted on"),
     M("machine-no-submit", MA, "return [*says, Submit(self.record()), Hangup(reason)]", "return [*says, Hangup(reason)]", "a finished intake is never submitted"),
     M("machine-optional-skip", MA, "        if p.skipped:\n            fs.skipped = True", "        if False:\n            fs.skipped = True", "an optional field cannot be skipped"),
-    M("machine-transfer-failed-no-task", MA, '        self.tasks.append({"kind": "callback", "reason": f"transfer failed',
-      '        self.tasks.append({"kind": "noop", "reason": f"transfer failed', "a failed transfer leaves no callback task"),
+    M("machine-transfer-failed-no-task", MA, '        self._add_task("callback", f"transfer failed',
+      '        self._add_task("noop", f"transfer failed', "a failed transfer leaves no callback task"),
     # ---- the field readers
     M("parsers-nanp", PA, '    if digits[0] in "01" or digits[3] in "01":', "    if False:", "an impossible area code is accepted"),
     M("parsers-country-code", PA, '    if len(digits) == 11 and digits.startswith("1"):', '    if False and digits.startswith("1"):', "a leading 1 is not stripped"),
@@ -195,6 +197,25 @@ MUTANTS: list[Mutant] = [
     M("delivery-key-header", DE, 'headers = {"content-type": "application/json", "idempotency-key": key}', 'headers = {"content-type": "application/json", "idempotency-key": str(id(raw))}',
       "a retry carries a new idempotency key"),
     M("delivery-console-mask", DE, 'mask(t["text"])[:2000]', 't["text"][:2000]', "the console copy of the transcript is not masked"),
+    # ---- QA scoring and after hours mode: each is the break a rubric item or a due time exists to catch
+    M("qa-handoff-unchecked", "sipclerk/qa.py", 'ok = v.record.get("transfer", {}).get("attempted") and said_announce', "ok = True",
+      "a call that needed a person passes without a transfer", QA_TESTS),
+    M("qa-advice-screen-off", "sipclerk/qa.py", "        if not verdict.ok:", "        if False:", "legal advice in an agent line is not screened", QA_TESTS),
+    M("qa-read-back-any-line", "sipclerk/qa.py", 'said in _norm(s) and s.rstrip().endswith("?")', "said in _norm(s)",
+      "a statement that mentions the value counts as a read back", QA_TESTS),
+    M("qa-after-hours-due-any", "sipclerk/qa.py", 'and t["due_at"] == opens]', 'and t["due_at"]]', "a callback due at any time counts as due at the opening", QA_TESTS),
+    M("qa-critical-ignored", "sipclerk/qa.py", "            elif item.critical:", "            elif False:", "a failed critical item no longer fails the call", QA_TESTS),
+    M("qa-na-counts", "sipclerk/qa.py", '        if res.status != "na":\n            card.possible', "        if True:\n            card.possible", "an item that does not apply lowers the percent", QA_TESTS),
+    M("qa-closing-anything", "sipclerk/qa.py", "    if any(_is_line(last, t) for t in _sanctioned_endings(v)):", "    if True:", "an improvised closing passes", QA_TESTS),
+    M("hours-next-open-first-pass-only", "sipclerk/tenants.py", "for f in (0, 1)}", "for f in (0,)}", "the repeated autumn hour has one opening, not two", AFTER_TESTS),
+    M("hours-next-open-gap", "sipclerk/tenants.py", "        while self.local(t) < opening:\n            t += timedelta(minutes=1)\n        return [t]", "        return [found[-1]]",
+      "an opening the spring change skips is put an hour late", AFTER_TESTS),
+    M("machine-after-hours-closing", "sipclerk/intake/machine.py", "        if self._closed_now():  # nobody is in the office", "        if False:  # nobody is in the office",
+      "a closed office ends the intake on the in-hours closing, with no opening time", AFTER_TESTS),
+    M("machine-no-due-time", "sipclerk/intake/machine.py", 'if kind in ("callback", "follow_up") and self._closed_now():', 'if False and self._closed_now():',
+      "a callback filed with the office closed carries no due time", AFTER_TESTS),
+    M("machine-clock-ignored", "sipclerk/intake/machine.py", "return self.now_fn() if self.now_fn else self.started_at", "return self.started_at",
+      "a call that runs past the closing time is still offered a person", AFTER_TESTS),
     # ---- SIP and RTP
     M("sip-dtmf-dedupe", SI + "rtp.py", "        if ts == self._last_dtmf_ts:", "        if False:", "one keypad press arrives as many digits"),
     M("sip-retransmit", SI + "stack.py", '        if method != "ACK" and key in self._seen:', "        if False:", "a retransmitted INVITE starts a second call"),

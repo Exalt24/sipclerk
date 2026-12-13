@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import datetime, time, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -91,6 +91,38 @@ class Hours(Strict):
         """The wall clock at the firm when it is `utc_now` in UTC (a naive datetime is read as UTC), as a naive datetime."""
         aware = utc_now.replace(tzinfo=timezone.utc) if utc_now.tzinfo is None else utc_now
         return aware.astimezone(ZoneInfo(self.timezone)).replace(tzinfo=None)
+
+    def next_open(self, utc_now: datetime) -> datetime | None:
+        """The first opening of the office after `utc_now`, as a naive UTC datetime, or None when no day has hours.
+
+        An opening is a wall clock time at the firm, turned into UTC with the firm's own rules for that date: on the day the clocks change, 09:00 is 16:00 UTC
+        in spring and 17:00 UTC in winter, so adding hours to now would be wrong twice a year. A wall time the spring change skips (02:30) opens at the first
+        real moment after the gap, and one the autumn change repeats (01:30) opens at its first pass. An office that is open at `utc_now` gets the opening
+        after the current day's window began, which is the next day's."""
+        now = utc_now.replace(tzinfo=None) if utc_now.tzinfo is None else utc_now.astimezone(timezone.utc).replace(tzinfo=None)
+        local_day = self.local(utc_now).date()
+        for ahead in range(0, 9):
+            day = local_day + timedelta(days=ahead)
+            window = self.weekly.get(DAYS[day.weekday()])
+            if not window:
+                continue
+            for instant in self._opening_instants(datetime.combine(day, time.fromisoformat(window[0]))):
+                if instant > now:
+                    return instant
+        return None
+
+    def _opening_instants(self, opening: datetime) -> list[datetime]:
+        """The UTC moments at which the firm's wall clock first reads `opening` on that date (naive UTC, earliest first). One moment on an ordinary day; two
+        in the hour the autumn change repeats, because the clock reads it twice; and when the spring change skips it, the first moment after the gap."""
+        zone = ZoneInfo(self.timezone)
+        found = sorted({opening.replace(tzinfo=zone, fold=f).astimezone(timezone.utc).replace(tzinfo=None) for f in (0, 1)})
+        if all(self.local(t) == opening for t in found):
+            return found
+        # the wall time does not exist: the first minute at which the clock reads it or later
+        t = found[0]
+        while self.local(t) < opening:
+            t += timedelta(minutes=1)
+        return [t]
 
     @field_validator("weekly")
     @classmethod

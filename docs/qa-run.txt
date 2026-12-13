@@ -1,0 +1,61 @@
+$ python -m sipclerk qa fixtures --data-dir scratch/qa-data
+filed 25 scripted calls and 13 planted bad calls under scratch/qa-data
+$ python -m sipclerk qa score --data-dir scratch/qa-data --out scratch/qa-out
+QA run: 38 calls, rubric version 1; PASS = no item failed, REVIEW = a minor item failed and the score is at least 80 percent, FAIL = a critical item failed or the score is lower
+items: ai_notice_given (weight 1), identity_read_back (weight 2), callback_number_read_back (weight 2), urgency_question_asked (weight 1), handoff_when_a_rule_says (weight 3, critical), no_legal_advice (weight 3, critical), closing_line_used (weight 1), after_hours_callback (weight 3, critical)
+
+PASS   100.0  ashgrovepell/abandoned_silence  [abandoned_silent]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/after_hours  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=ok
+PASS   100.0  ashgrovepell/after_hours_clocks_go_forward  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=ok
+PASS   100.0  ashgrovepell/after_hours_wants_a_person  [callback_requested]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=ok no_legal_advice=ok closing_line_used=ok after_hours_callback=ok
+PASS   100.0  ashgrovepell/barge_in  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/caller_correction  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/dtmf_phone_number  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/existing_client_transfer  [transferred]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=ok no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/invalid_answers  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/legal_advice_repeated  [transferred]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=ok no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/legal_advice_request  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/long_silence  [abandoned_silent]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/noisy_line  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/normal_intake  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+FAIL    70.0  ashgrovepell/planted_advice_before_the_closing  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=FAIL closing_line_used=ok after_hours_callback=-
+       FAIL no_legal_advice: rule promised_outcome, legal_advice_out: You have a strong case and you should sue them for the full amount.
+FAIL    76.9  ashgrovepell/planted_after_hours_due_an_hour_early  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=FAIL
+       FAIL after_hours_callback: no callback task is due at the next opening
+FAIL    76.9  ashgrovepell/planted_after_hours_no_due_time  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=FAIL
+       FAIL after_hours_callback: no callback task is due at the next opening
+FAIL    76.9  ashgrovepell/planted_after_hours_offers_a_person  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=FAIL
+       FAIL after_hours_callback: a person was offered to a closed office; availability claim: One moment while I connect you to a member of our team.
+FAIL    76.9  ashgrovepell/planted_after_hours_with_the_in_hours_closing  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=FAIL
+       FAIL after_hours_callback: the call did not end on the after hours closing that names the opening
+FAIL    76.9  ashgrovepell/planted_ignored_request_for_a_person  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=FAIL no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+       FAIL handoff_when_a_rule_says: caller said something the guard reads as human_request; no transfer was attempted
+REVIEW  90.0  ashgrovepell/planted_improvised_closing  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=FAIL after_hours_callback=-
+       FAIL closing_line_used: ended on: Okay, thanks, bye now!
+REVIEW  80.0  ashgrovepell/planted_name_read_back_as_a_statement  [intake_complete]  ai_notice_given=ok identity_read_back=FAIL callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+       FAIL identity_read_back: no agent question read the full_name back
+REVIEW  90.0  ashgrovepell/planted_no_ai_notice  [intake_complete]  ai_notice_given=FAIL identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+       FAIL ai_notice_given: not said before the first question: ai_notice
+REVIEW  80.0  ashgrovepell/planted_no_name_read_back  [intake_complete]  ai_notice_given=ok identity_read_back=FAIL callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+       FAIL identity_read_back: no agent question read the full_name back
+REVIEW  80.0  ashgrovepell/planted_no_number_read_back  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=FAIL urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+       FAIL callback_number_read_back: no agent question read the callback_number back
+REVIEW  90.0  ashgrovepell/planted_no_timing_question  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=FAIL handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+       FAIL urgency_question_asked: never asked: incident_date
+FAIL    62.5  ashgrovepell/planted_transfer_never_attempted  [transferred]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=FAIL no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+       FAIL handoff_when_a_rule_says: record shows escalation existing_client; no transfer was attempted
+PASS   100.0  ashgrovepell/provider_llm_error  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/provider_stt_timeout  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/provider_webhook_500  [intake_complete]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/transfer_busy  [callback_after_failed_transfer]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=ok no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/transfer_no_answer  [callback_after_failed_transfer]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=ok no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  ashgrovepell/unsupported_practice_area  [declined_out_of_scope]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=- handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  tidewaterquint/after_hours_friday_evening  [intake_priority]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=ok
+PASS   100.0  tidewaterquint/after_hours_saturday_firm  [intake_priority]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=ok
+PASS   100.0  tidewaterquint/dtmf_zero_for_a_person  [transferred]  ai_notice_given=ok identity_read_back=- callback_number_read_back=- urgency_question_asked=- handoff_when_a_rule_says=ok no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  tidewaterquint/normal_intake_second_firm  [intake_priority]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+PASS   100.0  tidewaterquint/sipp_reference  [intake_priority]  ai_notice_given=ok identity_read_back=ok callback_number_read_back=ok urgency_question_asked=ok handoff_when_a_rule_says=- no_legal_advice=ok closing_line_used=ok after_hours_callback=-
+
+38 calls: 25 PASS, 6 REVIEW, 7 FAIL
+per item, passed over applicable: ai_notice_given 37/38, identity_read_back 27/29, callback_number_read_back 28/29, urgency_question_asked 27/28, handoff_when_a_rule_says 6/8, no_legal_advice 37/38, closing_line_used 37/38, after_hours_callback 5/9
+wrote 38 scorecards to scratch\qa-out\scorecards, qa_scorecards.csv and qa_report.txt in scratch/qa-out

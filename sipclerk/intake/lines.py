@@ -7,6 +7,7 @@ one is missing), the English texts are the ones the first version of the line sa
 from __future__ import annotations
 
 import re
+from datetime import datetime
 
 SUPPORTED = ("en", "nl")
 
@@ -39,6 +40,7 @@ EN = {
     "consent_unclear": "I will not record this call.",
     "silent_end": "I am not hearing anything, so I will end the call. Please ring again whenever you are ready.",
     "callback": "I will make sure someone calls you back.",
+    "after_hours_closing": "Thank you. The office is closed right now, so I have noted your details. Someone will call you back after the office opens on {when}. Goodbye.",
     "take_your_time": "Of course, take your time.",
     "rest_of_number": "Please say the rest of the number.",
 }
@@ -72,6 +74,7 @@ NL = {
     "consent_unclear": "Ik neem dit gesprek niet op.",
     "silent_end": "Ik hoor niets, dus ik beëindig het gesprek. Belt u gerust opnieuw wanneer u klaar bent.",
     "callback": "Ik zorg ervoor dat iemand u terugbelt.",
+    "after_hours_closing": "Dank u. Het kantoor is nu gesloten, dus ik heb uw gegevens genoteerd. Iemand belt u terug nadat het kantoor opent op {when}. Tot ziens.",
     "take_your_time": "Natuurlijk, neemt u de tijd.",
     "rest_of_number": "Zegt u alstublieft de rest van het nummer.",
 }
@@ -100,6 +103,21 @@ def fixed_lines(language: str) -> list[str]:
 
 def say(language: str, key: str, **kw: object) -> str:
     return LINES[language][key].format(**kw)
+
+
+WEEKDAYS = {
+    "en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+    "nl": ("maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"),
+}
+
+
+def when(language: str, local: "datetime") -> str:
+    """A wall clock moment at the firm, said the way a person would: `Monday at 9:00 AM`, `maandag om 09:00 uur`."""
+    day = WEEKDAYS[language][local.weekday()]
+    if language == "nl":
+        return f"{day} om {local:%H:%M} uur"
+    hour = local.hour % 12 or 12
+    return f"{day} at {hour}:{local:%M} {'AM' if local.hour < 12 else 'PM'}"
 
 
 # Words a caller says to ask the agent to wait, and phantom lines Whisper writes over noise or silence, per language.

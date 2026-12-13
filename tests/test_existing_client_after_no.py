@@ -9,7 +9,7 @@ from datetime import datetime
 import pytest
 
 from sipclerk import guard
-from sipclerk.intake.machine import IntakeMachine, Say, StartTransfer
+from sipclerk.intake.machine import IntakeMachine, StartTransfer, Submit
 
 IN_HOURS = datetime(2026, 10, 27, 17, 30)
 AFTER = datetime(2026, 11, 1, 3, 0)
@@ -39,7 +39,7 @@ def _machine(ashgrove, now, answer_to_client_question):
 
 
 def _escalated(acts) -> bool:
-    return any(isinstance(a, StartTransfer) for a in acts) or any(isinstance(a, Say) and "someone will call you back" in a.text for a in acts)
+    return any(isinstance(a, StartTransfer) for a in acts) or any(isinstance(a, Submit) and a.record["outcome"] == "callback_requested" for a in acts)  # closed office: no transfer, a callback task instead
 
 
 # CLASS-TABLE: every answer to the question x every phrase x in hours and after hours, the phrase said at the next question

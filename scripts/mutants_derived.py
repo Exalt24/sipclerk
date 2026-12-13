@@ -198,7 +198,7 @@ DERIVED_MUTANTS: list[DerivedMutant] = [
     D("queue-call-console-gets-every-call", DE, "queue_call", "negate the condition", "call_console", "a call is not queued for the console", RECEIVERS),
     D("queue-call-only-names-a-receiver", DE, "queue_call", "In -> NotIn", "only in (None, 'bridge')", "the early bridge entry is queued for no receiver or for both", RECEIVERS),
     D("server-file-call-queues-the-receivers", SV, "file_call", "delete the call statement", "queue_call", "a finished call is stored and never queued for a receiver", RECEIVERS),
-    D("machine-hangup-leaves-a-task", "sipclerk/intake/machine.py", "on_caller_hangup", "delete the call statement", "self.tasks.append", "a caller who hangs up mid intake leaves no callback task", RECEIVERS),
+    D("machine-hangup-leaves-a-task", "sipclerk/intake/machine.py", "on_caller_hangup", "delete the call statement", "self._add_task", "a caller who hangs up mid intake leaves no callback task", RECEIVERS),
     D("machine-hangup-keeps-an-outcome", "sipclerk/intake/machine.py", "on_caller_hangup", "remove `not`", "not self.outcome", "a hang up overwrites the outcome a call already has", RECEIVERS),
     # ---- output round 3: the clock of a call is the firm's zone, and the plain readers do not guess what a caller did not say
     D("hours-clock-is-the-firms-zone", TN, "local", "return value -> None", "astimezone", "the wall clock at the firm is not read from its named zone", HOURS),
@@ -237,7 +237,7 @@ PIPELINE_DERIVED: list[DerivedMutant] = [
     D("pipe-ack-lost-is-recorded", SV, "_take_call", "negate the condition", "got == 'lost'", "a call whose ACK never came leaves no record", ACKWIN, layer="pipeline"),
     D("pipe-ack-record-has-the-cause", SV, "_record_unacknowledged_call", "delete the call statement", "m.on_no_ack()", "the record of a lost ACK does not name the cause", ACKWIN, layer="pipeline"),
     D("pipe-ack-record-is-filed", SV, "_record_unacknowledged_call", "delete the call statement", "self.file_call", "the record of a lost ACK is built and never stored or queued", ACKWIN, layer="pipeline"),
-    D("pipe-ack-record-leaves-a-task", "sipclerk/intake/machine.py", "on_no_ack", "delete the call statement", "self.tasks.append", "a call whose ACK never came leaves no callback task", ACKWIN, layer="pipeline"),
+    D("pipe-ack-record-leaves-a-task", "sipclerk/intake/machine.py", "on_no_ack", "delete the call statement", "self._add_task", "a call whose ACK never came leaves no callback task", ACKWIN, layer="pipeline"),
     D("pipe-ack-unconfirmed-call-is-on-the-line", SV, "_already_on_this_line", "Add= -> Sub=", "open_here", "a caller answered and not yet confirmed can be answered a second time", ACKWIN, layer="pipeline"),
     D("pipe-ack-unconfirmed-call-is-for-its-firm", SV, "_already_on_this_line", "Eq -> NotEq", "t == tenant_id", "an unconfirmed call blocks the other firm's line or none", ACKWIN, layer="pipeline"),
     D("pipe-ack-unconfirmed-call-is-forgotten", SV, "on_invite", "delete the call statement", "_answering.pop", "a call that ended without a session still blocks its number", ACKWIN, layer="pipeline"),

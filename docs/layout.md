@@ -12,6 +12,11 @@ sipclerk/store.py    encrypted per-tenant storage, roles, audit chain, retention
 sipclerk/delivery.py signed deliveries with an outbox
 sipclerk/server.py   the listener, retention and outbox loops
 sipclerk/call.py     one call from INVITE to hang-up, the transfer leg
+sipclerk/qa.py       QA scoring: the rubric loader, the deterministic checks, scorecards, the CSV and text reports
+sipclerk/qa_fixtures.py   scripted callers played through the state machine, the 13 planted bad calls, the fixture filer
+sipclerk/after_hours_demo.py   the after hours cases on a clock moved by hand, and what the line did
+sipclerk/__main__.py   `python -m sipclerk qa fixtures|score` and `after-hours`
+qa/                  rubric.yaml, the written rubric `qa score` reads
 sipclerk/harness.py, labrun.py  the test caller and the lab runner used by replay.py and the tests
 tenants/             the two invented English firms and the JSON schema; tenants/nl/ holds the invented Dutch firm (its own folder, so an English-only install never loads it)
 tests/               the suite, its class tables and the replayed corpus in tests/corpus

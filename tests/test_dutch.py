@@ -491,7 +491,8 @@ def test_the_emergency_line_says_112_and_hands_the_caller_to_a_person(firm):
 def test_after_hours_the_emergency_leaves_a_callback_and_the_dutch_line(firm):
     m, _ = start(firm, AFTER_HOURS)
     acts = run(m, "Mijn vader is bewusteloos")
-    assert says(acts)[-1] == firm.config.after_hours_message and m.outcome == "callback_requested"
+    # Sunday 03:00 UTC is Sunday 04:00 in Amsterdam; the office opens Monday 08:30 (after_hours_message is still said once, at the start of the call)
+    assert says(acts)[-1] == lines.say("nl", "after_hours_closing", when="maandag om 08:30 uur") and m.outcome == "callback_requested"
 
 
 def test_a_question_for_legal_advice_is_deflected_in_dutch_and_the_question_is_asked_again(firm):

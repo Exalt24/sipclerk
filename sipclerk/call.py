@@ -62,7 +62,7 @@ class CallSession:
         self.faults = faults
         self.started = time.monotonic()
         self.started_wall = time.time()
-        self.machine = IntakeMachine(tenant, call_id, caller, now_utc)
+        self.machine = IntakeMachine(tenant, call_id, caller, now_utc, now_fn=getattr(server, "now_fn", None))
         self.ctx = vp.CallContext(call_id, self.cfg, self.machine, models, llm, rtp, self.cfg.voice, self.machine.today)
         self.ctx.stt_fail_calls = set(faults.stt_fail_calls)
         self.ctx.on_submit = self._on_submit

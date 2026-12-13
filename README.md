@@ -20,7 +20,11 @@ Every figure and command is in [`docs/PROOF.md`](docs/PROOF.md).
 
 An agent that answers inbound calls for a law firm. Each call loads that firm's configuration by the number that was dialled. The agent collects the details the firm needs and reads back the name and the number. It applies the firm's rules without giving legal advice. When a rule says so, it hands the caller to a person in office hours (otherwise a callback task).
 
-The record, transcript, summary and recording are stored per firm, encrypted (ids and times in clear). The store has roles and an audit line per read (no screen here reads them). The finished intake goes to a case-management receiver and a call console.
+The record, transcript, summary and recording are stored per firm, encrypted (ids and times in clear). The store has roles and an audit line per read. The finished intake goes to a case-management receiver and a call console.
+
+**After hours.** The line works from the firm's own clock and time zone. With the office closed it says so and takes the whole intake. It tells the caller that someone will call back after the office opens, on a named day and time, and files a callback task due at that opening. It never offers a person to a closed office. It asks the clock again when a person is wanted, so a call that outlasts the closing time is not put through to an empty desk. [`docs/after-hours-run.txt`](docs/after-hours-run.txt) holds six scripted calls on a clock moved by hand, among them the night the clocks go back and the night before they go forward.
+
+**QA scoring.** `python -m sipclerk qa score` reads every stored call as a staff role and scores it against a written rubric, [`qa/rubric.yaml`](qa/rubric.yaml). Its eight items are the automated assistant notice, the name and number read back, the urgency question asked, a hand-off when a rule says so, no legal advice, the firm's own closing line and the after hours callback. Each check is decided in code, with no model. A call gets a JSON scorecard, a row in a CSV and a result: PASS, REVIEW (a minor item missed) or FAIL (a critical item missed). The run over the scripted and planted calls is in [`docs/qa-run.txt`](docs/qa-run.txt) and [`docs/qa-scorecards.csv`](docs/qa-scorecards.csv).
 
 It exists to show the three parts that are usually hand-waved. The first is the telephony: a real INVITE, a negotiated codec, keypad digits and a transfer. The second is the rules that must not depend on a prompt. Those are a state machine and a guard in code, each broken on purpose to prove a test notices. The third is the tests that replay spoken calls and fail on a regression.
 
@@ -44,25 +48,25 @@ flowchart LR
 
 The speech models run on this machine: Whisper `small.en` on the GPU, Kokoro on the CPU, and `qwen3.5:4b` through Ollama. No caller words go to a model service.
 
-**Dutch.** A firm's file sets `language: nl` and a Piper voice, and the call follows it: the multilingual Whisper `small` with the language fixed to Dutch hears the caller, Dutch readers take the name, the number (`06 12 34 56 78`, `nul zes, een twee ...`, `+31`), the date (day first) and the answers, the guard and the agent's lines are Dutch, and Piper (`nl_NL-pim-medium`) speaks. The Dutch path uses no language model. The invented firm is `tenants/nl/vandijkvos.yaml`. What was measured, and what that does not show, is in [`docs/measured_nl.md`](docs/measured_nl.md).
+**Dutch.** A firm's file sets `language: nl` and a Piper voice, and the call follows it: Dutch readers, guard and lines, and a Whisper fixed to Dutch. No language model is used on that path. The Dutch sample firm is `tenants/nl/vandijkvos.yaml`; what was measured is in [`docs/measured_nl.md`](docs/measured_nl.md).
 
 ## What was measured
 
 First audio after the caller stops talking arrived in 619 ms (median) and 1611 ms (95th percentile). That is over the 141 turns of the 20 spoken scenarios, measured at the caller's side. The agent-side split, the cache figures, the per-call cost and the SIP leg numbers are in [`docs/measured.md`](docs/measured.md).
 
-**Dutch, on synthetic speech.** Twenty Dutch lines said ten times each by two Piper voices through G.711 and read by Whisper `small` (nl): 390 of 400 clips gave the field or the guard rule the caller meant, and 254 were transcribed word for word (Whisper writes digits as digits, so the readers take its wording). Four spoken calls went end to end over real SIP and RTP, among them a complete intake and a Dutch danger that said 112 and rang the desk phone. The callers are two Piper text-to-speech voices. The readers were tuned on these same lines, so the figure is a fit and not a rate for Dutch callers. Tables, exact transcripts and the misses are in [`docs/measured_nl.md`](docs/measured_nl.md).
+**Dutch, on synthetic speech.** 390 of 400 clips (twenty lines, ten renderings, two Piper voices) gave the field or the guard rule the caller meant, and four spoken calls went end to end over real SIP and RTP. The readers were tuned on these same lines, so the figure is a fit and not a rate for Dutch callers ([`docs/measured_nl.md`](docs/measured_nl.md)).
+
+**QA scoring and after hours, run 2026-12-13 on the scripted callers.** The QA run scored 38 calls, 25 honest scripted calls and 13 planted bad ones: 25 PASS, 6 REVIEW, 7 FAIL. All 25 honest calls passed, and each planted call failed the one item it was broken for and no other ([`docs/qa-run.txt`](docs/qa-run.txt)). Twelve deliberate breaks of the scorer and the hours code were rerun and all 12 were caught ([`docs/mutation_report_qa.json`](docs/mutation_report_qa.json)). The next opening agreed with the office hours on 30,240 closed minutes around the four clock changes of 2026 and 2027 and on 151,368 closed ten minute marks across both years.
 
 ## What was hard
 
+- **A call that outlived the closing time was put through to nobody**. The line asked whether the office was open once, when the call began, so a caller who rang at 4:58 pm and asked for a person at 5:02 pm heard "One moment while I connect you" and a desk phone that nobody answered. The machine now takes the line's clock and asks again when a person is wanted and when the intake ends (`test_a_call_that_is_still_going_when_the_office_closes_is_not_offered_a_person`).
+- **An opening is a wall clock time, not a number of hours**. Monday 09:00 is 16:00 UTC in March and 17:00 UTC in winter, the wall time 02:30 never happens on the night the clocks go forward, and 01:30 happens twice when they go back. `Hours.next_open` turns the opening into UTC with the firm's own rules for that date, takes the first real moment after a skipped hour, and takes the next pass when a caller rings inside the repeated hour (`tests/test_after_hours.py`).
 - **Speech after silence vanished**. Pipecat's streaming resampler swallowed speech that followed a long stretch of digital silence. A caller who waited out the greeting went unheard. Found by replaying a clip after 12 seconds of zeros. Fixed with a stateful upsampler that costs 2 ms (`test_stream_upsampler_*`).
-- **A pause is not the end of a turn**. Callers pause between digit groups and inside a story, and a 0.5 s window cut them off. The window is now set per question (1.0 s for a number, 1.2 s for a story). A phone number heard in pieces is kept and completed.
 - **A failed write killed the hang-up**. A record with no qualification (a caller who went silent) crashed the delivery builder inside the hang-up path. That left calls that never ended. A property test now delivers every record a random call can make. A failing write is logged and the call still ends.
-- **The model sits behind fences**. It reads an answer only when the plain parser could not. It also writes a closing acknowledgement when the call has a description, and a staff summary. Its answers go through the same validators and its acknowledgement goes through the output guard. With the model down the call completes (`provider_llm_error`).
-- **The guard fired on ordinary calls three times**. "I was hurt in a crash", then "I was taken to the emergency room", then "my back is hurt" and "an emergency hearing" each got the 911 line. Each also got a transfer. The rule now fires on a danger happening now. Tables pin each phrasing next to the same words said as a real alarm.
 - **An offset typed into the file is not a clock**. The hours used a fixed UTC offset. Once the clocks went back, the last open hour read as closed and the hour before opening as open. The firms now name a time zone. A table checks both of them against it for two years, minute by minute around each clock change.
-- **Features tested and never run**. A review that read the files found that `TenantStore.purge` had no caller. It also found that the outbox held callers' names and stories in plaintext. It also found that six attempts over 31 seconds gave up on a receiver down for ten minutes. Retention now runs hourly, the outbox body is encrypted per firm, and retries last about 23 hours. `tests/test_wiring.py` fails when a public method of the store, the outbox or the server has no caller.
-- **A transfer that outlived its call**. A caller who hung up while the desk phone rang left the INVITE uncancelled, so the receptionist answered a dead call. The desk leg is now its own task. The end of the call cancels it at every stage (`tests/test_transfer_leg.py`).
-- **A call that left no trace, and a task one receiver never got**. The line waited 5 s for the ACK while the stack resent its 200 OK for 32. A late ACK left no session and a lost one no record. The line now waits 64*T1, then hangs up and stores a callback task. A hang-up task reached only the console. One function now queues every finished call (`tests/test_ack_window.py`, `tests/test_outcome_receivers.py`).
+
+Six more (a pause is not the end of a turn, the model behind fences, the guard on ordinary calls, features tested and never run, a transfer that outlived its call, a call that left no trace) are in [`docs/hard-parts.md`](docs/hard-parts.md).
 
 ## Run it
 
@@ -94,37 +98,39 @@ python scripts/make_sipp_media.py scratch/ref.json tools/sipp/media/call.pcap
 python scripts/sipp_demo.py --out scratch/sipp_run.json  # the committed record is docs/sipp_run.json
 ```
 
+QA scoring and the after hours run need no models and no GPU (4.0 s and 0.3 s on this machine):
+
+```
+python -m sipclerk qa fixtures --data-dir scratch/qa-data      # the scripted callers and 13 planted bad calls, filed through the encrypted store
+python -m sipclerk qa score --data-dir scratch/qa-data --out scratch/qa-out   # prints: 38 calls: 25 PASS, 6 REVIEW, 7 FAIL
+python -m sipclerk after-hours --out docs/after-hours-run.txt  # six scripted calls with the office closed, the clock moved by hand
+```
+
 ## Tests
 
-| Layer | Command | What it covers | Count |
-|---|---|---|---|
-| Unit and property | `pip install -r requirements.txt`, then `python -m pytest` | tenant files, parsers, names in any language, the guard, the state machine (examples plus 160 seeded random calls), storage, retention and access, the outbox, the dialled number and the caller id, the ACK window, route sets, SIP, SDP, RTP, the language model fences, the office hours, and the third round's 59 corpus cases | 4,008 in October, plus the PBX tests below |
-| The line with stand-in models | included in the above | real SIP and RTP over UDP, real voice activity detection and Pipecat, with Whisper and Kokoro replaced: routing, barge-in, silence, keypad, recording consent, transfer and bridge, an abandoned transfer, anonymous callers, a full intake | 18 |
-| Spoken scenarios | `python -m pytest -m voice` | 25 tests over 20 scenarios replayed as WAV through real SIP, Whisper, the model and Kokoro (about 25 minutes; rewrites `docs/voice_suite_run.json`, copy it first) | 25 |
-| Dutch, no models | included in the unit row | the Dutch readers, guard, lines, state machine, tenant checks, Whisper and Piper routing, and two Dutch calls and one English call over real SIP and RTP with stand-in models | 187 |
-| Dutch, spoken | `python -m pytest -m dutch_speech` (needs `requirements-dutch.txt` and `fetch_models.py --dutch`; CI: `dutch-speech.yml`) | four Dutch calls through real SIP, Whisper small (nl) and Piper, no language model (about 5 minutes) | 5 |
-| Dutch, deliberate breaks | `python scripts/mutation_check.py --layer unit --only <the nl- ids in scripts/mutants_nl.py>` | 27 breaks of the language switches, the Dutch word lists and the Dutch readers | 27 of 27 killed, [report](docs/mutation_report_nl.json) |
-| Mutation check | `python scripts/mutation_check.py --layer all` | 255 deliberate breaks, one at a time (about 45 minutes), each must fail a named test | 255 distinct rows in three reports (the first holds two superseded ones); 12 of the 101 round 3 reruns and the 26 after the last change are saved, all killed; a round 3 sweep killed 276 of 281, not saved (PROOF section 9) |
-| PBX lab, offline | `python -m pytest tests/test_pbx_*.py` (also in the plain run) | the config review tool (13 rules), generated Asterisk files, dial patterns, capture reader, tone detector, diagnosis of seven faults on real captures | 347 |
-| PBX lab, Docker | `python scripts/pbx_lab.py baseline` and `faults`, or `python -m pytest -m pbx_lab` | Asterisk 22 with SIPp softphones: calls, menu, queue, voicemail mail, recording, CDR, seven faults diagnosed and fixed ([`pbx/`](pbx/README.md)) | 14 |
-| PBX review mutation check | `python scripts/pbx_mutation_check.py` | guards of the review tool broken one at a time from its syntax tree, each must fail a test | 575 of 575 caught ([report](docs/pbx_mutation_report.json)) |
+`pip install -r requirements.txt`, then `python -m pytest`. Every layer, command and count is in [`docs/tests.md`](docs/tests.md).
 
-Rows in `scripts/mutants_derived.py` take their edit from the syntax tree, not typed text. The check found seven test gaps (PROOF section 4). One mutant was dropped as equivalent.
+| Layer | Command | Count |
+|---|---|---|
+| Unit and property, with stand-in models for the line | `python -m pytest` | 4,008 in October; the full run of 2026-12-13: 4,612 passed, with the 44 spoken, Dutch spoken and Docker tests left out of a plain run |
+| QA scoring | `python -m pytest tests/test_qa.py` | 34 |
+| After hours | `python -m pytest tests/test_after_hours.py` | 36 |
+| QA and after hours, deliberate breaks | `python scripts/mutation_check.py --only <the 12 ids added 2026-12-13 in scripts/mutants.py>` | 12 of 12 killed, [report](docs/mutation_report_qa.json) |
+| Spoken scenarios | `python -m pytest -m voice` (about 25 minutes) | 25 |
+| Mutation check | `python scripts/mutation_check.py --layer all` (about 45 minutes) | 255 breaks, each must fail a named test |
+| PBX lab | `python -m pytest tests/test_pbx_*.py`, and `python scripts/pbx_lab.py baseline` with Docker | 347 offline, 14 in Docker |
 
 ## Limits
 
-- **Carrier number next**. The SIP leg was proven with SIPp and the repo's own test softphone over UDP on one machine. A phone number from Twilio, Telnyx or a LiveKit SIP service is the next step. That is where PSTN behaviour (jitter, loss, comfort noise, caller ID, carrier quirks) gets measured.
-- **The SIP stack is small on purpose**. UDP only. No TLS, REGISTER, digest authentication, SRTP, forking, session timers or REFER. The transfer is a second call bridged by this process. A caller who hangs up before the ACK leaves no record. [`docs/DECISIONS.md`](docs/DECISIONS.md) says why the line is not built on LiveKit, Asterisk or FreeSWITCH. Of the three, only Asterisk was run, separately as a PBX in [`pbx/`](pbx/README.md), with the line not behind it.
-- **Dutch is measured on synthetic speech only**. The Dutch callers are Piper voices, and each Dutch call was placed from the test setup. A Dutch call uses no language model, so an answer the readers cannot read is asked again and then handed to a person, and the Dutch firm has no keypad entry (a leading 0 means a person). Piper is GPL-3.0-or-later, which is why it is optional. [`docs/LIMITS.md`](docs/LIMITS.md) lists each Dutch limit.
-- **Sample firms, scripted callers**. Two sample firms, scripted callers, text-to-speech voices on both ends of every call, white noise for the noisy line. English, and a Dutch path measured on synthetic speech only (see below).
-- **The guard is keyword rules**. It misses a rewording it was not written for and can fire on an innocent phrase. A caller who says only "my husband is hurt" is not sent to 911. "Someone is attacking me" is not a rule.
-- **The plain readers take answers as heard**. A date answer is stored as heard (a read-back is the next step). A year alone is stored as 30 June. A keyword such as `trust` has an everyday meaning. `No problem` to the recording question turns recording off. A caller who first denies being a client and then says they are one is not handed to a person. [`docs/DECISIONS.md`](docs/DECISIONS.md) and [`docs/LIMITS.md`](docs/LIMITS.md) list each known limit.
-- **Retention and delivery have edges**. A call folder with no readable `meta.json` is skipped by retention and never deleted. It cannot be told from a call still being saved. A delivery is dead about 23 hours after it was queued and waits for `scripts/requeue_dead.py`. A route given as a host name is not resolved.
-- **Latency is this machine's**. The numbers come from a GPU shared with other work. The line and the test caller share one event loop. The model has 4 billion parameters, and spoken scenarios run with halved question timeouts. Hours are one window a day, with no holidays, split or overnight shifts.
-- **Case management is not Clio**. No Clio record is written. A Clio developer trial token answered 401 when tried (not recorded here; the trial ended in August 2026). The intake goes to the verification code of the sibling repo `Exalt24/clio-matter-bridge` as a Clio-shaped delivery. It also goes to a local `Exalt24/clinic-call-console` API. Neither is needed for the tests, and `docs/integration_run.txt` needs the console built locally. The reasons there are clinic ones, so every intake maps to `OTHER`.
-- **No conflict check, no booking, no calendar**. A caller who says they are an existing client is handed to a person in office hours. Nothing checks a conflict list.
-- **Scripts and tests only**. No server command starts the line. It runs inside `replay.py`, `sipp_demo.py` and the tests. Three bridge tests skip without node and a `clio-matter-bridge` checkout beside this repo (or `CLIO_BRIDGE_DIR`). On a fresh clone 4,005 passed and 3 skipped.
-- **No staff screen, two calls at once**. Nothing reads a stored record back (`TenantStore.read` has no caller, as `tests/test_wiring.py` says). Two simultaneous calls were run, not twenty.
+- **Carrier number next**. The SIP leg was proven with SIPp and the repo's own test softphone over UDP on one machine. A phone number from Twilio, Telnyx or a LiveKit SIP service is the next step, and that is where PSTN behaviour (jitter, loss, caller ID, carrier quirks) gets measured.
+- **The SIP stack is small on purpose**. UDP only: no TLS, REGISTER, digest authentication, SRTP, forking, session timers or REFER. [`docs/DECISIONS.md`](docs/DECISIONS.md) says why the line is not built on LiveKit, Asterisk or FreeSWITCH.
+- **Sample firms, scripted callers**. Two sample English firms, text-to-speech voices on both ends of every call, and a Dutch path measured on synthetic speech only.
+- **The guard and the QA rubric are keyword rules**. Each misses a rewording it was not written for (`qa/rubric.yaml` takes extra patterns). The scorer has no model, so it cannot judge tone, and the scripted calls carry no recognition errors.
+- **Hours are one window a day**, with no holidays, split shifts or overnight shifts. After hours the caller hears an opening time in the firm's own clock, with no zone name.
+- **Case management is not Clio**. No Clio record is written: the intake goes to the verification code of `Exalt24/clio-matter-bridge` as a Clio-shaped delivery, and to a local `Exalt24/clinic-call-console` API.
+- **Scripts and tests only**. No server command starts the line; it runs inside `replay.py`, `sipp_demo.py` and the tests. There is no staff screen: the only reader of stored calls is `qa score`. Two simultaneous calls were run, not twenty.
+
+Every limit, in full: the Scope limits section of [`docs/LIMITS.md`](docs/LIMITS.md).
 
 ## Layout
 

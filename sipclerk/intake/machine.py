@@ -13,9 +13,11 @@ call with a callback task, so nobody is stranded on a dead line.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from enum import Enum
+from zoneinfo import ZoneInfo
 
 from sipclerk import guard
 from sipclerk.intake import lines, parsers, parsers_nl
@@ -77,7 +79,9 @@ class FieldState:
 
 
 class IntakeMachine:
-    def __init__(self, tenant: LoadedTenant, call_id: str, caller_number: str, now_utc: datetime):
+    def __init__(self, tenant: LoadedTenant, call_id: str, caller_number: str, now_utc: datetime, now_fn: Callable[[], datetime] | None = None):
+        """`now_utc` is the moment the call began. `now_fn`, when given, is the line's clock: the office is asked again at the moment a person is wanted
+        or the intake ends, so a call that straddles the closing or the opening time is handled by the hours at that moment."""
         self.tenant = tenant
         self.cfg = tenant.config
         self.lang = self.cfg.language
@@ -85,6 +89,7 @@ class IntakeMachine:
         self.call_id = call_id
         self.caller_number = caller_number
         self.started_at = now_utc
+        self.now_fn = now_fn
         self.today: date = self.cfg.hours.local(now_utc).date()
         self.in_hours = self.cfg.is_open(now_utc)
         self.state = State.CONSENT
@@ -106,6 +111,37 @@ class IntakeMachine:
         self.submitted = False
 
     # ------------------------------------------------------------------ helpers
+
+    def _now(self) -> datetime:
+        return self.now_fn() if self.now_fn else self.started_at
+
+    def _closed_now(self) -> bool:
+        """True when the office is closed at this moment (the call's own start unless the line gave a clock)."""
+        return not self.cfg.is_open(self._now())
+
+    def _add_task(self, kind: str, reason: str, **extra: object) -> None:
+        """Queue a task for the firm. A callback or a follow-up made while the office is closed carries the moment the office next opens (`due_at` in UTC,
+        `due_local` with the firm's offset on that day), so staff can work the list from the opening and the firm never promises a time before it."""
+        task: dict = {"kind": kind, "reason": reason, **extra}
+        if kind in ("callback", "follow_up") and self._closed_now():
+            opens = self.cfg.hours.next_open(self._now())
+            if opens is not None:
+                zone = ZoneInfo(self.cfg.hours.timezone)
+                task["due_at"] = opens.isoformat() + "Z"
+                task["due_local"] = opens.replace(tzinfo=timezone.utc).astimezone(zone).isoformat()
+                task["due_reason"] = "office closed: next opening"
+        self.tasks.append(task)
+
+    def _said_when(self) -> str:
+        """The next opening as the caller hears it, in the firm's own time."""
+        opens = self.cfg.hours.next_open(self._now())
+        if opens is None:
+            return ""
+        return lines.when(self.lang, self.cfg.hours.local(opens))
+
+    def _after_hours_closing(self) -> str:
+        when = self._said_when()
+        return self._say("after_hours_closing", when=when) if when else self.cfg.after_hours_message
 
     def _say(self, key: str, **kw: object) -> str:
         """One of the machine's own sentences, in the language of this call."""
@@ -222,7 +258,7 @@ class IntakeMachine:
             return self._escalate(v.rule)
         if v.action == "out_of_scope":
             self.outcome = "declined_out_of_scope"
-            self.tasks.append({"kind": "review_declined_caller", "reason": "caller described a matter the firm does not take"})
+            self._add_task("review_declined_caller", "caller described a matter the firm does not take")
             return self._finish([Say(self.cfg.guard.out_of_scope_message, "notice")], "out_of_scope")
         if v.action == "deflect":
             self.legal_advice_hits += 1
@@ -421,7 +457,7 @@ class IntakeMachine:
         self._log("silence", count=self.silences)
         if self.silences >= MAX_SILENCES:
             self.outcome = "abandoned_silent"
-            self.tasks.append({"kind": "callback", "reason": "caller went silent mid-intake"})
+            self._add_task("callback", "caller went silent mid-intake")
             return self._finish([Say(self._say("silent_end"), "notice")],
                                 "silence")
         q = self.question
@@ -438,7 +474,7 @@ class IntakeMachine:
             self.state = State.DONE
             return []
         self.outcome = "callback_after_failed_transfer"
-        self.tasks.append({"kind": "callback", "reason": f"transfer failed ({detail or 'no answer'}); caller wants a person"})
+        self._add_task("callback", f"transfer failed ({detail or 'no answer'}); caller wants a person")
         return self._finish([Say(self.cfg.transfer.unavailable, "notice")], "transfer_failed")
 
     # ------------------------------------------------------------------ flow
@@ -460,7 +496,7 @@ class IntakeMachine:
 
     def _decline_area(self) -> list[Action]:
         self.outcome = "declined_out_of_scope"
-        self.tasks.append({"kind": "review_declined_caller", "reason": "matter is outside the practice areas"})
+        self._add_task("review_declined_caller", "matter is outside the practice areas")
         self._log("area_unsupported")
         return self._finish([Say(self.cfg.guard.out_of_scope_message, "notice")], "out_of_scope")
 
@@ -468,20 +504,23 @@ class IntakeMachine:
         self.qualification = self.evaluate_qualification()
         self.outcome = self.outcome or {"decline": "declined", "priority": "intake_priority", "needs_review": "intake_needs_review",
                                         "qualified": "intake_complete"}[self.qualification["result"]]
-        self.tasks.append({"kind": "follow_up", "reason": "attorney review of the intake",
-                           "priority": "high" if self.qualification["result"] == "priority" else "normal"})
+        self._add_task("follow_up", "attorney review of the intake", priority="high" if self.qualification["result"] == "priority" else "normal")
+        if self._closed_now():  # nobody is in the office: the caller is told a person will call back at the opening, and a callback task is due then
+            self._add_task("callback", "office closed when the intake was taken; call the caller back at the next opening", field="callback_number")
+            return self._finish([Say(self._after_hours_closing(), "closing")], "complete")
         return self._finish([Say(self.cfg.closing, "closing")], "complete")
 
     def _escalate(self, reason: str) -> list[Action]:
         self.escalation = reason
         self._log("escalate", reason=reason)
-        if self.cfg.transfer.enabled and self.in_hours:
+        closed = self._closed_now()
+        if self.cfg.transfer.enabled and not closed:
             self.state = State.TRANSFERRING
             self.transfer = {"attempted": True, "reason": reason, "destination_alias": self.cfg.tenant_id + ":desk"}
             return [Say(self.cfg.transfer.announce, "notice"), StartTransfer(reason)]
         self.outcome = "callback_requested"
-        self.tasks.append({"kind": "callback", "reason": f"caller needs a person ({reason}); office closed or transfer disabled"})
-        text = self.cfg.after_hours_message if not self.in_hours else self._say("callback")
+        self._add_task("callback", f"caller needs a person ({reason}); office closed or transfer disabled")
+        text = self._after_hours_closing() if closed else self._say("callback")
         return self._finish([Say(text, "notice")], "escalated_no_transfer")
 
     def _finish(self, says: list[Say], reason: str) -> list[Action]:
@@ -527,7 +566,7 @@ class IntakeMachine:
         if self.state != State.DONE and not self.outcome:
             self.outcome = "caller_hung_up"
             if not self.submitted:
-                self.tasks.append({"kind": "callback", "reason": "caller hung up before the intake finished"})
+                self._add_task("callback", "caller hung up before the intake finished")
 
     def on_no_ack(self) -> None:
         """The line answered and the caller's ACK never came (RFC 3261 13.3.1.4): no session was set up and the intake never began. The call ends as
@@ -536,10 +575,20 @@ class IntakeMachine:
             self.outcome = "dropped_no_ack"
             self.state = State.DONE
             self._log("no_ack")
-            self.tasks.append({"kind": "callback", "reason": "the call was answered but the caller's ACK never came, so no intake was taken; call this number back"})
+            self._add_task("callback", "the call was answered but the caller's ACK never came, so no intake was taken; call this number back")
 
     def idempotency_key(self) -> str:
         return hashlib.sha256(f"{self.cfg.tenant_id}|{self.call_id}|intake".encode()).hexdigest()
+
+    def _after_hours_record(self) -> dict:
+        """For a call that began with the office closed: when it opens next, in UTC and in the firm's own clock. Empty for a call taken in hours."""
+        if self.in_hours:
+            return {}
+        opens = self.cfg.hours.next_open(self.started_at)
+        if opens is None:
+            return {"next_open_utc": None, "timezone": self.cfg.hours.timezone}
+        local = opens.replace(tzinfo=timezone.utc).astimezone(ZoneInfo(self.cfg.hours.timezone))
+        return {"next_open_utc": opens.isoformat() + "Z", "next_open_local": local.isoformat(), "timezone": self.cfg.hours.timezone}
 
     def record(self) -> dict:
         return {
@@ -550,6 +599,7 @@ class IntakeMachine:
             "caller_number": self.caller_number,
             "started_at": self.started_at.isoformat() + "Z",
             "in_hours": self.in_hours,
+            "after_hours": self._after_hours_record(),
             "outcome": self.outcome or "in_progress",
             "escalation": self.escalation,
             "recording": self.recording,
