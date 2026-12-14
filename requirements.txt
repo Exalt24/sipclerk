@@ -1,4 +1,4 @@
-pipecat-ai[silero]==1.17.0
+pipecat-ai[silero]==1.18.0
 numpy==2.5.5
 scipy==1.18.1
 pydantic==2.14.4
