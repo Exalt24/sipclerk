@@ -103,17 +103,13 @@ function overlay() {
     await dwell(2);
     await first.screenshot({ path: path.join(OUT, 'shots', 'setup_editor.png') });
     if (await first.getByText('Production Checklist').isVisible()) throw new Error('the first-visit checklist is still over the editor');
-    const storage = await setup.storageState();
+    // n8n keeps the dismissal in IndexedDB, which the saved state leaves out unless it is asked for
+    const storage = await setup.storageState({ indexedDB: true });
     await setup.close();
 
     const ctx = await browser.newContext({ viewport: SIZE, storageState: storage, recordVideo: { dir: OUT, size: SIZE } });
     await ctx.addInitScript(overlay);
     const page = await ctx.newPage();
-    // a magenta frame at a known time ties the video's clock to this machine's clock; it is cut off the finished file
-    // (it has to be a navigation: the recorder gets no frames from a page whose content is only set in place)
-    await page.goto('data:text/html,<body style="margin:0;height:100vh;background:%23ff00ff">');
-    flashWall = Date.now();
-    await dwell(1.5);
 
     // a mark is timed by its screenshot: the moment the described screen was on show
     const mark = async (screen, sentence) => {
@@ -141,6 +137,7 @@ function overlay() {
       await page.goto(url);
       await onScreen(page, ready);
       await dwell(2);
+      if (await page.getByText('Ignore for all workflows').first().isVisible()) throw new Error('the first-visit checklist is over the editor');
     };
 
     await openDashboard();
@@ -254,7 +251,7 @@ function overlay() {
     await tab('Leads and follow-ups');
     await dwell(1);
     const done = await state();
-    await mark('Final CRM statuses and the follow-ups n8n filed', `Every lead has a final status, and ${done.followups.length} follow-up tasks are listed, and the ones for interested leads carry a drafted message that has not been sent.`);
+    await mark('Final CRM statuses and the follow-ups n8n filed', `Every lead has a final status, ${done.followups.length} follow-up tasks are listed, and the ones for interested leads carry a drafted message that has not been sent.`);
     await dwell(10);
     await tab('Google Sheet');
     await dwell(1);
@@ -272,6 +269,16 @@ function overlay() {
     await mark('Dashboard at the end', 'The run ends on the dashboard with its totals and call history.');
     await dwell(3);
     fs.writeFileSync(path.join(OUT, 'final_state.json'), JSON.stringify(await state(), null, 1));
+
+    // a magenta cover at a known time ties the video's clock to this machine's clock; the finished file is cut before it.
+    // It goes at the end: a flash before the first real page does not always reach the recording.
+    flashWall = await page.evaluate(() => new Promise((done) => {
+      const cover = document.createElement('div');
+      cover.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#ff00ff';
+      document.body.appendChild(cover);
+      requestAnimationFrame(() => requestAnimationFrame(() => done(Date.now())));
+    }));
+    await dwell(1.5);
 
     const video = page.video();
     await ctx.close();
@@ -291,26 +298,21 @@ function overlay() {
   finish(raw, flashWall, marks);
 })().catch((e) => { console.error(e); process.exit(1); });
 
-// Cuts the clock frame off, turns the marks into seconds of the finished video and places the call audio on the same clock.
+// Cuts the clock cover off, turns the marks into seconds of the finished video and places the call audio on the same clock.
 function finish(raw, flashWall, marks) {
   const fps = 25;
-  const pixels = execFileSync('ffmpeg', ['-v', 'error', '-i', raw, '-t', '20', '-vf', `fps=${fps},scale=1:1`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
-    { maxBuffer: 1 << 24, timeout: 120000 });
+  const pixels = execFileSync('ffmpeg', ['-v', 'error', '-i', raw, '-vf', `fps=${fps},scale=1:1`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
+    { maxBuffer: 1 << 26, timeout: 600000 });
   let first = -1;
-  let last = -1;
-  for (let i = 0; i * 3 + 2 < pixels.length; i++) {
-    const magenta = pixels[i * 3] > 200 && pixels[i * 3 + 1] < 70 && pixels[i * 3 + 2] > 200;
-    if (magenta && first < 0) first = i;
-    if (magenta) last = i;
-    else if (first >= 0) break;
+  for (let i = 0; i * 3 + 2 < pixels.length && first < 0; i++) {
+    if (pixels[i * 3] > 200 && pixels[i * 3 + 1] < 70 && pixels[i * 3 + 2] > 200) first = i;
   }
   if (first < 0) throw new Error('the clock frame is not in the video');
-  const videoZero = flashWall - (first / fps) * 1000; // wall time of the raw video's first frame
-  const cut = (last + 1) / fps + 0.2;
+  const videoZero = flashWall - (first / fps) * 1000; // wall time of the video's first frame
   const video = path.join(OUT, 'dialer_run.mp4');
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', cut.toFixed(2), '-i', raw, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(fps), video],
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-t', (first / fps - 0.2).toFixed(2), '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', String(fps), video],
     { timeout: 900000 });
-  const at = (wall) => Math.round(((wall - videoZero) / 1000 - cut) * 10) / 10;
+  const at = (wall) => Math.round(((wall - videoZero) / 1000) * 10) / 10;
   const audioStart = Number(fs.readFileSync(path.join(OUT, 'calls.start'), 'utf8')) * 1000;
   const length = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', video], { timeout: 60000 }).toString());
   const report = {
