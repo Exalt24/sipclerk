@@ -72,6 +72,8 @@ A local dashboard takes a lead list, and a voice agent calls each lead, qualifie
 
 **What is simulated:** the phone carrier (a stand-in for RingCentral's RingOut API, written from its documentation), the people called (scripted replies, synthetic voices, invented 555-01xx numbers) and the Google Sheet. The SIP and RTP calls, speech on the CPU, the dialer rules and n8n are real. With `GROQ_API_KEY` set, a hosted model also reads unclear replies and writes the CRM note.
 
+Before pointing this at a live carrier, check its terms. RingCentral's Acceptable Use Policy (updated November 13, 2026) bans auto-dialing on its RingEX phone seats, so a production run belongs on a carrier that allows automated calls to people who have consented.
+
 ```
 python scripts/n8n_local.py                                  # terminal 1
 python -m sipclerk dialer --demo --clock 2026-12-29T10:00    # terminal 2, then http://127.0.0.1:8800
