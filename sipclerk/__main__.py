@@ -4,6 +4,7 @@
     python -m sipclerk qa score --data-dir scratch/qa-data --out scratch/qa-out [--strict]
                                                                      score every stored call against qa/rubric.yaml: JSON per call, a CSV and a text report
     python -m sipclerk after-hours --out docs/after-hours-run.txt    take the scripted callers with the office closed and show what the line did
+    python -m sipclerk dialer [--demo] [--clock 2026-12-29T10:00]    run the outbound dialer and its dashboard against the local stand-ins
 
 The at-rest key is the lab key (`SIPCLERK_MASTER_KEY`, or the one in `.secrets/`); it is never printed.
 """
@@ -59,9 +60,47 @@ def cmd_after_hours(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_dialer(a: argparse.Namespace) -> int:
+    import asyncio
+    import logging
+    import signal
+    from datetime import datetime
+
+    from sipclerk.outbound import app
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+    async def go() -> None:
+        stop = asyncio.Event()
+        for sig in (signal.SIGINT, getattr(signal, "SIGBREAK", signal.SIGTERM)):
+            signal.signal(sig, lambda *_: stop.set())
+        if a.stop_file:  # for a script that drives a run: creating this file ends it cleanly
+            async def watch() -> None:
+                while not Path(a.stop_file).exists():
+                    await asyncio.sleep(0.5)
+                stop.set()
+            watcher = asyncio.get_running_loop().create_task(watch())
+        await app.run(demo=a.demo, clock=datetime.fromisoformat(a.clock) if a.clock else None, data_dir=Path(a.data_dir), n8n_url=a.n8n_url,
+                      stop=stop, audio_out=Path(a.audio_out) if a.audio_out else None)
+        if a.stop_file:
+            watcher.cancel()
+
+    asyncio.run(go())
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="sipclerk")
     sub = ap.add_subparsers(dest="group", required=True)
+    d = sub.add_parser("dialer", help="the outbound dialer and its dashboard, with local stand-ins for the carrier, the people and the sheet")
+    d.add_argument("--data-dir", default=str(ROOT / "scratch" / "dialer"))
+    d.add_argument("--demo", action="store_true", help="short retry delays, so retries happen within one run")
+    d.add_argument("--clock", help="start the campaign clock at this local time, e.g. 2026-12-29T10:00")
+    d.add_argument("--n8n-url", default="http://127.0.0.1:5678/webhook/call-outcome")
+    d.add_argument("--audio-out", help="write the call audio of the whole run to this WAV when the dialer stops")
+    d.add_argument("--stop-file", help=argparse.SUPPRESS)
+    d.set_defaults(fn=cmd_dialer)
     qa_p = sub.add_parser("qa", help="QA scoring of stored calls").add_subparsers(dest="cmd", required=True)
     for name, fn in (("fixtures", cmd_fixtures), ("score", cmd_score)):
         p = qa_p.add_parser(name)

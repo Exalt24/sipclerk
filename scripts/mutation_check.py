@@ -34,9 +34,10 @@ from mutants import MUTANTS as UNIT_BASE, Mutant  # noqa: E402
 from mutants_derived import DERIVED_MUTANTS, PIPELINE_DERIVED, derive  # noqa: E402
 from mutants_found import FOUND_MUTANTS  # noqa: E402
 from mutants_nl import NL_MUTANTS  # noqa: E402
+from mutants_outbound import OUTBOUND_MUTANTS  # noqa: E402
 from mutants_pipeline import PIPELINE_MUTANTS  # noqa: E402
 
-MUTANTS = [*UNIT_BASE, *FOUND_MUTANTS, *DERIVED_MUTANTS, *NL_MUTANTS]
+MUTANTS = [*UNIT_BASE, *FOUND_MUTANTS, *DERIVED_MUTANTS, *NL_MUTANTS, *OUTBOUND_MUTANTS]
 
 
 def apply(m: Mutant, text: str) -> str:

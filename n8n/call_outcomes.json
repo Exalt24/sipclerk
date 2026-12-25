@@ -1,0 +1,163 @@
+{
+  "id": "sipclerkOutcomes",
+  "name": "Dialer call outcomes to follow-ups",
+  "active": true,
+  "settings": { "executionOrder": "v1", "saveDataSuccessExecution": "all", "saveDataErrorExecution": "all" },
+  "nodes": [
+    {
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Call outcome",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 400],
+      "webhookId": "b2000000-0000-4000-8000-000000000001",
+      "parameters": { "httpMethod": "POST", "path": "call-outcome", "options": {} }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "By outcome",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [240, 400],
+      "parameters": {
+        "rules": {
+          "values": [
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c1", "leftValue": "={{ $json.body.disposition }}", "rightValue": "interested", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "interested" },
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c2", "leftValue": "={{ $json.body.disposition }}", "rightValue": "callback", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "callback" },
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c3", "leftValue": "={{ $json.body.disposition }}", "rightValue": "referral", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "referral" },
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c4", "leftValue": "={{ $json.body.disposition }}", "rightValue": "do_not_call", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "do not call" }
+          ]
+        },
+        "options": { "fallbackOutput": "extra", "renameFallbackOutput": "no task" }
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Interested: send quote",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 100],
+      "parameters": {
+        "assignments": { "assignments": [
+          { "id": "s1", "name": "lead_id", "value": "={{ $json.body.lead_id }}", "type": "number" },
+          { "id": "s2", "name": "call_id", "value": "={{ $json.body.call_id }}", "type": "string" },
+          { "id": "s3", "name": "name", "value": "={{ $json.body.name }}", "type": "string" },
+          { "id": "s4", "name": "company", "value": "={{ $json.body.company }}", "type": "string" },
+          { "id": "s5", "name": "kind", "value": "send_quote", "type": "string" },
+          { "id": "s6", "name": "due", "value": "={{ $json.body.when_spoken || 'time to be agreed' }}", "type": "string" },
+          { "id": "s7", "name": "detail", "value": "=Walkthrough {{ $json.body.when_spoken || '(time to be agreed)' }}{{ $json.body.fields.people ? ', ' + $json.body.fields.people + ' people' : '' }}. Confirm by phone and send the quote.", "type": "string" },
+          { "id": "s8", "name": "draft", "value": "=Hi {{ $json.body.name.split(' ')[0] }}, thanks for your time on the phone. This confirms a free walkthrough at {{ $json.body.company }} {{ $json.body.when_spoken || 'at a time we will agree' }}. {{ $json.body.business }}", "type": "string" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Callback: schedule",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 300],
+      "parameters": {
+        "assignments": { "assignments": [
+          { "id": "s1", "name": "lead_id", "value": "={{ $json.body.lead_id }}", "type": "number" },
+          { "id": "s2", "name": "call_id", "value": "={{ $json.body.call_id }}", "type": "string" },
+          { "id": "s3", "name": "name", "value": "={{ $json.body.name }}", "type": "string" },
+          { "id": "s4", "name": "company", "value": "={{ $json.body.company }}", "type": "string" },
+          { "id": "s5", "name": "kind", "value": "call_back", "type": "string" },
+          { "id": "s6", "name": "due", "value": "={{ $json.body.next_attempt }}", "type": "string" },
+          { "id": "s7", "name": "detail", "value": "=Asked to be called back {{ $json.body.next_attempt }}. The dialer calls then.", "type": "string" },
+          { "id": "s8", "name": "draft", "value": "", "type": "string" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Referral: find contact",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 500],
+      "parameters": {
+        "assignments": { "assignments": [
+          { "id": "s1", "name": "lead_id", "value": "={{ $json.body.lead_id }}", "type": "number" },
+          { "id": "s2", "name": "call_id", "value": "={{ $json.body.call_id }}", "type": "string" },
+          { "id": "s3", "name": "name", "value": "={{ $json.body.name }}", "type": "string" },
+          { "id": "s4", "name": "company", "value": "={{ $json.body.company }}", "type": "string" },
+          { "id": "s5", "name": "kind", "value": "call_referral", "type": "string" },
+          { "id": "s6", "name": "due", "value": "next business day", "type": "string" },
+          { "id": "s7", "name": "detail", "value": "=Ask for the person they named: {{ $json.body.fields.referred_to }}.", "type": "string" },
+          { "id": "s8", "name": "draft", "value": "", "type": "string" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Create follow-up task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 180],
+      "retryOnFail": true,
+      "parameters": { "method": "POST", "url": "http://127.0.0.1:8800/api/followups", "sendBody": true, "specifyBody": "json", "jsonBody": "={{ JSON.stringify($json) }}", "options": {} }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Append to FollowUps tab",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 400],
+      "retryOnFail": true,
+      "credentials": { "httpHeaderAuth": { "id": "sipclerkSheetAuth", "name": "Sheet access" } },
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8802/v4/spreadsheets/local-campaign-sheet/values/FollowUps:append?valueInputOption=RAW",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[$json.name, $json.company, $json.kind, $json.due, $json.detail]] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Append to DoNotCall tab",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 700],
+      "retryOnFail": true,
+      "credentials": { "httpHeaderAuth": { "id": "sipclerkSheetAuth", "name": "Sheet access" } },
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8802/v4/spreadsheets/local-campaign-sheet/values/DoNotCall:append?valueInputOption=RAW",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[$json.body.phone, $json.body.name, $json.body.company, $json.body.at]] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "No task: dialer retries or closes",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [520, 900],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Call outcome": { "main": [ [ { "node": "By outcome", "type": "main", "index": 0 } ] ] },
+    "By outcome": { "main": [
+      [ { "node": "Interested: send quote", "type": "main", "index": 0 } ],
+      [ { "node": "Callback: schedule", "type": "main", "index": 0 } ],
+      [ { "node": "Referral: find contact", "type": "main", "index": 0 } ],
+      [ { "node": "Append to DoNotCall tab", "type": "main", "index": 0 } ],
+      [ { "node": "No task: dialer retries or closes", "type": "main", "index": 0 } ]
+    ] },
+    "Interested: send quote": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] },
+    "Callback: schedule": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] },
+    "Referral: find contact": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] }
+  }
+}

@@ -1,0 +1,68 @@
+# A sample outbound campaign for a made-up office cleaning company. Every line the agent can say is here; the branching is in
+# sipclerk/outbound/conversation.py.
+campaign: lakeside-office-cleaning
+business: Lakeside Office Cleaning
+voice: af_heart
+caller_id: "+13125550100"   # 555-01xx numbers are reserved for fiction
+agent_line: "+13125550101"  # the voice agent's own line: the carrier rings it first (RingOut), then the lead
+
+# Numbers this campaign already must not call. They are on the list before any upload, so a lead file that carries one
+# shows it as suppressed and it is never rung.
+do_not_call:
+  - "+13125550118"
+
+calling_hours:
+  timezone: America/Chicago
+  opens: "09:00"
+  closes: "17:00"
+  days: [mon, tue, wed, thu, fri]
+
+max_attempts: 3
+retry_seconds:
+  busy: 600
+  no_answer: 7200
+  voicemail: 14400
+  no_response: 7200
+  hung_up: 7200
+  failed: 600
+
+# `serve --demo` uses these, so that retries happen within one short run. The dashboard says when they are in force.
+demo:
+  max_attempts: 2
+  retry_seconds:
+    busy: 45
+    no_answer: 60
+    voicemail: 75
+    no_response: 60
+    hung_up: 60
+    failed: 30
+
+lines:
+  intro: "Hi {first_name}, this is the automated assistant calling for {business}. We clean small offices in the evening."
+  ask_minute: "Do you have a minute for a few quick questions?"
+  ask_decider: "Are you the person who decides about office cleaning at {company}?"
+  ask_provider: "Do you use a cleaning service today?"
+  ask_size: "About how many people work in your office?"
+  ask_walkthrough: "Would you like a free walkthrough and a written quote?"
+  ask_when: "What day and time suits you for the walkthrough?"
+  ask_callback: "No problem. When is a better time to call you back?"
+  ask_referral: "Who should we speak with about it?"
+  thanks: "Thanks."
+  great: "Great."
+  got_size: "{people} people, got it."
+  not_caught: "Sorry, I did not catch that."
+  still_there: "Are you still there?"
+  close_interested: "Perfect. Someone from {business} will confirm the walkthrough for {when} by phone. Have a good day."
+  close_no_time: "No problem. Someone from {business} will call to agree a time for the walkthrough. Have a good day."
+  close_referral: "Thank you. We will get in touch with them. Have a good day."
+  callback_set: "Sure. We will call you back {when}. Talk to you then."
+  callback_unset: "No problem. We will try you again on another day. Goodbye."
+  not_interested: "No problem at all. Thanks for your time, and have a good day."
+  removed: "Understood. I am taking your number off our list now and we will not call you again. Sorry to bother you."
+  wrong_number: "Sorry about that. I will correct our records. Goodbye."
+  goodbye_quiet: "I will let you go. Have a good day."
+  voicemail_message: "Hi, this is the automated assistant for {business}, calling for {first_name} about evening office cleaning. We will try again another time. Thank you."
+  faq_price: "The price depends on the size of the space, so the walkthrough is free and the quote comes in writing."
+  faq_robot: "I am an automated assistant, not a person."
+  faq_source: "Your number is on the lead list for this campaign. I can take it off if you like."
+  faq_services: "We are an office cleaning company and we clean small offices on weekday evenings."

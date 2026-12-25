@@ -1,6 +1,6 @@
 # What was hard, in full
 
-Every item from the README's What was hard section. The README keeps the five that shaped the design most.
+Every item from the README's What was hard section. The README keeps the three that shaped the design most.
 
 - **A call that outlived the closing time was put through to nobody**. The line asked whether the office was open once, when the call began, so a caller who rang at 4:58 pm and asked for a person at 5:02 pm heard "One moment while I connect you" and a desk phone that nobody answered. The machine now takes the line's clock and asks again when a person is wanted and when the intake ends (`test_a_call_that_is_still_going_when_the_office_closes_is_not_offered_a_person`).
 - **An opening is a wall clock time, not a number of hours**. Monday 09:00 is 16:00 UTC in March and 17:00 UTC in winter, the wall time 02:30 never happens on the night the clocks go forward, and 01:30 happens twice when they go back. `Hours.next_open` turns the opening into UTC with the firm's own rules for that date, takes the first real moment after a skipped hour, and takes the next pass when a caller rings inside the repeated hour (`tests/test_after_hours.py`).

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sipclerk dialer</title>
+<style>
+  :root { --bg:#0f1318; --panel:#171d25; --line:#2a3340; --text:#e8edf3; --dim:#93a1b3; --accent:#5aa9ff; --good:#4cc38a; --warn:#e2b341; --bad:#e5646e; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { display:flex; align-items:center; gap:18px; padding:10px 20px; border-bottom:1px solid var(--line); }
+  h1 { font-size:18px; margin:0; font-weight:600; }
+  h2 { font-size:12px; margin:0 0 8px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); font-weight:600; }
+  .spacer { flex:1; }
+  .clock { color:var(--dim); font-size:13px; text-align:right; }
+  .sim { background:#2b2410; border-bottom:1px solid #5c4a14; color:#f2dc9b; padding:6px 20px; font-size:12.5px; }
+  .sim b { margin-right:8px; }
+  button, .file { background:var(--accent); color:#06121f; border:0; border-radius:6px; padding:8px 14px; font:600 13px "Segoe UI", sans-serif; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  input[type=file] { display:none; }
+  nav { display:flex; gap:4px; padding:8px 20px 0; }
+  nav button { background:transparent; color:var(--dim); border-radius:6px 6px 0 0; border:1px solid transparent; }
+  nav button.on { color:var(--text); border-color:var(--line); border-bottom-color:var(--bg); background:var(--panel); }
+  main { padding:12px 20px 20px; }
+  .tab { display:none; } .tab.on { display:grid; gap:12px; }
+  #tab-live { grid-template-columns: 1.05fr 1.45fr .9fr; }
+  #tab-crm { grid-template-columns: 1.6fr 1fr; }
+  #tab-integrations { grid-template-columns: 1fr 1fr; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px 14px; min-width:0; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--dim); font-weight:600; font-size:11.5px; text-transform:uppercase; padding:4px 6px; border-bottom:1px solid var(--line); }
+  td { padding:4px 6px; border-bottom:1px solid #202834; vertical-align:top; }
+  .pill { display:inline-block; border-radius:10px; padding:1px 9px; font-size:12px; background:#263141; white-space:nowrap; }
+  .interested, .referral, .delivered, .connected { background:#153a2a; color:var(--good); }
+  .callback, .retry, .voicemail, .no_answer, .busy, .ringing, .hung_up, .no_response, .pending { background:#3a3014; color:var(--warn); }
+  .do_not_call, .wrong_number, .exhausted, .failed, .not_interested, .dead { background:#3d1c22; color:var(--bad); }
+  .calling { background:#163152; color:var(--accent); }
+  #transcript { height:520px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding-right:4px; }
+  .bubble { max-width:86%; padding:7px 11px; border-radius:10px; font-size:14.5px; }
+  .AGENT { background:#1d3552; align-self:flex-start; }
+  .PROSPECT { background:#2b323d; align-self:flex-end; }
+  .who { font-size:10.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; }
+  .callhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .callhead .name { font-size:17px; font-weight:600; }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .tile { background:#1d2430; border-radius:6px; padding:7px; text-align:center; }
+  .tile b { display:block; font-size:21px; } .tile span { color:var(--dim); font-size:11.5px; }
+  .muted { color:var(--dim); } .small { font-size:12px; }
+  .scroll { max-height:580px; overflow:auto; }
+  .mono { font:12px/1.5 Consolas, monospace; white-space:pre-wrap; word-break:break-all; }
+  .event { padding:5px 0; border-bottom:1px solid #202834; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Outbound dialer</h1>
+  <label class="file" for="file">Upload lead list</label><input id="file" type="file" accept=".csv,text/csv">
+  <button id="start">Start campaign</button>
+  <button id="pause" class="ghost">Pause</button>
+  <span id="state" class="pill">idle</span>
+  <span class="spacer"></span>
+  <div class="clock"><div id="clock"></div><div id="rules" class="small"></div></div>
+</header>
+<div class="sim" id="sim"></div>
+<nav>
+  <button data-tab="live" class="on">Live calls</button>
+  <button data-tab="crm">Leads and follow-ups</button>
+  <button data-tab="sheet">Google Sheet</button>
+  <button data-tab="integrations">Integrations</button>
+</nav>
+<main>
+  <section class="tab on" id="tab-live">
+    <div class="panel"><h2>Lead list</h2><div id="upload" class="small"></div><div class="scroll"><table id="queue"></table></div></div>
+    <div class="panel"><h2>Live call</h2><div id="callhead" class="callhead"></div><div id="transcript"></div></div>
+    <div class="panel"><h2>Totals</h2><div class="tiles" id="tiles"></div><h2 style="margin-top:14px">Finished calls</h2><div class="scroll" style="max-height:330px"><table id="history"></table></div></div>
+  </section>
+  <section class="tab" id="tab-crm">
+    <div class="panel"><h2>CRM: leads</h2><table id="leads"></table></div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="panel"><h2>Follow-ups filed by n8n</h2><div id="followups"></div></div>
+      <div class="panel"><h2>Do-not-call list</h2><table id="dnc"></table></div>
+    </div>
+  </section>
+  <section class="tab" id="tab-sheet"><div class="panel" id="sheet"></div></section>
+  <section class="tab" id="tab-integrations">
+    <div class="panel"><h2>Carrier requests (RingCentral stand-in)</h2><div class="scroll mono" id="carrier" style="max-height:250px"></div>
+      <h2 style="margin-top:12px">SIP messages sent and received by the carrier stand-in</h2><div class="scroll mono" id="sip" style="max-height:290px"></div></div>
+    <div class="panel"><h2>Call outcomes sent to n8n</h2><table id="deliveries"></table>
+      <h2 style="margin-top:12px">Google Sheet requests</h2><div class="scroll mono" id="sheetlog" style="max-height:170px"></div>
+      <h2 style="margin-top:12px">Language model requests (Groq)</h2><div class="scroll mono" id="model" style="max-height:170px"></div></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+// every value from a lead list or a transcript goes in as text, never as markup
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  for (const k of kids) if (k !== null && k !== undefined) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+  return n;
+}
+const pill = s => el('span', { class: 'pill ' + s }, String(s).replace(/_/g, ' '));
+function table(node, head, rows, empty) {
+  node.replaceChildren(el('tr', {}, ...head.map(h => el('th', {}, h))), ...rows.map(r => el('tr', {}, ...r.map(c => el('td', {}, c)))));
+  if (!rows.length) node.append(el('tr', {}, el('td', { colspan: head.length, class: 'muted' }, empty)));
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+});
+$('file').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = await fetch('/api/upload', { method: 'POST', headers: { 'content-type': 'text/csv' }, body: await f.text() });
+  const body = await r.json();
+  if (body.error) alert(body.error);
+  e.target.value = '';
+  poll();
+};
+$('start').onclick = () => fetch('/api/start', { method: 'POST' }).then(poll);
+$('pause').onclick = () => fetch('/api/pause', { method: 'POST' }).then(poll);
+
+let lastLines = '';
+function render(s) {
+  $('title').textContent = s.business + ': outbound dialer';
+  $('clock').textContent = (s.clock_set ? 'Campaign clock (set for this run): ' : '') + s.clock;
+  $('rules').textContent = `Calls ${s.rules.hours}. Up to ${s.rules.max_attempts} attempts.` + (s.rules.demo_delays ?
+    ` Short retry delays for this run: busy ${s.rules.retry_s.busy} s, no answer ${s.rules.retry_s.no_answer} s.` : '');
+  $('sim').replaceChildren(el('b', {}, 'SIMULATED'), s.simulated.join(' '));
+  const st = s.status.state + (s.status.wake ? ': next call ' + s.status.wake : '');
+  $('state').textContent = st; $('state').className = 'pill ' + (s.status.state === 'calling' ? 'calling' : s.status.state === 'finished' ? 'connected' : '');
+
+  if (s.upload) $('upload').replaceChildren(
+    el('div', {}, `${s.upload.added} leads ready, ${s.upload.suppressed} on the do-not-call list, ${s.upload.rejected.length} rows refused`),
+    ...s.upload.rejected.map(x => el('div', { class: 'muted' }, `row ${x.row}, ${x.name}: ${x.reason}`)));
+  table($('queue'), ['Lead', 'Status', 'Next try'], s.leads.map(l => [el('div', {}, l.name, el('div', { class: 'muted small' }, l.phone)), pill(l.status), l.next]),
+    'Upload a list to begin');
+
+  const c = s.current;
+  const done = s.calls[s.calls.length - 1];
+  const shown = c || done;
+  if (shown) {
+    $('callhead').replaceChildren(
+      el('div', {}, el('div', { class: 'name' }, `${shown.name}, ${shown.company}`), el('div', { class: 'muted small' }, c ? `${c.phone}, attempt ${c.attempt}` : 'last call, attempt ' + shown.attempt)),
+      pill(c ? c.stage : shown.disposition));
+  } else $('callhead').replaceChildren(el('div', { class: 'muted' }, 'No call yet'));
+  const lines = shown ? shown.transcript : [];
+  const key = (shown ? shown.name + shown.attempt + (c ? 'live' : 'done') : '') + lines.length;
+  if (key !== lastLines) {
+    lastLines = key;
+    $('transcript').replaceChildren(...lines.map(t => el('div', { class: 'bubble ' + t.speaker },
+      el('div', { class: 'who' }, t.speaker === 'AGENT' ? 'Voice agent' : 'Person called (simulated)'), t.text)));
+    if (!c && done && done.summary) $('transcript').append(el('div', { class: 'muted small' }, 'CRM note: ' + done.summary));
+    $('transcript').scrollTop = $('transcript').scrollHeight;
+  }
+
+  const t = s.totals;
+  $('tiles').replaceChildren(...[['leads', t.leads], ['calls made', t.calls], ['conversations', t.conversations], ['interested', t.interested],
+    ['callbacks', t.callback], ['to retry', t.retry], ['not interested', t.not_interested], ['do not call', t.do_not_call], ['gave up', t.exhausted]]
+    .map(([k, v]) => el('div', { class: 'tile' }, el('b', {}, v || 0), el('span', {}, k))));
+  table($('history'), ['Lead', 'Try', 'Outcome'], s.calls.slice().reverse().map(x => [x.name, x.attempt, pill(x.disposition)]), 'No finished calls');
+
+  table($('leads'), ['Name', 'Company', 'Phone', 'Status', 'Tries', 'Next try', 'Note'],
+    s.leads.map(l => [l.name, l.company, l.phone, pill(l.status), l.attempts, l.next, l.note]), 'No leads');
+  $('followups').replaceChildren(...(s.followups.length ? s.followups.map(f => el('div', { class: 'event' },
+    pill(f.kind.startsWith('call') ? 'callback' : 'interested'), ' ', el('b', {}, `${f.name}, ${f.company}`),
+    el('div', {}, f.detail), f.draft ? el('div', { class: 'muted' }, 'Draft, not sent: ' + f.draft) : null))
+    : [el('div', { class: 'muted' }, 'None yet')]));
+  table($('dnc'), ['Number', 'Why'], s.dnc.map(d => [d.phone, d.reason]), 'Empty');
+
+  const tabs = Object.entries(s.sheet);
+  $('sheet').replaceChildren(el('div', { class: 'muted small' }, 'Local stand-in for Google Sheets. Rows arrive as they would in a real sheet.'),
+    ...(tabs.length ? tabs.flatMap(([name, rows]) => {
+      const tb = el('table', {});
+      table(tb, rows[0] || [''], rows.slice(1), 'empty');
+      return [el('h2', { style: 'margin-top:14px' }, 'Tab: ' + name), tb];
+    }) : [el('div', { class: 'muted' }, 'No rows yet')]));
+
+  const logRows = (node, rows, f, empty) => { node.textContent = rows.length ? rows.map(f).join('\n') : empty; node.scrollTop = node.scrollHeight; };
+  logRows($('carrier'), s.carrier_log, r => `${r.at}  ${r.method.padEnd(6)} ${r.path}  ${r.status}`, 'none yet');
+  logRows($('sip'), s.sip_log, r => `${r.at}  ${r.direction === 'out' ? '->' : '<-'} ${r.line}`, 'none yet');
+  logRows($('sheetlog'), s.sheet_log, r => `${r.at}  ${r.method.padEnd(5)} ${r.path}  ${r.status}`, 'none yet');
+  logRows($('model'), s.model_log, r => `${r.at}  ${r.job.padEnd(8)} ${r.status}  ${r.ms} ms  ${r.answer}`, 'none yet');
+  table($('deliveries'), ['Call', 'Status', 'Tries', 'n8n answered'], s.deliveries.map(d => [d.key, pill(d.status), d.attempts, d.last.slice(0, 60)]), 'Nothing sent yet');
+}
+async function poll() {
+  try { render(await (await fetch('/api/state')).json()); } catch (e) { $('state').textContent = 'the dialer is not running'; }
+}
+poll();
+setInterval(poll, 700);
+</script>
+</body>
+</html>

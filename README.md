@@ -63,10 +63,21 @@ First audio after the caller stops talking arrived in 619 ms (median) and 1611 m
 - **A call that outlived the closing time was put through to nobody**. The line asked whether the office was open once, when the call began, so a caller who rang at 4:58 pm and asked for a person at 5:02 pm heard "One moment while I connect you" and a desk phone that nobody answered. The machine now takes the line's clock and asks again when a person is wanted and when the intake ends (`test_a_call_that_is_still_going_when_the_office_closes_is_not_offered_a_person`).
 - **An opening is a wall clock time, not a number of hours**. Monday 09:00 is 16:00 UTC in March and 17:00 UTC in winter, the wall time 02:30 never happens on the night the clocks go forward, and 01:30 happens twice when they go back. `Hours.next_open` turns the opening into UTC with the firm's own rules for that date, takes the first real moment after a skipped hour, and takes the next pass when a caller rings inside the repeated hour (`tests/test_after_hours.py`).
 - **Speech after silence vanished**. Pipecat's streaming resampler swallowed speech that followed a long stretch of digital silence. A caller who waited out the greeting went unheard. Found by replaying a clip after 12 seconds of zeros. Fixed with a stateful upsampler that costs 2 ms (`test_stream_upsampler_*`).
-- **A failed write killed the hang-up**. A record with no qualification (a caller who went silent) crashed the delivery builder inside the hang-up path. That left calls that never ended. A property test now delivers every record a random call can make. A failing write is logged and the call still ends.
-- **An offset typed into the file is not a clock**. The hours used a fixed UTC offset. Once the clocks went back, the last open hour read as closed and the hour before opening as open. The firms now name a time zone. A table checks both of them against it for two years, minute by minute around each clock change.
 
-Six more (a pause is not the end of a turn, the model behind fences, the guard on ordinary calls, features tested and never run, a transfer that outlived its call, a call that left no trace) are in [`docs/hard-parts.md`](docs/hard-parts.md).
+Eight more (a hang-up that never ended, a fixed clock offset, a pause inside a turn, the model behind fences, the guard on ordinary calls, features tested and never run, a transfer that outlived its call, a call with no trace) are in [`docs/hard-parts.md`](docs/hard-parts.md).
+
+## Outbound dialer
+
+A local dashboard takes a lead list, and a voice agent calls each lead, qualifies it, records the outcome and hands it to an n8n workflow that files the follow-up.
+
+**What is simulated:** the phone carrier (a stand-in for RingCentral's RingOut API, written from its documentation), the people called (scripted replies, synthetic voices, invented 555-01xx numbers) and the Google Sheet. The SIP and RTP calls, speech on the CPU, the dialer rules and n8n are real. With `GROQ_API_KEY` set, a hosted model also reads unclear replies and writes the CRM note.
+
+```
+python scripts/n8n_local.py                                  # terminal 1
+python -m sipclerk dialer --demo --clock 2026-12-29T10:00    # terminal 2, then http://127.0.0.1:8800
+```
+
+Upload [`campaigns/sample_leads.csv`](campaigns/sample_leads.csv) and press Start. `node demo/record_dialer.cjs` records a full run.
 
 ## Run it
 
