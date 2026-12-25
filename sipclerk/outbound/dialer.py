@@ -15,7 +15,7 @@ import httpx
 from sipclerk.outbound import conversation as cv
 from sipclerk.outbound import leads as leadfile
 from sipclerk.outbound.crm import Crm
-from sipclerk.outbound.policy import Lead, decide, next_wake, pick_next, started, why_not
+from sipclerk.outbound.policy import Lead, decide, lead_zones, next_wake, pick_next, started, why_not
 from sipclerk.outbound.ringcentral import CarrierError, RingCentral
 from sipclerk.outbound.settings import Campaign
 from sipclerk.outbound.when import spoken
@@ -75,10 +75,12 @@ class Dialer:
         self.events.append({"at": time.time(), "kind": kind, "text": text})
         log.info("event: %s", kind)  # the words carry names and numbers, so they stay in the dashboard and out of the log
 
-    def local(self, at: datetime | None) -> str:
+    def local(self, at: datetime | None, zone=None) -> str:
+        """In words, on the campaign's clock unless `zone` says whose."""
         if at is None:
             return ""
-        return spoken(at.astimezone(self.policy.zone), self.clock.now().astimezone(self.policy.zone))
+        zone = zone or self.policy.zone
+        return spoken(at.astimezone(zone), self.clock.now().astimezone(zone))
 
     async def sync_sheet(self, lead_id: int) -> None:
         if self.sheet is None:
@@ -93,10 +95,13 @@ class Dialer:
     async def upload(self, text: str) -> dict:
         result = leadfile.parse_csv(text, dnc=self.crm.dnc(), known=self.crm.phones())
         ids = self.crm.add_upload(result, self.clock.now())
+        for phone in result.withdrawn:  # already on the list, so refusing the row alone would leave it to be called
+            self.crm.add_dnc(phone, "consent is no in an uploaded list", self.clock.now())
+        ids_withdrawn = [x.id for x in self.crm.leads() if x.phone in result.withdrawn]
         suppressed = sum(x.suppressed for x in result.accepted)
         self.last_upload = {"added": len(ids) - suppressed, "suppressed": suppressed, "rejected": result.rejected}
         self.event("upload", f"{len(ids)} leads added, {suppressed} of them on the do-not-call list, {len(result.rejected)} rows refused")
-        for lead_id in ids:
+        for lead_id in ids + ids_withdrawn:
             await self.sync_sheet(lead_id)
         return self.last_upload
 
@@ -139,7 +144,7 @@ class Dialer:
         self.state = "calling"
         call_id = secrets.token_hex(6)
         self.crm.start_call(call_id, lead, now)
-        conv = cv.Conversation(self.campaign.script, lead.name, lead.company, now.astimezone(self.policy.zone))
+        conv = cv.Conversation(self.campaign.script, lead.name, lead.company, now.astimezone(lead_zones(self.policy, lead)[0]))  # "at ten" is their ten
         self.current = {"call_id": call_id, "lead_id": lead.id, "name": lead.name, "company": lead.company, "phone": lead.phone,
                         "attempt": lead.attempts, "stage": "preparing", "transcript": [], "started": time.time(), "ringout": None}
         await self.sync_sheet(lead.id)
@@ -220,7 +225,8 @@ class Dialer:
             disposition = "do_not_call"
         callback_at = outcome.callback_at.astimezone(timezone.utc) if outcome.callback_at else None
         decision = decide(self.policy, lead, disposition, now, asked_not_to_call=asked, callback_at=callback_at)
-        when = self.local(decision.next_attempt_at) if disposition == "callback" else self.local(outcome.walkthrough_at)
+        theirs = lead_zones(self.policy, lead)[0]
+        when = self.local(decision.next_attempt_at if disposition == "callback" else outcome.walkthrough_at, theirs)
         facts = {"name": lead.name, "company": lead.company, "result": disposition, "answers": outcome.fields,
                  "time_asked_for": when, "attempt": lead.attempts}
         note = None

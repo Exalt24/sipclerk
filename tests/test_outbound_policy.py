@@ -6,6 +6,7 @@ attempt, a number suppressed while a retry waits, a retry falling after closing 
 from __future__ import annotations
 
 import random
+import sqlite3
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
@@ -175,6 +176,59 @@ def test_the_demo_delays_are_read_from_the_campaign_file_and_the_normal_ones_are
     assert normal.policy.delay("busy") > demo.policy.delay("busy")
     assert demo.demo_delays and not normal.demo_delays
     assert demo.policy.opens == normal.policy.opens
+
+
+def test_the_calling_window_is_read_in_the_leads_own_zone():
+    early = datetime(2026, 12, 29, 15, 30, tzinfo=UTC)  # 09:30 in Chicago, 07:30 in Los Angeles
+    late = datetime(2026, 12, 29, 22, 30, tzinfo=UTC)  # 16:30 in Chicago, 17:30 in New York
+    los_angeles, new_york = lead(phone="+14155550111"), lead(phone="+12125550111")
+    assert why_not(POLICY, los_angeles, set(), early) == "outside calling hours"
+    assert why_not(POLICY, new_york, set(), late) == "outside calling hours"
+    assert why_not(POLICY, new_york, set(), datetime(2026, 12, 29, 14, 30, tzinfo=UTC)) is None  # 09:30 in New York
+    assert next_wake(POLICY, [los_angeles], set(), early) == datetime(2026, 12, 29, 17, 0, tzinfo=UTC)
+    d = decide(POLICY, replace(los_angeles, attempts=1), "busy", early)
+    assert d.next_attempt_at == datetime(2026, 12, 29, 17, 0, tzinfo=UTC)
+
+
+def test_a_zone_column_outranks_the_area_code_and_is_kept_in_the_crm(tmp_path):
+    early = datetime(2026, 12, 29, 15, 30, tzinfo=UTC)
+    up = leadfile.parse_csv("name,company,phone,Time Zone\nA,C,3125550111,america/los_angeles\nB,C,3125550112,\n"
+                            "D,C,3125550113,EST\nE,C,3125550114,Pacific\n", dnc=set(), known=set())
+    assert [r["reason"] for r in up.rejected] == ["unknown time zone", "unknown time zone"]
+    crm = Crm(tmp_path / "c.sqlite")
+    crm.add_upload(up, early)
+    assert [x.tz for x in crm.leads()] == ["America/Los_Angeles", ""]
+    assert [why_not(POLICY, x, set(), early) for x in crm.leads()] == ["outside calling hours", None]
+
+
+def test_a_split_area_code_is_dialled_only_when_every_zone_it_covers_is_open():
+    alaska = lead(phone="+19075550111")  # 907 covers Anchorage (UTC-9 in winter) and Adak (UTC-10)
+    assert why_not(POLICY, alaska, set(), datetime(2026, 12, 29, 18, 30, tzinfo=UTC)) == "outside calling hours"
+    assert why_not(POLICY, alaska, set(), datetime(2026, 12, 29, 19, 0, tzinfo=UTC)) is None
+    one_hour = Policy(closes=POLICY.opens.replace(hour=10))  # the two zones share no minute of it
+    assert next_wake(one_hour, [alaska], set(), TUESDAY_10) is None
+
+
+def test_a_database_from_an_earlier_run_gains_the_zone_column(tmp_path):
+    old = sqlite3.connect(tmp_path / "c.sqlite")
+    old.execute("CREATE TABLE leads (id INTEGER PRIMARY KEY, name TEXT NOT NULL, company TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, "
+                "status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at TEXT, last_outcome TEXT NOT NULL DEFAULT '', "
+                "note TEXT NOT NULL DEFAULT '', sheet_row INTEGER, updated_at TEXT NOT NULL)")
+    old.commit()
+    old.close()
+    crm = Crm(tmp_path / "c.sqlite")
+    crm.add_upload(leadfile.parse_csv("name,company,phone,tz\nA,C,3125550111,US/Pacific\n", dnc=set(), known=set()), TUESDAY_10)
+    assert crm.lead(1).tz == "US/Pacific"
+
+
+def test_a_row_without_consent_is_refused_with_the_reason():
+    text = ("name,company,phone,Consent\nA,C,3125550111,yes\nB,C,3125550112,no\nD,C,3125550113, NO \nE,C,3125550114,\n"
+            "F,C,3125550115,yes\nF2,C,312-555-0115,no\n")
+    up = leadfile.parse_csv(text, dnc=set(), known=set())
+    assert [x.name for x in up.accepted] == ["A"]
+    assert [(r["name"], r["reason"]) for r in up.rejected] == [
+        ("B", "consent is no"), ("D", "consent is no"), ("E", "consent is not yes"),
+        ("F", "another row for this number says no consent"), ("F2", "consent is no")]
 
 
 @pytest.mark.parametrize("seed", range(300))

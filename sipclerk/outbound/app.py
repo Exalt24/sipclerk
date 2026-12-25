@@ -93,7 +93,7 @@ async def run(*, demo: bool = False, clock: datetime | None = None, data_dir: Pa
     webhook_secret = os.environ.get("SIPCLERK_WEBHOOK_SECRET") or secrets.token_hex(16)
     outbox = Outbox(data_dir / "outbox.jsonl", {"n8n": Target("n8n", n8n_url, webhook_secret)},
                     keys=lambda name: hashlib.sha256(master + name.encode()).digest())
-    dialer = Dialer(campaign=campaign, crm=crm, carrier=ringcentral, agent=agent, clock=Clock(clock), sheet=LeadSheet(sheets, crm),
+    dialer = Dialer(campaign=campaign, crm=crm, carrier=ringcentral, agent=agent, clock=Clock(clock), sheet=LeadSheet(sheets),
                     outbox=outbox, groq=groq)
 
     def sip_log() -> list[dict]:

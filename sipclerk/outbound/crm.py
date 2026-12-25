@@ -13,7 +13,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS leads (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, company TEXT NOT NULL, phone TEXT NOT NULL UNIQUE,
   status TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at TEXT, last_outcome TEXT NOT NULL DEFAULT '',
-  note TEXT NOT NULL DEFAULT '', sheet_row INTEGER, updated_at TEXT NOT NULL);
+  note TEXT NOT NULL DEFAULT '', tz TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS calls (
   id TEXT PRIMARY KEY, lead_id INTEGER NOT NULL, attempt INTEGER NOT NULL, started_at TEXT NOT NULL, ended_at TEXT,
   disposition TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT '', duration_s REAL, ringout_id TEXT NOT NULL DEFAULT '',
@@ -31,7 +31,8 @@ def _iso(at: datetime | None) -> str | None:
 
 def _lead(row: sqlite3.Row) -> Lead:
     due = datetime.fromisoformat(row["next_attempt_at"]) if row["next_attempt_at"] else None
-    return Lead(row["id"], row["name"], row["company"], row["phone"], row["status"], row["attempts"], due, row["last_outcome"], row["note"])
+    return Lead(row["id"], row["name"], row["company"], row["phone"], row["status"], row["attempts"], due, row["last_outcome"], row["note"],
+                row["tz"])
 
 
 class Crm:
@@ -41,6 +42,8 @@ class Crm:
         self.db = sqlite3.connect(str(path))
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        if "tz" not in {r["name"] for r in self.db.execute("PRAGMA table_info(leads)")}:  # a database from an earlier run
+            self.db.execute("ALTER TABLE leads ADD COLUMN tz TEXT NOT NULL DEFAULT ''")
         self.db.execute("UPDATE leads SET status='retry' WHERE status='calling'")  # a run that died mid call: the attempt stays counted
         self.db.commit()
 
@@ -54,8 +57,8 @@ class Crm:
         with self.db:
             for x in upload.accepted:
                 status, note = ("do_not_call", "on the do-not-call list at upload") if x.suppressed else ("new", "")
-                cur = self.db.execute("INSERT INTO leads (name, company, phone, status, note, updated_at) VALUES (?,?,?,?,?,?)",
-                                      (x.name, x.company, x.phone, status, note, _iso(now)))
+                cur = self.db.execute("INSERT INTO leads (name, company, phone, status, note, tz, updated_at) VALUES (?,?,?,?,?,?,?)",
+                                      (x.name, x.company, x.phone, status, note, x.tz, _iso(now)))
                 ids.append(cur.lastrowid)
         return ids
 
@@ -77,13 +80,6 @@ class Crm:
         with self.db:
             self.db.execute("UPDATE leads SET status=?, attempts=?, next_attempt_at=?, last_outcome=?, note=?, updated_at=? WHERE id=?",
                             (decision.status, decision.attempts, _iso(decision.next_attempt_at), disposition, decision.why, _iso(now), lead_id))
-
-    def sheet_row(self, lead_id: int) -> int | None:
-        return self.db.execute("SELECT sheet_row FROM leads WHERE id=?", (lead_id,)).fetchone()[0]
-
-    def set_sheet_row(self, lead_id: int, row: int) -> None:
-        with self.db:
-            self.db.execute("UPDATE leads SET sheet_row=? WHERE id=?", (row, lead_id))
 
     # ---- do not call
 

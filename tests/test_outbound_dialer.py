@@ -164,6 +164,24 @@ async def test_a_busy_line_is_retried_until_the_attempts_run_out(tmp_path):
     assert (dialer.crm.lead(1).status, dialer.crm.lead(1).attempts) == ("exhausted", 3)
 
 
+async def test_a_callback_time_is_the_leads_own_clock(tmp_path):
+    sent: list = []
+    dialer, _ = make(tmp_path, words={"Maria Lopez": ["Hello?", "Can you call me back tomorrow at 10?"]}, sent=sent)
+    await dialer.upload("name,company,phone\nMaria Lopez,Harbor Dental,2125550111\n")  # New York, an hour ahead of the campaign
+    await run_all(dialer)
+    assert dialer.crm.lead(1).next_attempt_at == datetime(2026, 12, 30, 15, 0, tzinfo=UTC)
+    assert sent[0][2]["when_spoken"] == "tomorrow at 10 AM"
+
+
+async def test_a_later_list_that_says_no_consent_stops_a_lead_already_on_it(tmp_path):
+    dialer, carrier = make(tmp_path)
+    await dialer.upload(CSV)
+    result = await dialer.upload("name,company,phone,consent\nMaria Lopez,Harbor Dental,3125550111,no\n")
+    assert result["rejected"][0]["reason"] == "consent is no"
+    await run_all(dialer)
+    assert carrier.dialled == ["+13125550112"] and dialer.crm.lead(1).status == "do_not_call"
+
+
 async def test_a_paused_campaign_places_no_call(tmp_path):
     dialer, carrier = make(tmp_path)
     await dialer.upload(CSV)

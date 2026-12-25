@@ -1,4 +1,5 @@
-"""The sheet adapter: the lead table kept as rows of a Google Sheet, through the Sheets API v4 `values.append` and `values.update` calls.
+"""The sheet adapter: the lead table kept as rows of a Google Sheet, through the Sheets API v4 `values.get`, `values.append` and `values.update`
+calls.
 
 Values are written with `valueInputOption=RAW`, so a lead named `=HYPERLINK(...)` is stored as that text and never runs as a formula. Tested
 against the stand-in in `standin/sheets.py`; it has not been run against a live Google account (that needs an OAuth token, which `token` supplies).
@@ -6,12 +7,13 @@ against the stand-in in `standin/sheets.py`; it has not been run against a live 
 from __future__ import annotations
 
 import asyncio
-import re
 import time
 from collections import deque
 from urllib.parse import quote
 
 import httpx
+
+from sipclerk.outbound.leads import normalise_phone
 
 LEAD_HEADER = ["Name", "Company", "Phone", "Status", "Attempts", "Last outcome", "Next attempt", "Note", "Updated"]
 
@@ -31,10 +33,10 @@ class GoogleSheets:
     async def close(self) -> None:
         await self.http.aclose()
 
-    async def _send(self, method: str, a1: str, suffix: str, values: list[list], params: dict) -> dict:
+    async def _send(self, method: str, a1: str, suffix: str, values: list[list] | None, params: dict) -> dict:
         path = f"/v4/spreadsheets/{self.id}/values/{quote(a1, safe='!:')}{suffix}"
         for attempt in range(1, 4):
-            r = await self.http.request(method, path, params=params, json={"values": values},
+            r = await self.http.request(method, path, params=params, json=None if values is None else {"values": values},
                                         headers={"authorization": f"Bearer {self.token()}"})
             self.log.append({"at": time.time(), "method": method, "path": path, "status": r.status_code})
             if r.status_code < 300:
@@ -43,6 +45,10 @@ class GoogleSheets:
                 break
             await self.sleep(2 ** attempt)
         raise SheetsError(f"{method} {a1}: HTTP {r.status_code}")
+
+    async def read(self, tab: str) -> list[list]:
+        """Every row of `tab` as it stands now. The API leaves `values` out for an empty one."""
+        return (await self._send("GET", tab, "", None, {})).get("values", [])
 
     async def append(self, tab: str, rows: list[list]) -> str:
         """Append after the table on `tab`. Returns the range written, such as `Leads!A5:I5`."""
@@ -53,29 +59,22 @@ class GoogleSheets:
         await self._send("PUT", a1, "", rows, {"valueInputOption": "RAW"})
 
 
-def row_of(updated_range: str) -> int:
-    m = re.search(r"![A-Z]+(\d+)", updated_range)
-    if not m:
-        raise SheetsError(f"no row in {updated_range!r}")
-    return int(m.group(1))
-
-
 class LeadSheet:
-    """One row per lead. The row number is remembered in the CRM, so a later change rewrites the same row."""
+    """One row per lead, found by its phone number (column C) just before each write. People sort and edit a sheet, so a row number
+    remembered from an earlier write can hold another lead by now. The header is written only into an empty tab, for the same reason."""
 
-    def __init__(self, sheets: GoogleSheets, crm, tab: str = "Leads"):
-        self.sheets, self.crm, self.tab = sheets, crm, tab
+    def __init__(self, sheets: GoogleSheets, tab: str = "Leads"):
+        self.sheets, self.tab = sheets, tab
         self._lock = asyncio.Lock()
-        self._header_written = False
 
     async def sync(self, lead, next_attempt: str, updated: str) -> None:
         values = [lead.name, lead.company, lead.phone, lead.status, lead.attempts, lead.last_outcome, next_attempt, lead.note, updated]
         async with self._lock:
-            if not self._header_written:
+            rows = await self.sheets.read(self.tab)
+            if not rows:
                 await self.sheets.update(f"{self.tab}!A1:I1", [LEAD_HEADER])
-                self._header_written = True
-            row = self.crm.sheet_row(lead.id)
+            row = next((n for n, r in enumerate(rows, start=1) if len(r) > 2 and normalise_phone(str(r[2])) == lead.phone), None)
             if row is None:
-                self.crm.set_sheet_row(lead.id, row_of(await self.sheets.append(self.tab, [values])))
+                await self.sheets.append(self.tab, [values])
             else:
                 await self.sheets.update(f"{self.tab}!A{row}:I{row}", [values])

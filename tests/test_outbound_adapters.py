@@ -11,7 +11,7 @@ from aiohttp.test_utils import TestServer
 from sipclerk import audio
 from sipclerk.outbound import settings
 from sipclerk.outbound.ringcentral import CarrierError, RingCentral
-from sipclerk.outbound.sheets import GoogleSheets, LeadSheet, row_of
+from sipclerk.outbound.sheets import GoogleSheets, LeadSheet
 from sipclerk.outbound.standin.carrier import CarrierStandIn, RingOut, SipSwitch
 from sipclerk.outbound.standin.sheets import STANDIN_WORD, SheetsStandIn
 from sipclerk.sip.phone import StaffEndpoint, goertzel_power, tone
@@ -116,27 +116,38 @@ async def sheet():
 async def test_a_lead_gets_one_row_that_later_changes_rewrite():
     standin, server, sheets = await sheet()
 
-    class Rows:
-        rows: dict = {}
-
-        def sheet_row(self, i):
-            return self.rows.get(i)
-
-        def set_sheet_row(self, i, r):
-            self.rows[i] = r
-
     class L:
         def __init__(self, i, status, name):
-            self.id, self.status, self.name, self.company, self.phone = i, status, name, "Co", "+13125550111"
+            self.id, self.status, self.name, self.company, self.phone = i, status, name, "Co", f"+1312555011{i}"
             self.attempts, self.last_outcome, self.note = 0, "", ""
 
-    book = LeadSheet(sheets, Rows())
+    book = LeadSheet(sheets)
     await book.sync(L(1, "new", "=HYPERLINK(\"x\")"), "", "t")
     await book.sync(L(2, "new", "B"), "", "t")
     await book.sync(L(1, "interested", "=HYPERLINK(\"x\")"), "", "t")
     rows = standin.tabs["Leads"]
     assert [r[0] for r in rows] == ["Name", "=HYPERLINK(\"x\")", "B"] and rows[1][3] == "interested" and rows[2][3] == "new"
-    assert [x["method"] for x in sheets.log] == ["PUT", "POST", "POST", "PUT"]  # header once, two appends, one rewrite
+    assert [x["method"] for x in sheets.log] == ["GET", "PUT", "POST", "GET", "POST", "GET", "PUT"]  # a read before every write; header once
+    await sheets.close()
+    await server.close()
+
+
+async def test_a_sorted_sheet_keeps_each_leads_update_on_its_own_row():
+    standin, server, sheets = await sheet()
+
+    class L:
+        def __init__(self, i, status, name, phone):
+            self.id, self.status, self.name, self.company, self.phone = i, status, name, "Co", phone
+            self.attempts, self.last_outcome, self.note = 0, "", ""
+
+    book = LeadSheet(sheets)
+    await book.sync(L(1, "new", "Maria", "+13125550111"), "", "t")
+    await book.sync(L(2, "new", "Devon", "+13125550112"), "", "t")
+    rows = standin.tabs["Leads"]
+    rows[1:] = sorted(rows[1:])  # someone sorts by name: Devon now sits where Maria was
+    await book.sync(L(1, "interested", "Maria", "+13125550111"), "", "t")
+    assert [(r[0], r[2], r[3]) for r in standin.tabs["Leads"][1:]] == [("Devon", "+13125550112", "new"),
+                                                                      ("Maria", "+13125550111", "interested")]
     await sheets.close()
     await server.close()
 
@@ -156,7 +167,7 @@ async def test_values_are_written_raw_so_a_name_is_never_a_formula():
     server = TestServer(app, host="127.0.0.1")
     await server.start_server()
     sheets = GoogleSheets(str(server.make_url("")), standin.id, lambda: "tok")
-    assert row_of(await sheets.append("Leads", [["=1+1"]])) == 1
+    assert await sheets.append("Leads", [["=1+1"]]) == "Leads!A1:A1"
     await sheets.update("Leads!A1:A1", [["=2+2"]])
     assert asked == ["RAW", "RAW"]
     await sheets.close()

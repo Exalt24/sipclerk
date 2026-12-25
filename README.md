@@ -81,6 +81,13 @@ python -m sipclerk dialer --demo --clock 2026-12-29T10:00    # terminal 2, then 
 
 Upload [`campaigns/sample_leads.csv`](campaigns/sample_leads.csv) and press Start. `node demo/record_dialer.cjs` records a full run.
 
+The list needs `name`, `company` and `phone` columns, and every refused row says why. Two more columns are optional:
+
+- `timezone` (such as `America/Denver`). Calling hours, and a time the person asks for, are read in the lead's own zone: this column first, else the zone of the US or Canadian area code, else the campaign's. A number whose prefix covers two zones is rung only while both are open.
+- `consent`. Only `yes`, `y`, `true` or `1` is called. A `no` covers every row with that number, and a `no` for someone already on the list puts the number on the do-not-call list.
+
+The Google Sheet row is found by phone number before each write, so sorting the sheet is safe.
+
 ## Run it
 
 Needs Python 3.13, Docker Desktop for the SIPp caller (needs `host.docker.internal`, seen on Windows only), and [Ollama](https://ollama.com) with `qwen3.5:4b` (`ollama pull qwen3.5:4b`). Timings are on an RTX 5070 Ti, Whisper in float16. No GPU is required: it falls back to CPU int8 by itself (`SIPCLERK_DEVICE` forces one). The timings here are from the GPU run.

@@ -1,4 +1,8 @@
-"""The campaign file: the script, the calling hours and the retry rules."""
+"""The campaign file: the script, the calling hours and the retry rules.
+
+The calling hours apply in each lead's own zone (see `policy`); `calling_hours.timezone` is the operator's clock and the zone for a lead whose
+number says nothing.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass

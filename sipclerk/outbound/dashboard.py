@@ -96,8 +96,8 @@ class Dashboard:
             "simulated": self.simulated,
             "clock": now.astimezone(policy.zone).strftime("%a %b %d %Y, %I:%M %p"),
             "clock_set": d.clock.start is not None,
-            "rules": {"hours": f"{policy.opens:%H:%M} to {policy.closes:%H:%M} {policy.tz}, Monday to Friday" if policy.days == (0, 1, 2, 3, 4)
-                      else f"{policy.opens:%H:%M} to {policy.closes:%H:%M} {policy.tz}",
+            "rules": {"hours": f"{policy.opens:%H:%M} to {policy.closes:%H:%M} where the lead is ({policy.tz} if unknown)"
+                      + (", Monday to Friday" if policy.days == (0, 1, 2, 3, 4) else ""),
                       "max_attempts": policy.max_attempts, "retry_s": dict(policy.retry_s), "demo_delays": d.campaign.demo_delays},
             "status": {"state": d.state, "running": d.running, "wake": d.local(d.wake) if d.state == "waiting" else ""},
             "totals": {"leads": len(leads), "calls": len(finished), "conversations": spoke, **by_status},
