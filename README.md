@@ -70,7 +70,7 @@ Eight more (a hang-up that never ended, a fixed clock offset, a pause inside a t
 
 A local dashboard takes a lead list, and a voice agent calls each lead, qualifies it, records the outcome and hands it to an n8n workflow that files the follow-up.
 
-**What is simulated:** the phone carrier (a stand-in for RingCentral's RingOut API, written from its documentation), the people called (scripted replies, synthetic voices, invented 555-01xx numbers) and the Google Sheet. The SIP and RTP calls, speech on the CPU, the dialer rules and n8n are real. With `GROQ_API_KEY` set, a hosted model also reads unclear replies and writes the CRM note.
+**What it is tested against:** a stand-in for RingCentral's RingOut API, written from its documentation, as the phone carrier; scripted replies in generated voices on 555-01xx numbers as the people called; and a stand-in for the Google Sheet. The SIP and RTP calls, speech on the CPU, the dialer rules and n8n are real. With `GROQ_API_KEY` set, a hosted model also reads unclear replies and writes the CRM note.
 
 Before pointing this at a live carrier, check its terms. RingCentral's Acceptable Use Policy (updated November 13, 2026) bans auto-dialing on its RingEX phone seats, so a production run belongs on a carrier that allows automated calls to people who have consented.
 
