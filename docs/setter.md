@@ -43,6 +43,9 @@ The next four ran against the local HighLevel stand-in: [outbound with an Eleven
 [outbound](setter/twilio-standin-outbound.md) and [inbound](setter/twilio-standin-inbound.md) carried by the Twilio stand-in through a public tunnel, and
 [a caller who answers in her own words](setter/local-model.md), read with the local model.
 
+Three ran on a real phone network, SignalWire's: [outbound](setter/carrier/outbound.md), [inbound with questions](setter/carrier/questions.md) and
+[inbound with a warm transfer](setter/carrier/handoff.md) (see [SignalWire as the carrier](#signalwire-as-the-carrier)).
+
 One run with every service that can be real at once: [HighLevel, ElevenLabs, a mail server, a Google Sheet and n8n](setter/real-services.md). The
 confirmation arrived at my own address, n8n recorded a successful execution and appended the follow-up row to the sheet, and HighLevel returned the
 appointment, the note and the custom fields when read back.
@@ -100,11 +103,32 @@ ways, so the conversation and the warm transfer are the same as on SIP.
 
 It is written from Twilio's documentation and tested against a stand-in of the Calls API and Media Streams
 ([`sipclerk/outbound/standin/twilio.py`](../sipclerk/outbound/standin/twilio.py)). The signature code gives the same result as Twilio's Python library.
-No call has gone through a Twilio account or the telephone network.
+No call has gone through a Twilio account; the same bridge has run on SignalWire.
 
 With the three `TWILIO_` settings and `SIPCLERK_SMS=on`, a booking is also confirmed by text message through Twilio's Messages resource;
-`SIPCLERK_SMS_ONLY_TO` limits texts to one number. [A run where the stand-in accepted the text](setter/twilio-standin-sms.md). No text has been sent
-through a Twilio account.
+`SIPCLERK_SMS_ONLY_TO` limits texts to one number. [A run where the stand-in accepted the text](setter/twilio-standin-sms.md). No text has been
+delivered through a real account.
+
+## SignalWire as the carrier
+
+`--carrier signalwire --public-url https://<address that reaches port 8803>` uses SignalWire's Twilio-compatible API: the same dialer and bridge, with
+the webhook checked against the project's signing key on `X-SignalWire-Signature`. With `SIPCLERK_CARRIER_RECORDING=on` SignalWire also records the
+setter's leg of each call and the WAV is fetched into `carrier-recordings/` in the data folder. Say so on the call where the law there asks for it.
+
+It has run on SignalWire's phone network from a trial account. The number dialled was the account's own, so each call left on one leg and came back on
+another and nobody's phone rang. The person at the other end was scripted, on a second media stream.
+
+- [Outbound](setter/carrier/outbound.md): the setter dialled, answered a price objection, booked on HighLevel, mailed the confirmation, wrote the
+  Google Sheet and sent n8n the finished call.
+- [Inbound with questions](setter/carrier/questions.md): a hosted model labelled the replies the rules could not read, and the call was booked.
+- [Inbound with a warm transfer](setter/carrier/handoff.md) to an Asterisk desk, which recorded the whisper and the caller.
+
+`python scripts/setter_carrier_loop.py outbound` (or `questions`, `handoff`, `objections`) repeats them. It opens Cloudflare quick tunnels and points
+the number's voice webhook at them for the length of the run.
+
+The trial sets the limits of this proof. It calls only the account's own and verified numbers, and leaving trial mode needs a card
+([trial mode](https://signalwire.com/docs/platform/trial-mode)). The trial number cannot send texts: SignalWire refused the confirmation text with code
+21717, "From must belong to an active campaign".
 
 ## A local model for what the rules cannot read
 
@@ -139,6 +163,8 @@ from the environment and are never printed.
 | `GROQ_API_KEY` | Optional: a hosted model writes the CRM summary. Unset, it is built from the answers |
 | `ELEVENLABS_API_KEY` | For `--voice elevenlabs`. `SIPCLERK_ELEVENLABS_MAX_CHARS` (3000), `SIPCLERK_ELEVENLABS_MODEL`, `SIPCLERK_TTS_CACHE` |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER` | For `--carrier twilio` |
+| `SIGNALWIRE_SPACE`, `SIGNALWIRE_PROJECT`, `SIGNALWIRE_TOKEN`, `SIGNALWIRE_SIGNING_KEY`, `SIGNALWIRE_NUMBER` | For `--carrier signalwire` |
+| `SIPCLERK_CARRIER_RECORDING` | `on` has a real carrier record each call and keeps the WAV |
 | `SIPCLERK_SMS`, `SIPCLERK_SMS_ONLY_TO` | `on` confirms bookings by text too; the second limits texts to one number |
 | `OLLAMA_URL`, `SIPCLERK_LLM` | For `--llm`: where Ollama listens and which model |
 
@@ -155,6 +181,7 @@ python -m sipclerk setter --voice elevenlabs --llm # an ElevenLabs voice, and a 
 python scripts/setter_run.py                       # four whole calls with scripted callers, one markdown file each
 python scripts/setter_run.py --only plain --llm    # a caller the rules alone cannot follow
 python scripts/setter_run.py --only outbound --twilio-standin     # carried over Media Streams by the Twilio stand-in
+python scripts/setter_carrier_loop.py outbound    # on SignalWire's network, calling the account's own number
 ```
 
 Upload [`campaigns/setter_leads.csv`](../campaigns/setter_leads.csv) on the dashboard and press Start, or ring the inbound address the command prints.
@@ -175,6 +202,7 @@ Setter qualification and Setter call recording. A recording link from the media 
 - The model is asked only when no rule has an answer, so it cannot correct a rule that reads a sentence wrongly ("Wednesday is out" offers Wednesday),
   and any words are still taken as a business name.
 - English only.
-- The confirmation is email only.
+- The email is the confirmation. A text goes only from a carrier account that may send texts, and none has been delivered.
 - HighLevel appointments are made with notifications off, so no HighLevel workflow or reminder fires from this code.
-- The phone side is the repo's own SIP stack. The calls here ran on one machine, against stand-in carriers and scripted callers.
+- The people on every call are scripted. The carrier calls went from the account's number to itself, so no handset, human voice or noisy line has been
+  on one.
