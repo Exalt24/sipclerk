@@ -23,6 +23,7 @@ import yaml
 from aiohttp import web
 
 from sipclerk.delivery import Outbox, Target
+from sipclerk.google_token import GoogleToken
 from sipclerk.outbound import app as dialer_app
 from sipclerk.outbound import settings
 from sipclerk.outbound.agent import AgentLine
@@ -33,7 +34,7 @@ from sipclerk.outbound.groq import Groq
 from sipclerk.outbound.leads import NewLead, Upload
 from sipclerk.outbound.policy import Decision, decide, is_open
 from sipclerk.outbound.ringcentral import RingCentral
-from sipclerk.outbound.sheets import GoogleSheets, LeadSheet
+from sipclerk.outbound.sheets import SHEETS_URL, GoogleSheets, LeadSheet
 from sipclerk.outbound.standin.carrier import CarrierStandIn, SipSwitch
 from sipclerk.outbound.standin.prospects import ProspectPhones
 from sipclerk.outbound.standin.sheets import STANDIN_WORD, SheetsStandIn
@@ -391,7 +392,12 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
         phone_carrier = TwilioCarrier(account_sid, auth_token, number, bridge, base_url=twilio_api or TWILIO_API_URL)
     else:
         phone_carrier = RingCentral(f"http://127.0.0.1:{carrier_port}", client_id, client_secret, jwt)
-    sheets = GoogleSheets(f"http://127.0.0.1:{sheets_port}", sheets_standin.id, lambda: STANDIN_WORD)
+    google_auth = None
+    if sheet_id := os.environ.get("SIPCLERK_SHEET_ID", "").strip():  # a real spreadsheet (scripts/setter_sheet.py create)
+        google_auth = GoogleToken.from_file(_need("SIPCLERK_GOOGLE_TOKEN_FILE"))
+        sheets = GoogleSheets(SHEETS_URL, sheet_id, google_auth)
+    else:
+        sheets = GoogleSheets(f"http://127.0.0.1:{sheets_port}", sheets_standin.id, lambda: STANDIN_WORD)
     outbox = None
     if n8n_url:
         master = master_key_from_env()
@@ -450,6 +456,8 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
             await mail.stop()
         await phone_carrier.close()
         await sheets.close()
+        if google_auth is not None:
+            await google_auth.close()
         await groq.close()
         if reader is not None:
             await reader.close()

@@ -4,6 +4,8 @@
     python scripts/setter_run.py --calendar highlevel         # the same, on a real HighLevel sub-account (SIPCLERK_GHL_TOKEN, SIPCLERK_GHL_LOCATION)
     python scripts/setter_run.py --calendar google --only objections --out scratch/google
     python scripts/setter_run.py --only outbound,handoff      # a subset: outbound, objections, reschedule, handoff
+    python scripts/setter_run.py --calendar highlevel --only outbound --email-to you@yours.example   # the confirmation to your own address
+    python scripts/setter_run.py --only outbound --n8n-url http://127.0.0.1:5678/webhook/call-outcome   # after scripts/n8n_local.py
     python scripts/setter_run.py --only plain --llm       # a caller the rules cannot follow, read with a local model (Ollama)
     python scripts/setter_run.py --only outbound --voice elevenlabs     # the agent speaks with ElevenLabs (ELEVENLABS_API_KEY)
     python scripts/setter_run.py --only outbound,objections --twilio-standin     # the calls go through the Twilio stand-in's Media Streams
@@ -153,6 +155,18 @@ def reader_note(reader) -> str:
             f"{reader.usage.failures} requests failed); the code decided what each label does. ")
 
 
+def outside_note(a: argparse.Namespace, real_mail: bool) -> str:
+    """What the write-up says about the mail server, the spreadsheet and n8n when they were real ones."""
+    out = ""
+    if real_mail:
+        out += f"The confirmation went through {os.environ['SIPCLERK_SMTP_HOST']} to my own address, masked below. "
+    if os.environ.get("SIPCLERK_SHEET_ID"):
+        out += "The lead table is a real Google Sheet. "
+    if a.n8n_url:
+        out += "The finished call was sent to n8n running on this machine. "
+    return out
+
+
 async def main(a: argparse.Namespace) -> int:
     wanted = a.only.split(",") if a.only else [name for name in TITLES if name != "plain" or a.llm]
     unknown = [w for w in wanted if w not in TITLES]
@@ -161,11 +175,19 @@ async def main(a: argparse.Namespace) -> int:
         return 2
     clock = datetime.fromisoformat(a.clock) if a.clock else next_weekday_morning()
     data = Path(a.data_dir)
+    real_mail = bool(os.environ.get("SIPCLERK_SMTP_HOST"))
+    if real_mail and not (a.email_to and wanted == ["outbound"]):
+        print("with a real mail server (SIPCLERK_SMTP_HOST) only the outbound call runs, to the address in --email-to")
+        return 2
+    if a.email_to:
+        os.environ["SIPCLERK_MAIL_ONLY_TO"] = a.email_to
     failed = []
     ports = {"carrier": 0, "sheets": 0, "dashboard": 0}
     ports["twilio"] = a.twilio_port
+    if a.n8n_url:
+        ports["dashboard"] = 8800  # the workflow files its follow-up tasks there
     async with twilio_standin(a) as (standin, carrier), app.running(data_dir=data, calendar=a.calendar, clock=clock, ports=ports,
-                                                                   dashboard=False, voice=a.voice,
+                                                                   dashboard=bool(a.n8n_url), voice=a.voice, n8n_url=a.n8n_url,
                                                                    reader=Llm() if a.llm else None, **carrier) as line:
         if standin is not None:
             standin.gateway = line.people.uri
@@ -174,7 +196,7 @@ async def main(a: argparse.Namespace) -> int:
             print(f"--- {name}", flush=True)
             if name == "outbound":
                 if not any(x.phone == MARIA for x in line.extra["crm"].leads()):
-                    await line.dialer.upload(LEADS)
+                    await line.dialer.upload(LEADS.replace("maria.lopez@example.com", a.email_to or "maria.lopez@example.com"))
                 line.dialer.start()
                 end = asyncio.get_running_loop().time() + 240
                 while len(line.setter.records) == calls and asyncio.get_running_loop().time() < end:
@@ -193,6 +215,8 @@ async def main(a: argparse.Namespace) -> int:
             if len(line.setter.records) == calls:
                 failed.append(name)
                 continue
+            if line.setter.outbox is not None:
+                await line.setter.outbox.deliver_due()
             call = line.setter.records[-1]
             desk_heard = ""
             for desk_call in line.desk.calls[desk_calls:]:
@@ -200,10 +224,13 @@ async def main(a: argparse.Namespace) -> int:
                 if pcm:
                     desk_heard = (await line.models.transcribe(audio.resample(pcm, audio.TELEPHONE_RATE, audio.STT_RATE))).text
             path = write_up(name, call, Path(a.out), a.calendar, line.mail.messages[mails:] if line.mail else [], desk_heard, clock,
-                            voice_note(line.models, a.voice) + carrier_note(standin, a.public_url) + reader_note(line.setter.reader),
+                            voice_note(line.models, a.voice) + carrier_note(standin, a.public_url) + reader_note(line.setter.reader)
+                            + outside_note(a, real_mail),
                             (", with an ElevenLabs voice" if elevenlabs.is_voice(a.voice) else "")
                             + (", read with a local language model" if a.llm else "")
                             + (", carried over Media Streams by the Twilio stand-in" if standin else ""))
+            if a.email_to:  # the saved record does not carry the address the mail went to
+                path.write_text(path.read_text(encoding="utf-8").replace(a.email_to, "<my own address>"), encoding="utf-8")
             expected = {"outbound": "booked", "objections": "booked", "reschedule": "rescheduled", "handoff": "handed_off", "plain": "booked"}[name]
             print(f"{call['disposition']} -> {path}", flush=True)
             for t in call["transcript"]:
@@ -221,6 +248,8 @@ if __name__ == "__main__":
     p.add_argument("--calendar", default="standin", choices=sorted(CALENDARS))
     p.add_argument("--only", default="")
     p.add_argument("--voice", default="", help="the agent's voice, e.g. elevenlabs")
+    p.add_argument("--email-to", default="", help="the outbound lead's address, and the only one mail may go to")
+    p.add_argument("--n8n-url", default="", help="send each finished call to this n8n webhook (scripts/n8n_local.py)")
     p.add_argument("--llm", action="store_true", help="ask a local Ollama model (SIPCLERK_LLM) about replies the rules cannot read")
     p.add_argument("--twilio-standin", action="store_true", help="carry the calls through the Twilio stand-in instead of the direct SIP leg")
     p.add_argument("--public-url", default="", help="with --twilio-standin: a public address that reaches --twilio-port, for the media socket")

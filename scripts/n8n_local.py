@@ -5,12 +5,17 @@
 
 n8n keeps its database under scratch/n8n (git ignored). It listens on 127.0.0.1:5678 only, with telemetry, version checks and templates off.
 
-The workflow file carries no header values: its sheet requests name an n8n credential, which is made here for the local sheet stand-in. For a
-real sheet, replace that credential in n8n with a Google one.
+The workflow file carries no header values: its sheet requests name an n8n credential, which is made here for the local sheet stand-in.
+
+    python scripts/n8n_local.py --sheet-id <id>          # the rows go to a real spreadsheet instead (SIPCLERK_GOOGLE_TOKEN_FILE)
+
+That writes a Google access token into the credential, which lasts an hour: enough for a trial run. A deployment uses n8n's own Google
+credential.
 """
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import os
 import shutil
@@ -26,9 +31,30 @@ CREDENTIAL_ID = "sipclerkSheetAuth"  # named by the sheet nodes in the workflow
 STANDIN_WORD = "local-stand-in"  # what the sheet stand-in accepts (sipclerk/outbound/standin/sheets.py); it opens nothing else
 
 
-def credential() -> list[dict]:
-    return [{"id": CREDENTIAL_ID, "name": "Sheet access", "type": "httpHeaderAuth",
-             "data": {"name": "Authorization", "value": f"Bearer {STANDIN_WORD}"}}]
+STANDIN_SHEET = "http://127.0.0.1:8802/v4/spreadsheets/local-campaign-sheet/"
+
+
+def credential(word: str = STANDIN_WORD) -> list[dict]:
+    return [{"id": CREDENTIAL_ID, "name": "Sheet access", "type": "httpHeaderAuth", "data": {"name": "Authorization", "value": f"Bearer {word}"}}]
+
+
+def real_sheet(data: Path, sheet_id: str) -> tuple[Path, str]:
+    """The workflow pointed at a real spreadsheet, and an access token for it."""
+    sys.path.insert(0, str(ROOT))
+    from sipclerk.google_token import GoogleToken
+
+    async def token() -> str:
+        auth = GoogleToken.from_file(os.environ["SIPCLERK_GOOGLE_TOKEN_FILE"])
+        try:
+            return await auth()
+        finally:
+            await auth.close()
+
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert STANDIN_SHEET in text, "the workflow no longer names the stand-in sheet"
+    path = data / "call_outcomes_real_sheet.json"
+    path.write_text(text.replace(STANDIN_SHEET, f"https://sheets.googleapis.com/v4/spreadsheets/{sheet_id}/"), encoding="utf-8")
+    return path, asyncio.run(token())
 
 
 def command() -> list[str]:
@@ -49,19 +75,24 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(ROOT / "scratch" / "n8n"))
     ap.add_argument("--port", type=int, default=5678)
+    ap.add_argument("--sheet-id", default="")
     a = ap.parse_args()
     data = Path(a.data).resolve()
     data.mkdir(parents=True, exist_ok=True)
     env = environment(data, a.port)
+    workflow, word = real_sheet(data, a.sheet_id) if a.sheet_id else (WORKFLOW, STANDIN_WORD)
     credentials = data / "sheet_credential.json"
-    credentials.write_text(json.dumps(credential()), encoding="utf-8")
+    credentials.write_text(json.dumps(credential(word)), encoding="utf-8")
     try:  # ten minutes: a first `npx` run downloads n8n before it can do any of them
-        for step in (["import:credentials", f"--input={credentials}"], ["import:workflow", f"--input={WORKFLOW}"],
+        for step in (["import:credentials", f"--input={credentials}"], ["import:workflow", f"--input={workflow}"],
                      ["publish:workflow", f"--id={WORKFLOW_ID}"]):
             subprocess.run([*command(), *step], env=env, check=True, timeout=600)
     except subprocess.TimeoutExpired:
         print("n8n did not finish preparing the workflow in 10 minutes", file=sys.stderr)
         return 1
+    finally:
+        if a.sheet_id:
+            credentials.unlink(missing_ok=True)  # it holds a live token, and n8n has its own encrypted copy now
     print(f"starting n8n on http://127.0.0.1:{a.port}", flush=True)
     server = subprocess.Popen([*command(), "start"], env=env)  # a server: it runs until stopped
     try:

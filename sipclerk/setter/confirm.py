@@ -1,7 +1,8 @@
 """The email after a booking, with a calendar file attached, and the "send me information" email. Sent over SMTP.
 
 Unless SIPCLERK_SMTP_HOST is set, the running setter starts a mail catcher on this machine and sends there, so nothing leaves it. A deployment sets
-SIPCLERK_SMTP_HOST, _PORT, _USER, _PASSWORD and _FROM for a real mail server.
+SIPCLERK_SMTP_HOST, _PORT, _USER, _PASSWORD and _FROM for a real mail server. SIPCLERK_MAIL_ONLY_TO limits mail to that one address, for a
+trial run on a real server.
 """
 from __future__ import annotations
 
@@ -23,12 +24,13 @@ class Mailer:
     sender: str = "setter@fernway.example"
     user: str = ""
     password: str = ""
+    only_to: str = ""  # when set, nothing is sent to any other address
 
     @classmethod
     def from_env(cls) -> "Mailer":
         return cls(os.environ.get("SIPCLERK_SMTP_HOST", "127.0.0.1"), int(os.environ.get("SIPCLERK_SMTP_PORT", "1025")),
                    os.environ.get("SIPCLERK_SMTP_FROM", "setter@fernway.example"), os.environ.get("SIPCLERK_SMTP_USER", ""),
-                   os.environ.get("SIPCLERK_SMTP_PASSWORD", ""))
+                   os.environ.get("SIPCLERK_SMTP_PASSWORD", ""), os.environ.get("SIPCLERK_MAIL_ONLY_TO", "").strip())
 
     def _send(self, message: EmailMessage) -> None:
         with smtplib.SMTP(self.host, self.port, timeout=15) as server:
@@ -39,6 +41,9 @@ class Mailer:
 
     async def send(self, message: EmailMessage) -> bool:
         """False when the mail server refused or could not be reached: the call says a person will send it instead."""
+        if self.only_to and str(message["To"]).strip().lower() != self.only_to.lower():
+            log.warning("mail not sent: the address is outside SIPCLERK_MAIL_ONLY_TO")
+            return False
         del message["From"]
         message["From"] = self.sender
         try:

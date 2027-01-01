@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from datetime import time as clock_time
@@ -22,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
+from sipclerk.google_token import GoogleSignInError, GoogleToken
 from sipclerk.setter.highlevel import HighLevel, HighLevelError, utc
 
 GOOGLE_URL = "https://www.googleapis.com"
@@ -125,7 +125,7 @@ class GoogleCalendar:
         self.credentials = credentials  # refresh_token, client_id, client_secret, token_uri
         self.calendar_id, self.zone, self.opens, self.closes, self.days, self.minutes = calendar_id, zone, opens, closes, days, minutes
         self.http = client or httpx.AsyncClient(base_url=base_url, timeout=20)
-        self._token, self._expires = "", 0.0
+        self.auth = GoogleToken(credentials, self.http)
 
     @classmethod
     def from_token_file(cls, path: Path | str, calendar_id: str, **kw) -> "GoogleCalendar":
@@ -136,16 +136,10 @@ class GoogleCalendar:
         await self.http.aclose()
 
     async def access_token(self) -> str:
-        if self._token and time.monotonic() < self._expires:
-            return self._token
-        r = await self.http.post(self.credentials["token_uri"], data={
-            "grant_type": "refresh_token", "refresh_token": self.credentials["refresh_token"],
-            "client_id": self.credentials["client_id"], "client_secret": self.credentials["client_secret"]})
-        if r.status_code != 200:
-            raise CalendarError(f"Google sign-in refused: HTTP {r.status_code}")
-        body = r.json()
-        self._token, self._expires = body["access_token"], time.monotonic() + int(body.get("expires_in", 3600)) - 120
-        return self._token
+        try:
+            return await self.auth()
+        except GoogleSignInError as e:
+            raise CalendarError(str(e)) from e
 
     async def _request(self, method: str, path: str, **kw) -> httpx.Response:
         try:

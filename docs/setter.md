@@ -43,6 +43,22 @@ The next four ran against the local HighLevel stand-in: [outbound with an Eleven
 [outbound](setter/twilio-standin-outbound.md) and [inbound](setter/twilio-standin-inbound.md) carried by the Twilio stand-in through a public tunnel, and
 [a caller who answers in her own words](setter/local-model.md), read with the local model.
 
+One run with every service that can be real at once: [HighLevel, ElevenLabs, a mail server, a Google Sheet and n8n](setter/real-services.md). The
+confirmation arrived at my own address, n8n recorded a successful execution and appended the follow-up row to the sheet, and HighLevel returned the
+appointment, the note and the custom fields when read back.
+
+## A Google Sheet, a mail server and n8n
+
+```
+python scripts/setter_sheet.py create                  # prints a spreadsheet id; needs SIPCLERK_GOOGLE_TOKEN_FILE
+set SIPCLERK_SHEET_ID=<id>                             # the lead table is kept there
+python scripts/n8n_local.py --sheet-id <id>            # n8n writes its follow-up rows to the same spreadsheet
+python scripts/setter_run.py --calendar highlevel --only outbound --email-to <your address> --n8n-url http://127.0.0.1:5678/webhook/call-outcome
+```
+
+`--sheet-id` gives n8n a Google access token that lasts an hour, which covers a trial run. A deployment uses n8n's own Google credential.
+`SIPCLERK_MAIL_ONLY_TO` stops mail to any other address, and `setter_run.py` refuses to use a real mail server for any other call.
+
 ## An ElevenLabs voice
 
 `--voice elevenlabs` (or `elevenlabs:<voice id>`, also as `voice:` in the campaign file) has ElevenLabs say the agent's lines, as 8 kHz PCM. Each
@@ -88,6 +104,8 @@ from the environment and are never printed.
 | `SIPCLERK_GOOGLE_TOKEN_FILE`, `SIPCLERK_GOOGLE_CALENDAR` | Google Calendar: an authorized-user token file with the calendar scope, and a calendar id |
 | `SIPCLERK_CALENDLY_TOKEN`, `SIPCLERK_CALENDLY_EVENT_TYPE` | Calendly: a personal access token and an event type URI |
 | `SIPCLERK_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | A mail server. Unset, mail goes to a catcher on this machine and is not delivered |
+| `SIPCLERK_SHEET_ID` | A real Google Sheet for the lead table, with `SIPCLERK_GOOGLE_TOKEN_FILE` (spreadsheets scope). Unset, a local stand-in |
+| `SIPCLERK_MAIL_ONLY_TO` | Send mail to this address and no other |
 | `SIPCLERK_DESK_URI` | The SIP address of the desk phone. Unset, a stand-in desk phone answers |
 | `GROQ_API_KEY` | Optional: a hosted model writes the CRM summary. Unset, it is built from the answers |
 | `ELEVENLABS_API_KEY` | For `--voice elevenlabs`. `SIPCLERK_ELEVENLABS_MAX_CHARS` (3000), `SIPCLERK_ELEVENLABS_MODEL`, `SIPCLERK_TTS_CACHE` |

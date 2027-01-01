@@ -1,21 +1,25 @@
 """The sheet adapter: the lead table kept as rows of a Google Sheet, through the Sheets API v4 `values.get`, `values.append` and `values.update`
 calls.
 
-Values are written with `valueInputOption=RAW`, so a lead named `=HYPERLINK(...)` is stored as that text and never runs as a formula. Tested
-against the stand-in in `standin/sheets.py`; it has not been run against a live Google account (that needs an OAuth token, which `token` supplies).
+Values are written with `valueInputOption=RAW`, so a lead named `=HYPERLINK(...)` is stored as that text and never runs as a formula. The tests
+use the stand-in in `standin/sheets.py`; the appointment setter has also been run against a real spreadsheet (`SIPCLERK_SHEET_ID`).
 """
 from __future__ import annotations
 
 import asyncio
+import inspect
 import time
 from collections import deque
 from urllib.parse import quote
 
 import httpx
 
+from sipclerk.google_token import GoogleSignInError
 from sipclerk.outbound.leads import normalise_phone
 
 LEAD_HEADER = ["Name", "Company", "Phone", "Status", "Attempts", "Last outcome", "Next attempt", "Note", "Updated"]
+TAB_HEADERS = {"Leads": LEAD_HEADER, "FollowUps": ["Name", "Company", "Kind", "Due", "Detail"], "DoNotCall": ["Phone", "Name", "Company", "Added"]}
+SHEETS_URL = "https://sheets.googleapis.com"
 
 
 class SheetsError(RuntimeError):
@@ -25,7 +29,7 @@ class SheetsError(RuntimeError):
 class GoogleSheets:
     def __init__(self, base_url: str, spreadsheet_id: str, token, *, client: httpx.AsyncClient | None = None, sleep=asyncio.sleep):
         self.id = spreadsheet_id
-        self.token = token  # a callable that returns a current OAuth access token
+        self.token = token  # a callable that returns a current OAuth access token, or an awaitable of one
         self.http = client or httpx.AsyncClient(base_url=base_url, timeout=10)
         self.sleep = sleep
         self.log: deque[dict] = deque(maxlen=200)
@@ -36,8 +40,14 @@ class GoogleSheets:
     async def _send(self, method: str, a1: str, suffix: str, values: list[list] | None, params: dict) -> dict:
         path = f"/v4/spreadsheets/{self.id}/values/{quote(a1, safe='!:')}{suffix}"
         for attempt in range(1, 4):
+            try:
+                token = self.token()
+                if inspect.isawaitable(token):
+                    token = await token
+            except GoogleSignInError as e:
+                raise SheetsError(str(e)) from e
             r = await self.http.request(method, path, params=params, json=None if values is None else {"values": values},
-                                        headers={"authorization": f"Bearer {self.token()}"})
+                                        headers={"authorization": f"Bearer {token}"})
             self.log.append({"at": time.time(), "method": method, "path": path, "status": r.status_code})
             if r.status_code < 300:
                 return r.json()
