@@ -101,6 +101,7 @@ One agent for a sample marketing agency, Fernway Growth, that answers the agency
 - **Handoff:** a warm transfer to a desk phone with a spoken whisper, or a callback time when nobody can take it.
 - **Backend:** the rules are code, each caller is remembered in SQLite and answers come from a full text index. No prompt decides what happens next.
 - **Voice and carrier:** Kokoro or an ElevenLabs voice; the repo's SIP stack, SignalWire's phone network, or Twilio's Media Streams and Calls API.
+- **Behind a hosted agent:** [`sipclerk/setter/synthflow.py`](sipclerk/setter/synthflow.py) serves a Synthflow agent's availability and booking actions and files its signed post-call webhook in the same CRM, one booking and one note per call. Written from [Synthflow's docs](docs/setter/synthflow.md) and tested against stand-ins.
 - **Optional local model:** `--llm` has `qwen3.5:4b` label a reply the rules cannot read, from the labels that question allows, and the code decides what the label does. [21 of 26 hard sentences](docs/setter/reader.md).
 
 **What it was tested against:** real services: a HighLevel developer sandbox (calendar, appointments read back, contacts, notes, media library, custom fields), Google Calendar (a temporary calendar, deleted afterwards), Google Sheets, Calendly (a free account inside its trial: booked, read back, cancelled), Gmail's mail server (to my own address), ElevenLabs (whole calls on a free account) and SignalWire (calls both ways on its phone network from a trial account, to the account's own number, with its recording). Real on this machine: SIP and RTP audio, Silero VAD, Whisper, Kokoro, `qwen3.5:4b` under Ollama and n8n. Stand-ins: RingCentral RingOut and Twilio (its Calls API, Media Streams and text messages, written from its docs; no call has gone through a Twilio account), text delivery (no text has reached a phone), in other runs the mail server (a local SMTP catcher, nothing delivered) and the desk phone. The people on every call are scripted and speak in synthetic voices on 555-02xx numbers.
@@ -164,6 +165,7 @@ python -m sipclerk after-hours --out docs/after-hours-run.txt  # six scripted ca
 | After hours | `python -m pytest tests/test_after_hours.py` | 36 |
 | Appointment setter | `python -m pytest tests/test_setter_*.py` | 158, one of them skipped without Ollama |
 | Setter on Twilio, SignalWire and ElevenLabs stand-ins | `python -m pytest tests/test_twilio_carrier.py tests/test_signalwire_carrier.py tests/test_elevenlabs_voice.py` | 22 |
+| Synthflow actions, webhook and client, on stand-ins | `python -m pytest tests/test_synthflow.py` | 4 |
 | QA and after hours, deliberate breaks | `python scripts/mutation_check.py --only <the 12 ids added 2026-12-13 in scripts/mutants.py>` | 12 of 12 killed, [report](docs/mutation_report_qa.json) |
 | Spoken scenarios | `python -m pytest -m voice` (about 25 minutes) | 25 |
 | Mutation check | `python scripts/mutation_check.py --layer all` (about 45 minutes) | 255 breaks, each must fail a named test |
