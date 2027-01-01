@@ -2,7 +2,7 @@
 the mail server, and the local stand-ins for whatever is not real on this run.
 
     python -m sipclerk setter [--calendar standin|highlevel|google|calendly] [--demo] [--clock 2026-12-29T10:00]
-    python -m sipclerk setter --carrier twilio --public-url https://<tunnel to port 8803>
+    python -m sipclerk setter --carrier twilio|signalwire --public-url https://<tunnel to port 8803>
 
 Keys come from the environment (docs/setter.md); none is ever printed.
 """
@@ -39,7 +39,7 @@ from sipclerk.outbound.standin.carrier import CarrierStandIn, SipSwitch
 from sipclerk.outbound.standin.prospects import ProspectPhones
 from sipclerk.outbound.standin.sheets import STANDIN_WORD, SheetsStandIn
 from sipclerk.outbound.twilio import API_URL as TWILIO_API_URL
-from sipclerk.outbound.twilio import VOICE_PATH, TwilioBridge, TwilioCarrier
+from sipclerk.outbound.twilio import SIGNALWIRE_HEADER, SIGNATURE_HEADER, VOICE_PATH, Recorder, TwilioBridge, TwilioCarrier, signalwire_api
 from sipclerk.outbound.when import spoken
 from sipclerk.server import master_key_from_env
 from sipclerk.setter import calendars, crmlog, intents
@@ -330,11 +330,17 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
     hosted_voice = elevenlabs.is_voice(campaign.voice)
     if hosted_voice:
         _need("ELEVENLABS_API_KEY")  # said now, not on the first call
-    twilio = None
+    account = None  # a real or stand-in carrier: (id, API token, our number)
+    carrier_api, signing_key, signature_header = twilio_api or TWILIO_API_URL, "", SIGNATURE_HEADER
     if carrier == "twilio":
-        twilio = tuple(_need(n) for n in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_NUMBER"))
-        if not public_url:
-            raise SystemExit("--carrier twilio needs --public-url, the public address that reaches the Twilio port (see docs/setter.md)")
+        account = tuple(_need(n) for n in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_NUMBER"))
+        signing_key = account[1]
+    elif carrier == "signalwire":
+        account = tuple(_need(n) for n in ("SIGNALWIRE_PROJECT", "SIGNALWIRE_TOKEN", "SIGNALWIRE_NUMBER"))
+        carrier_api = twilio_api or signalwire_api(_need("SIGNALWIRE_SPACE"))
+        signing_key, signature_header = _need("SIGNALWIRE_SIGNING_KEY"), SIGNALWIRE_HEADER
+    if account and not public_url:
+        raise SystemExit(f"--carrier {carrier} needs --public-url, the public address that reaches the carrier port (see docs/setter.md)")
     raw = yaml.safe_load(Path(campaign_file).read_text(encoding="utf-8"))
     if clock is not None and clock.tzinfo is None:
         clock = clock.replace(tzinfo=campaign.policy.zone)
@@ -368,7 +374,7 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
         mail = MailCatcher(data_dir / "mail")
         mailer = Mailer(port=await mail.start(), sender=mailer.sender)
 
-    texter = Texter.from_env(twilio_api or TWILIO_API_URL)
+    texter = Texter.from_env(carrier_api, account)
     calendar_api, crm_api, runners = await open_calendar(calendar, raw, campaign)
     client_id, client_secret, jwt = (secrets.token_hex(8) for _ in range(3))  # made up per run, for the stand-in carrier only
     switch = SipSwitch(stacks["carrier"], lines={campaign.agent_line: agent.uri}, gateway=people.uri)
@@ -383,15 +389,17 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
     memory = Memory(crm.db, raw.get("knowledge", []))
     for number in campaign.do_not_call:
         crm.add_dnc(number, "on the campaign's list before this run", Clock(clock).now())
-    bridge = None
-    if twilio:
-        account_sid, auth_token, number = twilio
-        bridge = TwilioBridge(stack=stacks["twilio"], agent_port=stacks["agent"].port, auth_token=auth_token, public_url=public_url,
-                              inbound_number=sm.caller_number(raw["inbound_line"]))
+    bridge = recorder = None
+    if account:
+        account_sid, auth_token, number = account
+        if os.environ.get("SIPCLERK_CARRIER_RECORDING", "").lower() == "on":
+            recorder = Recorder(account_sid, auth_token, data_dir / "carrier-recordings", base_url=carrier_api)
+        bridge = TwilioBridge(stack=stacks["twilio"], agent_port=stacks["agent"].port, auth_token=signing_key, public_url=public_url,
+                              inbound_number=sm.caller_number(raw["inbound_line"]), signature_header=signature_header, recorder=recorder)
         server = await dialer_app._serve(bridge.app(), ports.get("twilio", TWILIO_PORT))
         runners.append(server)
-        log.info("Twilio's voice webhook for the number is %s%s (port %d here)", bridge.public_url, VOICE_PATH, server.addresses[0][1])
-        phone_carrier = TwilioCarrier(account_sid, auth_token, number, bridge, base_url=twilio_api or TWILIO_API_URL)
+        log.info("the voice webhook for the number is %s%s (port %d here)", bridge.public_url, VOICE_PATH, server.addresses[0][1])
+        phone_carrier = TwilioCarrier(account_sid, auth_token, number, bridge, base_url=carrier_api)
     else:
         phone_carrier = RingCentral(f"http://127.0.0.1:{carrier_port}", client_id, client_secret, jwt)
     google_auth = None
@@ -425,7 +433,8 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
 
         real = {"highlevel": "GoHighLevel (calendar and CRM)", "google": "Google Calendar", "calendly": "Calendly"}.get(calendar)
         board = Dashboard(dialer, simulated=[
-            "The phone carrier: Twilio, through Media Streams." if twilio else "The phone carrier: a local stand-in for RingCentral's RingOut API.",
+            f"The phone carrier: {'SignalWire' if carrier == 'signalwire' else 'Twilio'}, through Media Streams." if account
+            else "The phone carrier: a local stand-in for RingCentral's RingOut API.",
             "The people calling and called: a local SIP client with scripted answers and synthetic voices. Every name and number is invented.",
             f"Calendar and CRM: {real}." if real else "Calendar and CRM: a local stand-in for HighLevel.",
             "Mail: kept by a local SMTP catcher, none delivered." if mail else "Mail: the SMTP server named in the environment.",
@@ -440,7 +449,8 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
     try:
         yield Running(setter, dialer, agent, people, stacks, mail, models, desk,
                       f"sip:{setter.inbound_number}@127.0.0.1:{stacks['agent'].port}",
-                      {"sheets": sheets_standin, "crm": crm, "calendar": calendar_api, "crm_api": crm_api, "twilio": bridge})
+                      {"sheets": sheets_standin, "crm": crm, "calendar": calendar_api, "crm_api": crm_api, "twilio": bridge,
+                       "recorder": recorder})
     finally:
         stop.set()
         await asyncio.wait(work, timeout=15)
@@ -456,6 +466,8 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
             await r.cleanup()
         if mail:
             await mail.stop()
+        if recorder is not None:
+            await recorder.close()
         await phone_carrier.close()
         await sheets.close()
         if texter is not None:

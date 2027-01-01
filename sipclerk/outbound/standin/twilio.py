@@ -1,5 +1,5 @@
-"""SIMULATED CARRIER. A local stand-in for Twilio, written from its documentation: the Calls resource, the signed voice webhook and the Media Streams
-socket. A person is a SIP endpoint of this machine; the stand-in answers or places that SIP call and relays its audio over the socket the TwiML
+"""SIMULATED CARRIER. A local stand-in for Twilio, written from its documentation: the Calls resource, call recordings, the signed voice webhook and
+the Media Streams socket. A person is a SIP endpoint of this machine; the stand-in answers or places that SIP call and relays its audio over the socket the TwiML
 names, which is what Twilio does with a telephone.
 
 It dials only the SIP addresses its `gateway` gives for a number, so no call can reach a telephone network.
@@ -9,9 +9,11 @@ from __future__ import annotations
 import asyncio
 import base64
 import hmac
+import io
 import json
 import logging
 import secrets
+import wave
 from collections.abc import Callable
 from dataclasses import dataclass
 from xml.etree import ElementTree
@@ -20,7 +22,7 @@ import aiohttp
 from aiohttp import web
 
 from sipclerk import audio
-from sipclerk.outbound.twilio import VOICE_PATH, relay, signature, tap
+from sipclerk.outbound.twilio import SIGNATURE_HEADER, VOICE_PATH, relay, signature, tap
 from sipclerk.sip import message as sm
 from sipclerk.sip.phone import PhoneCall, SoftPhone
 from sipclerk.sip.rtp import RtpSession
@@ -40,8 +42,11 @@ class Call:
 
 class TwilioStandIn:
     def __init__(self, stack: SipStack, *, account_sid: str, auth_token: str, number: str, gateway: Callable[[str], str] | None = None,
-                 public_url: str = "", ring_timeout_s: float = 14.0):
+                 public_url: str = "", ring_timeout_s: float = 14.0, signature_header: str = SIGNATURE_HEADER, signing_key: str = ""):
         self.stack, self.account_sid, self.auth_token, self.number = stack, account_sid, auth_token, number
+        self.signature_header, self.signing_key = signature_header, signing_key or auth_token  # SignalWire signs with its own key
+        self.recordings: dict[str, str] = {}  # recording sid -> call sid, for the calls asked to be recorded
+        self.heard: dict[str, bytearray] = {}  # call sid -> the u-law audio received over its socket
         self.gateway, self.public_url, self.ring_timeout_s = gateway, public_url.rstrip("/"), ring_timeout_s
         self.calls: dict[str, Call] = {}
         self.media_in = 0  # media messages received from the other end of a socket
@@ -61,6 +66,9 @@ class TwilioStandIn:
         app.router.add_get(base + "/{sid}.json", self.read)
         app.router.add_post(base + "/{sid}.json", self.update)
         app.router.add_post(base.removesuffix("/Calls") + "/Messages.json", self.message)
+        app.router.add_post(base + "/{sid}/Recordings.json", self.record)
+        app.router.add_get(base + "/{sid}/Recordings.json", self.list_recordings)
+        app.router.add_get(base.removesuffix("/Calls") + "/Recordings/{rid}.wav", self.download)
         return app
 
     async def close(self) -> None:
@@ -96,6 +104,39 @@ class TwilioStandIn:
         self._dialling[call.sid] = task
         task.add_done_callback(self._tasks.discard)
         return web.json_response(self._body(call), status=201)
+
+    async def record(self, request: web.Request) -> web.Response:
+        if refused := self._refused(request):
+            return refused
+        call = self.calls.get(request.match_info["sid"])
+        if call is None or call.status != "in-progress":
+            return web.json_response({"code": 21220, "message": "Call is not in-progress"}, status=400)
+        sid = "RE" + secrets.token_hex(16)
+        self.recordings[sid] = call.sid
+        return web.json_response({"sid": sid, "status": "in-progress"}, status=201)
+
+    async def list_recordings(self, request: web.Request) -> web.Response:
+        if refused := self._refused(request):
+            return refused
+        call = self.calls.get(request.match_info["sid"])
+        state = "completed" if call is not None and call.status == "completed" else "in-progress"
+        return web.json_response({"recordings": [{"sid": r, "status": state} for r, c in self.recordings.items()
+                                                 if c == request.match_info["sid"]]})
+
+    async def download(self, request: web.Request) -> web.Response:
+        """The recording as a WAV: here, only the side that came over the socket."""
+        if refused := self._refused(request):
+            return refused
+        call_sid = self.recordings.get(request.match_info["rid"])
+        if call_sid is None:
+            return web.json_response({"code": 20404, "message": "The requested resource was not found"}, status=404)
+        out = io.BytesIO()
+        with wave.open(out, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(audio.TELEPHONE_RATE)
+            w.writeframes(audio.decode(bytes(self.heard.get(call_sid, b"")), audio.PCMU))
+        return web.Response(body=out.getvalue(), content_type="audio/x-wav")
 
     async def message(self, request: web.Request) -> web.Response:
         if refused := self._refused(request):
@@ -153,7 +194,7 @@ class TwilioStandIn:
         params = {"CallSid": call.sid, "AccountSid": self.account_sid, "From": call.source, "To": call.to, "CallStatus": "ringing"}
         url = self.public_url + VOICE_PATH
         async with aiohttp.ClientSession() as http:
-            async with http.post(url, data=params, headers={"X-Twilio-Signature": signature(self.auth_token, url, params)}) as r:
+            async with http.post(url, data=params, headers={self.signature_header: signature(self.signing_key, url, params)}) as r:
                 twiml, answered = await r.text(), r.status == 200
         if not answered:
             call.status = "failed"
@@ -182,7 +223,7 @@ class TwilioStandIn:
                     await ws.send_str(json.dumps({"event": "start", "sequenceNumber": "1", "streamSid": stream_sid, "start": {
                         "accountSid": self.account_sid, "streamSid": stream_sid, "callSid": call.sid, "tracks": ["inbound"],
                         "mediaFormat": {"encoding": "audio/x-mulaw", "sampleRate": 8000, "channels": 1}, "customParameters": parameters}}))
-                    await relay(_Counted(ws, self), phone, stream_sid, frames)
+                    await relay(_Counted(ws, self, call.sid), phone, stream_sid, frames)
         finally:
             if not phone.ended:
                 await phone.hangup()
@@ -192,10 +233,10 @@ class TwilioStandIn:
 
 
 class _Counted:
-    """The socket, counting the media messages that arrive on it."""
+    """The socket, counting the media messages that arrive on it and keeping their audio."""
 
-    def __init__(self, ws, owner: TwilioStandIn):
-        self.ws, self.owner = ws, owner
+    def __init__(self, ws, owner: TwilioStandIn, call_sid: str):
+        self.ws, self.owner, self.call_sid = ws, owner, call_sid
 
     async def send_str(self, text: str) -> None:
         await self.ws.send_str(text)
@@ -204,4 +245,5 @@ class _Counted:
         async for msg in self.ws:
             if msg.type == aiohttp.WSMsgType.TEXT and '"media"' in msg.data:
                 self.owner.media_in += 1
+                self.owner.heard.setdefault(self.call_sid, bytearray()).extend(base64.b64decode(json.loads(msg.data)["media"]["payload"]))
             yield msg

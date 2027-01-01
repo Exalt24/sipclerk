@@ -1,8 +1,8 @@
-"""Twilio as the phone carrier: a voice webhook and a bidirectional Media Streams socket in front of the agent's SIP line, and the calls API for
-dialling out.
+"""Twilio, or SignalWire through its Twilio-compatible API, as the phone carrier: a voice webhook and a bidirectional Media Streams socket in front of
+the agent's SIP line, and the calls API for dialling out.
 
 Written from Twilio's documentation (`<Connect><Stream>`, the Media Streams messages, request signing and the Calls resource) and tested against the
-stand-in in `standin/twilio.py`; it has not been run against a live Twilio account.
+stand-in in `standin/twilio.py`. The live runs were on a SignalWire trial account (`scripts/setter_carrier_loop.py`); no Twilio account has run it.
 
 A phone call reaches the agent as a SIP call of this machine: when Twilio opens the media socket, the bridge places a call to the agent's line and
 relays audio both ways, G.711 u-law at 8 kHz on both sides, so the conversation, the voice and the transfer are the ones every other call uses.
@@ -22,6 +22,7 @@ import secrets
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
 import httpx
@@ -39,6 +40,12 @@ VOICE_PATH, MEDIA_PATH = "/twilio/voice", "/twilio/media"
 TOKEN_TTL_S = 600.0
 START_WAIT_S = 10.0
 RING_TIMEOUT_S = 25
+SIGNATURE_HEADER, SIGNALWIRE_HEADER = "X-Twilio-Signature", "X-SignalWire-Signature"
+
+
+def signalwire_api(space: str) -> str:
+    """The Twilio-compatible REST API of one SignalWire space (`name.signalwire.com`)."""
+    return f"https://{space.removeprefix('https://').strip('/')}/api/laml"
 
 
 def signature(auth_token: str, url: str, params: Mapping[str, str]) -> str:
@@ -110,9 +117,12 @@ class Ticket:
 class TwilioBridge:
     """The two public routes, and the SIP leg to the agent behind them."""
 
-    def __init__(self, *, stack: SipStack, agent_port: int, auth_token: str, public_url: str, inbound_number: str, clock=time.monotonic):
+    def __init__(self, *, stack: SipStack, agent_port: int, auth_token: str, public_url: str, inbound_number: str, clock=time.monotonic,
+                 signature_header: str = SIGNATURE_HEADER, recorder: "Recorder | None" = None):
+        """`auth_token` is the secret the carrier signs its webhooks with: Twilio's auth token, or SignalWire's signing key."""
         if not auth_token:
             raise ValueError("the bridge needs the account's auth token to check who is calling it")
+        self.signature_header, self.recorder = signature_header, recorder
         self.stack, self.agent_port, self.inbound_number, self.clock = stack, agent_port, inbound_number, clock
         self.public_url = public_url.rstrip("/")
         self._auth_token = auth_token
@@ -144,7 +154,7 @@ class TwilioBridge:
         """Someone rang the Twilio number: answer with the instruction to open a media stream here."""
         form = {k: str(v) for k, v in (await request.post()).items()}
         expected = signature(self._auth_token, self.public_url + request.path_qs, form)
-        if not hmac.compare_digest(expected, request.headers.get("X-Twilio-Signature", "")):
+        if not hmac.compare_digest(expected, request.headers.get(self.signature_header, "")):
             self.refused += 1
             log.warning("voice webhook refused: the signature does not match")
             return web.Response(status=403, text="bad signature")
@@ -168,9 +178,14 @@ class TwilioBridge:
             await ws.close()
             return ws
         ticket.bridged = True
+        call_sid = str(start.get("callSid", "")) if self.recorder else ""
         try:
+            if call_sid:
+                self.recorder.start(call_sid)
             await relay(ws, call, str(start.get("streamSid", "")), tap(call))
         finally:
+            if call_sid:
+                self.recorder.finish(call_sid)
             if not call.ended:
                 await call.hangup()
             else:
@@ -247,3 +262,71 @@ class TwilioCarrier:
             log.info("cancel of %s refused: %s", call_sid, e)
             return False
         return True
+
+
+class Recorder:
+    """Has the carrier record each bridged call, and fetches its WAV into `folder` once the carrier has it ready. The files are named by the
+    carrier's ids, never by a phone number. Whether the person must be told they are recorded depends on where they are."""
+
+    def __init__(self, account_sid: str, auth_token: str, folder: Path, *, base_url: str = API_URL, client: httpx.AsyncClient | None = None,
+                 poll_s: float = 3.0, wait_s: float = 90.0):
+        self.sid, self.folder, self.poll_s, self.wait_s = account_sid, Path(folder), poll_s, wait_s
+        self.http = client or httpx.AsyncClient(base_url=base_url, timeout=30, auth=(account_sid, auth_token))
+        self.saved: list[Path] = []
+        self._starting: dict[str, asyncio.Task] = {}
+        self._fetching: set[asyncio.Task] = set()
+
+    def start(self, call_sid: str) -> None:
+        self._starting[call_sid] = asyncio.ensure_future(self._start(call_sid))
+
+    def finish(self, call_sid: str) -> None:
+        task = asyncio.ensure_future(self._fetch(call_sid))
+        self._fetching.add(task)
+        task.add_done_callback(self._fetching.discard)
+
+    async def settle(self) -> None:
+        """Returns once the recordings of the calls that have ended are fetched or given up on."""
+        if self._fetching:
+            await asyncio.wait(set(self._fetching), timeout=self.wait_s)
+
+    async def close(self) -> None:
+        await self.settle()
+        await self.http.aclose()
+
+    def _calls(self, call_sid: str) -> str:
+        return f"/2010-04-01/Accounts/{self.sid}/Calls/{call_sid}/Recordings.json"
+
+    async def _start(self, call_sid: str) -> None:
+        try:
+            r = await self.http.post(self._calls(call_sid))
+            r.raise_for_status()
+        except httpx.HTTPError as e:
+            log.warning("a call is not being recorded by the carrier: %s", type(e).__name__)
+
+    async def _fetch(self, call_sid: str) -> None:
+        if starting := self._starting.pop(call_sid, None):
+            await starting
+        deadline = asyncio.get_running_loop().time() + self.wait_s
+        try:
+            while True:
+                r = await self.http.get(self._calls(call_sid))
+                r.raise_for_status()
+                rows = r.json().get("recordings", [])
+                if rows and all(x.get("status", "completed") in ("completed", "absent", "failed") for x in rows):
+                    break
+                if asyncio.get_running_loop().time() >= deadline:
+                    log.warning("the carrier's recording of a call was not ready in %.0f seconds", self.wait_s)
+                    return
+                await asyncio.sleep(self.poll_s)
+            self.folder.mkdir(parents=True, exist_ok=True)
+            for row in rows:
+                if row.get("status", "completed") != "completed":
+                    continue
+                audio_file = await self.http.get(f"/2010-04-01/Accounts/{self.sid}/Recordings/{row['sid']}.wav", follow_redirects=True)
+                audio_file.raise_for_status()
+                path = self.folder / f"{call_sid}-{row['sid']}.wav"
+                path.write_bytes(audio_file.content)
+                self.saved.append(path)
+                log.info("the carrier's recording is saved as %s", path.name)
+        except (httpx.HTTPError, ValueError, KeyError, OSError) as e:
+            log.warning("the carrier's recording of a call could not be fetched: %s", type(e).__name__)

@@ -66,9 +66,10 @@ class Texter:
         self.http = client or httpx.AsyncClient(base_url=base_url, timeout=10, auth=(account_sid, auth_token))
 
     @classmethod
-    def from_env(cls, base_url: str) -> "Texter | None":
-        """None unless texts were asked for (SIPCLERK_SMS=on) and the account's three settings are there."""
-        sid, token, number = (os.environ.get(n, "") for n in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_NUMBER"))
+    def from_env(cls, base_url: str, account: tuple[str, str, str] | None = None) -> "Texter | None":
+        """None unless texts were asked for (SIPCLERK_SMS=on) and the account's three settings are there. `account` is the id, token and number of
+        a carrier already chosen; without one they are Twilio's."""
+        sid, token, number = account or tuple(os.environ.get(n, "") for n in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_NUMBER"))
         if os.environ.get("SIPCLERK_SMS", "").lower() != "on" or not (sid and token and number):
             return None
         return cls(sid, token, number, base_url=base_url, only_to=os.environ.get("SIPCLERK_SMS_ONLY_TO", "").strip())

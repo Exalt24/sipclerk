@@ -134,8 +134,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--demo", action="store_true", help="short retry delays, so retries happen within one run")
     s.add_argument("--clock", help="start the campaign clock at this local time, e.g. 2026-12-29T10:00")
     s.add_argument("--n8n-url", default="", help="send each finished call to this n8n webhook")
-    s.add_argument("--carrier", default="standin", choices=["standin", "twilio"],
-                   help="twilio needs TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_NUMBER and --public-url")
+    s.add_argument("--carrier", default="standin", choices=["standin", "twilio", "signalwire"],
+                   help="with --public-url: twilio needs TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_NUMBER; signalwire needs SIGNALWIRE_SPACE, "
+                        "SIGNALWIRE_PROJECT, SIGNALWIRE_TOKEN, SIGNALWIRE_SIGNING_KEY, SIGNALWIRE_NUMBER")
     s.add_argument("--public-url", default="", help="the https address that reaches port 8803 of this machine")
     s.add_argument("--llm", nargs="?", const="local", default="", choices=["local", "groq"],
                    help="ask a language model about replies the rules cannot read: local (Ollama, SIPCLERK_LLM) or groq (GROQ_API_KEY)")

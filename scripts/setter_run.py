@@ -74,10 +74,10 @@ def seconds_of(path: str) -> float:
 
 
 def write_up(name: str, call: dict, out: Path, calendar: str, mail: list, desk_heard: str, clock: datetime, notes: str = "",
-             title_end: str = "") -> Path:
+             title_end: str = "", script: str = "setter_run.py") -> Path:
     crm, appointment = call.get("crm") or {}, call.get("appointment") or {}
     lines = [f"# {TITLES[name]}{title_end}", "",
-             f"Run {datetime.now():%Y-%m-%d} with `scripts/setter_run.py`, campaign clock starting {clock:%A %Y-%m-%d %H:%M %Z}. "
+             f"Run {datetime.now():%Y-%m-%d} with `scripts/{script}`, campaign clock starting {clock:%A %Y-%m-%d %H:%M %Z}. "
              f"Calendar: {CALENDARS[calendar]}. Audio: real SIP and RTP, Silero VAD, Whisper `small.en` and "
              f"{'Kokoro for the other side' if 'ElevenLabs' in notes else 'Kokoro on the CPU'}. {notes}"
              "The person on the other end is scripted and speaks in a synthetic voice, so their lines below are what Whisper heard.", "",
