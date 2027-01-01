@@ -6,6 +6,8 @@ import asyncio
 import contextlib
 import json
 import socket
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import aiohttp
 import pytest
@@ -16,6 +18,7 @@ from sipclerk.outbound.ringcentral import CarrierError
 from sipclerk.outbound.standin.twilio import TwilioStandIn
 from sipclerk.outbound.twilio import MEDIA_PATH, VOICE_PATH, TwilioBridge, TwilioCarrier, signature, socket_url, stream_twiml
 from sipclerk.setter import app
+from sipclerk.setter.confirm import Texter, text_confirmation
 from sipclerk.setter.standin import callers
 from sipclerk.sip.stack import SipStack
 
@@ -38,6 +41,34 @@ async def serve(application: web.Application, port: int = 0) -> tuple[web.AppRun
 def test_the_signature_is_the_one_in_twilios_own_example():
     params = {"CallSid": "CA1234567890ABCDE", "Caller": "+14158675309", "Digits": "1234", "From": "+14158675309", "To": "+18005551212"}
     assert signature("12345", "https://mycompany.com/myapp.php?foo=1&bar=2", params) == "RSOYDt4T1cUTdK1PDd93/VVr8B8="
+
+
+async def test_a_booking_is_confirmed_by_text_to_the_allowed_number_only(monkeypatch):
+    stack = SipStack("127.0.0.1", 0)
+    await stack.start()
+    standin = TwilioStandIn(stack, account_sid=SID, auth_token=TOKEN, number=NUMBER)
+    runner, base = await serve(standin.app())
+    for name, value in (("TWILIO_ACCOUNT_SID", SID), ("TWILIO_AUTH_TOKEN", TOKEN), ("TWILIO_NUMBER", NUMBER)):
+        monkeypatch.setenv(name, value)
+    monkeypatch.delenv("SIPCLERK_SMS", raising=False)
+    assert Texter.from_env(base) is None, "an account alone does not turn texts on"
+    monkeypatch.setenv("SIPCLERK_SMS", "on")
+    monkeypatch.setenv("SIPCLERK_SMS_ONLY_TO", "+13125550211")
+    texter = Texter.from_env(base)
+    body = text_confirmation("Fernway Growth", datetime(2027, 1, 4, 12, 30, tzinfo=ZoneInfo("America/Chicago")), 30)
+    wrong = Texter(SID, "another token", NUMBER, base_url=base)
+    try:
+        assert await texter.send("+13125550211", body) is True
+        assert await texter.send("+13125550212", body) is False, "outside the allowed number"
+        assert await wrong.send("+13125550211", body) is False, "the account refused"
+        (sent,) = standin.messages
+        assert (sent["to"], sent["from"]) == ("+13125550211", NUMBER)
+        assert sent["body"].startswith("Fernway Growth: your 30 minute call is booked for Monday, January 4 at 12:30 PM CST.")
+    finally:
+        await texter.close()
+        await wrong.close()
+        await runner.cleanup()
+        await stack.stop()
 
 
 def test_the_twiml_streams_to_a_secure_socket_with_the_token():

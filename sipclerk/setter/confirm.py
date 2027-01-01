@@ -1,4 +1,5 @@
-"""The email after a booking, with a calendar file attached, and the "send me information" email. Sent over SMTP.
+"""The email after a booking, with a calendar file attached, and the "send me information" email. Sent over SMTP. With a Twilio account and
+SIPCLERK_SMS=on the booking is confirmed by text message too (Twilio's Messages resource); SIPCLERK_SMS_ONLY_TO limits texts to one number.
 
 Unless SIPCLERK_SMTP_HOST is set, the running setter starts a mail catcher on this machine and sends there, so nothing leaves it. A deployment sets
 SIPCLERK_SMTP_HOST, _PORT, _USER, _PASSWORD and _FROM for a real mail server. SIPCLERK_MAIL_ONLY_TO limits mail to that one address, for a
@@ -13,6 +14,8 @@ import smtplib
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
+
+import httpx
 
 log = logging.getLogger("sipclerk.setter.confirm")
 
@@ -54,6 +57,50 @@ class Mailer:
             return False
 
 
+class Texter:
+    """The booking confirmation as a text message, from the account's Twilio number."""
+
+    def __init__(self, account_sid: str, auth_token: str, number: str, *, base_url: str, only_to: str = "",
+                 client: httpx.AsyncClient | None = None):
+        self.sid, self.number, self.only_to = account_sid, number, only_to
+        self.http = client or httpx.AsyncClient(base_url=base_url, timeout=10, auth=(account_sid, auth_token))
+
+    @classmethod
+    def from_env(cls, base_url: str) -> "Texter | None":
+        """None unless texts were asked for (SIPCLERK_SMS=on) and the account's three settings are there."""
+        sid, token, number = (os.environ.get(n, "") for n in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_NUMBER"))
+        if os.environ.get("SIPCLERK_SMS", "").lower() != "on" or not (sid and token and number):
+            return None
+        return cls(sid, token, number, base_url=base_url, only_to=os.environ.get("SIPCLERK_SMS_ONLY_TO", "").strip())
+
+    async def send(self, to: str, body: str) -> bool:
+        """False when the text was not accepted: the email stays the confirmation."""
+        if self.only_to and to != self.only_to:
+            log.warning("text not sent: the number is outside SIPCLERK_SMS_ONLY_TO")
+            return False
+        try:
+            r = await self.http.post(f"/2010-04-01/Accounts/{self.sid}/Messages.json", data={"To": to, "From": self.number, "Body": body})
+        except httpx.HTTPError as e:
+            log.warning("text not sent: %s", type(e).__name__)
+            return False
+        if r.status_code >= 300:
+            log.warning("text not sent: HTTP %s", r.status_code)
+            return False
+        return True
+
+    async def close(self) -> None:
+        await self.http.aclose()
+
+
+def spoken_when(start: datetime) -> str:
+    return f"{start:%A, %B} {start.day} at {start:%I:%M %p} {start.tzname()}".replace(" 0", " ")
+
+
+def text_confirmation(business: str, start: datetime, minutes: int, moved: bool = False) -> str:
+    return (f"{business}: your {minutes} minute call is {'now' if moved else 'booked for'} {spoken_when(start)}. "
+            "To change the time, call us back on this number.")
+
+
 def _stamp(at: datetime) -> str:
     return at.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
@@ -71,7 +118,7 @@ def ics(uid: str, title: str, start: datetime, minutes: int, now: datetime) -> s
 
 def confirmation(*, to: str, name: str, business: str, title: str, start: datetime, minutes: int, uid: str, now: datetime,
                  moved: bool = False) -> EmailMessage:
-    when = f"{start:%A, %B} {start.day} at {start:%I:%M %p} {start.tzname()}".replace(" 0", " ")
+    when = spoken_when(start)
     m = EmailMessage()
     m["To"] = to
     m["From"] = "setter@fernway.example"

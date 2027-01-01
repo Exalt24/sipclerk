@@ -45,6 +45,7 @@ class TwilioStandIn:
         self.gateway, self.public_url, self.ring_timeout_s = gateway, public_url.rstrip("/"), ring_timeout_s
         self.calls: dict[str, Call] = {}
         self.media_in = 0  # media messages received from the other end of a socket
+        self.messages: list[dict] = []  # text messages accepted
         self._tasks: set[asyncio.Task] = set()
         self._dialling: dict[str, asyncio.Task] = {}
         stack.on_invite = self._on_invite
@@ -59,6 +60,7 @@ class TwilioStandIn:
         app.router.add_post(base + ".json", self.create)
         app.router.add_get(base + "/{sid}.json", self.read)
         app.router.add_post(base + "/{sid}.json", self.update)
+        app.router.add_post(base.removesuffix("/Calls") + "/Messages.json", self.message)
         return app
 
     async def close(self) -> None:
@@ -94,6 +96,18 @@ class TwilioStandIn:
         self._dialling[call.sid] = task
         task.add_done_callback(self._tasks.discard)
         return web.json_response(self._body(call), status=201)
+
+    async def message(self, request: web.Request) -> web.Response:
+        if refused := self._refused(request):
+            return refused
+        form = await request.post()
+        to, source, body = (str(form.get(k, "")) for k in ("To", "From", "Body"))
+        if source != self.number:
+            return web.json_response({"code": 21606, "message": "'From' is not a number of this account"}, status=400)
+        if not to.startswith("+") or not body:
+            return web.json_response({"code": 21211, "message": "Invalid 'To' Phone Number"}, status=400)
+        self.messages.append({"sid": "SM" + secrets.token_hex(16), "to": to, "from": source, "body": body})
+        return web.json_response({"sid": self.messages[-1]["sid"], "status": "queued"}, status=201)
 
     async def read(self, request: web.Request) -> web.Response:
         if refused := self._refused(request):

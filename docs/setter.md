@@ -58,6 +58,13 @@ docker build -t sipclerk-pbx-asterisk pbx/docker/asterisk      # once, about ten
 python scripts/setter_run.py --only handoff --desk-pbx         # starts the container, runs the call, reads the recording, removes it
 ```
 
+## Calendly
+
+`--calendar calendly` with a personal access token (scopes `event_types:read`, `availability:read`, `scheduled_events:read`,
+`scheduled_events:write`, `users:read`) and the event type's URI. [A call run on a real account](setter/calendly.md): free times read, booked through
+`POST /invitees`, read back and cancelled, and Calendly sent its own invitation. The account was free and inside its 14 day Teams Plus trial.
+Calendly offers the times of the event type's own schedule, so set that schedule to the hours and time zone the campaign books in.
+
 ## A hosted model
 
 `--llm groq` (with `GROQ_API_KEY`) sends the same question to Groq in place of the local model. It also picks which of the agency's stored answers a
@@ -92,7 +99,11 @@ ways, so the conversation and the warm transfer are the same as on SIP.
 
 It is written from Twilio's documentation and tested against a stand-in of the Calls API and Media Streams
 ([`sipclerk/outbound/standin/twilio.py`](../sipclerk/outbound/standin/twilio.py)). The signature code gives the same result as Twilio's Python library.
-No call has gone through a Twilio account or the telephone network, and there is no SMS confirmation.
+No call has gone through a Twilio account or the telephone network.
+
+With the three `TWILIO_` settings and `SIPCLERK_SMS=on`, a booking is also confirmed by text message through Twilio's Messages resource;
+`SIPCLERK_SMS_ONLY_TO` limits texts to one number. [A run where the stand-in accepted the text](setter/twilio-standin-sms.md). No text has been sent
+through a Twilio account.
 
 ## A local model for what the rules cannot read
 
@@ -127,6 +138,7 @@ from the environment and are never printed.
 | `GROQ_API_KEY` | Optional: a hosted model writes the CRM summary. Unset, it is built from the answers |
 | `ELEVENLABS_API_KEY` | For `--voice elevenlabs`. `SIPCLERK_ELEVENLABS_MAX_CHARS` (3000), `SIPCLERK_ELEVENLABS_MODEL`, `SIPCLERK_TTS_CACHE` |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER` | For `--carrier twilio` |
+| `SIPCLERK_SMS`, `SIPCLERK_SMS_ONLY_TO` | `on` confirms bookings by text too; the second limits texts to one number |
 | `OLLAMA_URL`, `SIPCLERK_LLM` | For `--llm`: where Ollama listens and which model |
 
 The HighLevel token needs: contacts, contact notes, calendars, calendar events, users (read), custom fields and medias.
@@ -163,6 +175,6 @@ Setter qualification and Setter call recording. A recording link from the media 
   and any words are still taken as a business name.
 - English only.
 - The confirmation is email only.
-- Calendly is written from its developer docs and tested against a stand-in. Booking through its Scheduling API needs a paid plan.
+- Calendly was run on a free account during its trial. Booking through its Scheduling API needs a paid plan once the trial ends.
 - HighLevel appointments are made with notifications off, so no HighLevel workflow or reminder fires from this code.
 - The phone side is the repo's own SIP stack. The calls here ran on one machine, against stand-in carriers and scripted callers.

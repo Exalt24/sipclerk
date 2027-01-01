@@ -44,7 +44,7 @@ from sipclerk.outbound.when import spoken
 from sipclerk.server import master_key_from_env
 from sipclerk.setter import calendars, crmlog, intents
 from sipclerk.setter.agent import SetterCall, Tools
-from sipclerk.setter.confirm import Mailer
+from sipclerk.setter.confirm import Mailer, Texter
 from sipclerk.setter.conversation import SetterConversation
 from sipclerk.setter.highlevel import HighLevel, HighLevelError
 from sipclerk.setter.memory import Memory
@@ -91,8 +91,8 @@ class Setter:
 
     def __init__(self, *, campaign: settings.Campaign, raw: dict, calendar, crm: Crm, memory: Memory, mailer: Mailer, line: AgentLine,
                  clock: Clock, data_dir: Path, transfer: dict, crm_api: HighLevel | None = None, groq: Groq | None = None, outbox=None,
-                 reader: Llm | None = None):
-        self.reader = reader
+                 reader: Llm | None = None, texter: Texter | None = None):
+        self.reader, self.texter = reader, texter
         self._loading: asyncio.Task | None = None
         self.campaign, self.raw, self.calendar, self.crm, self.memory, self.mailer = campaign, raw, calendar, crm, memory, mailer
         self.line, self.clock, self.data_dir, self.transfer, self.crm_api, self.groq, self.outbox = (
@@ -124,7 +124,8 @@ class Setter:
         if self.reader is not None:  # an idle model is dropped from memory: have it back before the first sentence the rules miss
             self._loading = asyncio.get_running_loop().create_task(self.reader.load())
         tools = Tools(calendar=self.calendar, mailer=self.mailer, information=self.raw["information"], business=self.campaign.business,
-                      booking=self.raw["booking"], call_key=secrets.token_hex(8), conversation=conversation, reader=self.reader)
+                      booking=self.raw["booking"], call_key=secrets.token_hex(8), conversation=conversation, reader=self.reader,
+                      texter=self.texter)
 
         def heard_or_said(speaker: str, text: str) -> None:
             on_line(speaker, text)
@@ -367,6 +368,7 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
         mail = MailCatcher(data_dir / "mail")
         mailer = Mailer(port=await mail.start(), sender=mailer.sender)
 
+    texter = Texter.from_env(twilio_api or TWILIO_API_URL)
     calendar_api, crm_api, runners = await open_calendar(calendar, raw, campaign)
     client_id, client_secret, jwt = (secrets.token_hex(8) for _ in range(3))  # made up per run, for the stand-in carrier only
     switch = SipSwitch(stacks["carrier"], lines={campaign.agent_line: agent.uri}, gateway=people.uri)
@@ -411,7 +413,7 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
     if os.environ.get("SIPCLERK_DESK_URI"):
         transfer["destination"] = os.environ["SIPCLERK_DESK_URI"]
     setter = Setter(campaign=campaign, raw=raw, calendar=calendar_api, crm=crm, memory=memory, mailer=mailer, line=agent, clock=run_clock,
-                    data_dir=data_dir, transfer=transfer, crm_api=crm_api, groq=groq, outbox=outbox, reader=reader)
+                    data_dir=data_dir, transfer=transfer, crm_api=crm_api, groq=groq, outbox=outbox, reader=reader, texter=texter)
     dialer = Dialer(campaign=campaign, crm=crm, carrier=phone_carrier, agent=agent, clock=run_clock, sheet=LeadSheet(sheets), outbox=outbox,
                     groq=groq, conversation=setter.for_lead, on_lead=setter.lead_accepted, on_finished=setter.dialled, fallback=summary_line)
     setter.on_event = dialer.event
@@ -456,6 +458,8 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
             await mail.stop()
         await phone_carrier.close()
         await sheets.close()
+        if texter is not None:
+            await texter.close()
         if google_auth is not None:
             await google_auth.close()
         await groq.close()

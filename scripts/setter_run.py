@@ -127,7 +127,7 @@ async def twilio_standin(a: argparse.Namespace):
         yield None, {}
         return
     account, token = "AC" + secrets.token_hex(16), secrets.token_hex(16)  # made up per run
-    os.environ.update(TWILIO_ACCOUNT_SID=account, TWILIO_AUTH_TOKEN=token, TWILIO_NUMBER=TWILIO_NUMBER)
+    os.environ.update(TWILIO_ACCOUNT_SID=account, TWILIO_AUTH_TOKEN=token, TWILIO_NUMBER=TWILIO_NUMBER, SIPCLERK_SMS="on")
     public = a.public_url or f"http://127.0.0.1:{a.twilio_port}"
     stack = SipStack("127.0.0.1", 0)
     await stack.start()
@@ -239,6 +239,11 @@ async def main(a: argparse.Namespace) -> int:
                             (", with an ElevenLabs voice" if elevenlabs.is_voice(a.voice) else "")
                             + ({"local": ", read with a local language model", "groq": ", read with a hosted language model"}.get(a.llm, ""))
                             + (", carried over Media Streams by the Twilio stand-in" if standin else ""))
+            if standin is not None and standin.messages:
+                path.write_text(path.read_text(encoding="utf-8") + "\n".join(
+                    ["", "## Text message the stand-in accepted", ""] + [f"    to {m['to']}: {m['body']}" for m in standin.messages] + [""]),
+                    encoding="utf-8")
+                standin.messages.clear()
             if a.desk_pbx and call["disposition"] == "handed_off":
                 text, seconds = await desk_pbx.heard(data / "desk", line.models)
                 path.write_text(path.read_text(encoding="utf-8") + "\n".join([

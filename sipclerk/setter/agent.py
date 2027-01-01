@@ -23,8 +23,9 @@ class Tools:
     """What one call may do outside the conversation. `log` is the call's own account of it, for the record and the transcript."""
 
     def __init__(self, *, calendar, mailer: confirm.Mailer, information: list[str], business: str, booking: dict, call_key: str,
-                 conversation: sc.SetterConversation, reader=None):
+                 conversation: sc.SetterConversation, reader=None, texter: confirm.Texter | None = None):
         self.reader = reader  # the model asked about a sentence the rules cannot read, or None
+        self.texter = texter  # confirms a booking by text message too, or None
         self.calendar, self.mailer, self.information = calendar, mailer, information
         self.business, self.booking, self.key = business, booking, call_key
         self.conv = conversation
@@ -60,6 +61,9 @@ class Tools:
 
     async def confirm(self, booking: calendars.Booking, moved: bool) -> bool:
         c = self.conv
+        if self.texter is not None and c.phone:
+            body = confirm.text_confirmation(self.business, booking.start.astimezone(c.now.tzinfo), self.booking["minutes"], moved)
+            self.log.append(f"confirmation text to {c.phone}: {'sent' if await self.texter.send(c.phone, body) else 'not sent'}")
         if not c.email:
             return False
         sent = await self.mailer.send(confirm.confirmation(
