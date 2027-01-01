@@ -5,6 +5,7 @@
                                                                      score every stored call against qa/rubric.yaml: JSON per call, a CSV and a text report
     python -m sipclerk after-hours --out docs/after-hours-run.txt    take the scripted callers with the office closed and show what the line did
     python -m sipclerk dialer [--demo] [--clock 2026-12-29T10:00]    run the outbound dialer and its dashboard against the local stand-ins
+    python -m sipclerk setter [--calendar highlevel] [--clock ...]   run the appointment setter: answers the inbound number and dials leads
 
 The at-rest key is the lab key (`SIPCLERK_MASTER_KEY`, or the one in `.secrets/`); it is never printed.
 """
@@ -90,6 +91,28 @@ def cmd_dialer(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_setter(a: argparse.Namespace) -> int:
+    import asyncio
+    import logging
+    import signal
+    from datetime import datetime
+
+    from sipclerk.setter import app
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+    async def go() -> None:
+        stop = asyncio.Event()
+        for sig in (signal.SIGINT, getattr(signal, "SIGBREAK", signal.SIGTERM)):
+            signal.signal(sig, lambda *_: stop.set())
+        await app.run(stop=stop, data_dir=Path(a.data_dir), calendar=a.calendar, demo=a.demo, n8n_url=a.n8n_url,
+                      clock=datetime.fromisoformat(a.clock) if a.clock else None)
+
+    asyncio.run(go())
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="sipclerk")
     sub = ap.add_subparsers(dest="group", required=True)
@@ -101,6 +124,13 @@ def main(argv: list[str] | None = None) -> int:
     d.add_argument("--audio-out", help="write the call audio of the whole run to this WAV when the dialer stops")
     d.add_argument("--stop-file", help=argparse.SUPPRESS)
     d.set_defaults(fn=cmd_dialer)
+    s = sub.add_parser("setter", help="the appointment setter: inbound and outbound calls, booked on a calendar and filed in a CRM")
+    s.add_argument("--data-dir", default=str(ROOT / "scratch" / "setter"))
+    s.add_argument("--calendar", default="standin", choices=["standin", "highlevel", "google", "calendly"])
+    s.add_argument("--demo", action="store_true", help="short retry delays, so retries happen within one run")
+    s.add_argument("--clock", help="start the campaign clock at this local time, e.g. 2026-12-29T10:00")
+    s.add_argument("--n8n-url", default="", help="send each finished call to this n8n webhook")
+    s.set_defaults(fn=cmd_setter)
     qa_p = sub.add_parser("qa", help="QA scoring of stored calls").add_subparsers(dest="cmd", required=True)
     for name, fn in (("fixtures", cmd_fixtures), ("score", cmd_score)):
         p = qa_p.add_parser(name)

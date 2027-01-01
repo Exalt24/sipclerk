@@ -52,9 +52,16 @@ class CallAudio:
     def __init__(self) -> None:
         self.frames: list[tuple[float, int, bytes]] = []  # (wall time, 0 the far end and 1 the agent, 8 kHz pcm)
 
-    def tap(self, rtp: RtpSession) -> None:
-        rtp.on_frame = lambda pcm: self.frames.append((time.time(), 0, pcm))
-        rtp.on_tx = lambda payload: self.frames.append((time.time(), 1, audio.decode(payload, rtp.codec)))
+    def tap(self, rtp: RtpSession, also: "CallAudio | None" = None) -> None:
+        """Record this leg here, and in `also` too (one call's own recording beside the recording of the whole run)."""
+        sinks = [self.frames, *([also.frames] if also else [])]
+
+        def add(side: int, pcm: bytes) -> None:
+            for frames in sinks:
+                frames.append((time.time(), side, pcm))
+
+        rtp.on_frame = lambda pcm: add(0, pcm)
+        rtp.on_tx = lambda payload: add(1, audio.decode(payload, rtp.codec))
 
     def write(self, path: Path) -> float:
         """A mono WAV. Returns the wall time of its first sample (0.0 when nothing was recorded)."""
@@ -196,6 +203,9 @@ class AgentCall:
         self.transcript: list[dict] = []
         self.started = time.monotonic()
         self._task: asyncio.Task | None = None
+        self.task: PipelineTask | None = None
+        self.rtp: RtpSession | None = None
+        self.recording = CallAudio()  # this call alone
 
     def connected(self) -> None:
         """The far end picked up (the carrier says so, or words arrived)."""
@@ -229,7 +239,8 @@ class AgentCall:
         codec, _ = pick
         rtp = await RtpSession.open("127.0.0.1", 0, codec, offer.dtmf_pt)
         rtp.set_remote(offer.host, offer.port)
-        self.line.audio.tap(rtp)
+        self.rtp = rtp
+        self.line.audio.tap(rtp, also=self.recording)
         self.dialog = await inv.answer(sm.build_sdp("127.0.0.1", rtp.local_port, [codec], offer.dtmf_pt), local_host="127.0.0.1")
         if await inv.wait_for_ack() != "acked":
             await rtp.close()
@@ -241,17 +252,26 @@ class AgentCall:
         self.answered.set()
         self._task = asyncio.get_running_loop().create_task(self._run(rtp))
 
+    def make_processor(self) -> "Qualifier":
+        """Where this call's words are decided. The appointment setter gives its own."""
+        return Qualifier(self)
+
+    async def release(self) -> None:
+        """Anything else the call holds (the setter's desk leg), ended before the line's own media."""
+
     async def _run(self, rtp: RtpSession) -> None:
-        qualifier = Qualifier(self)
+        qualifier = self.make_processor()
         pipeline = Pipeline([vp.RtpInput(self.ctx), vp.Vad(self.ctx), vp.Stt(self.ctx), qualifier, vp.Tts(self.ctx), vp.RtpOutput(self.ctx)])
         task = PipelineTask(pipeline, params=PipelineParams(audio_in_sample_rate=audio.STT_RATE, audio_out_sample_rate=audio.TELEPHONE_RATE),
                             idle_timeout_secs=None, cancel_on_idle_timeout=False, enable_rtvi=False, check_dangling_tasks=False)
+        self.task = task
         runner = PipelineRunner(handle_sigint=False, check_dangling_tasks=False)
         run = asyncio.get_running_loop().create_task(runner.run(task))
         try:
             await self.dialog.terminated.wait()
         finally:
             self.conversation.on_hangup()
+            await self.release()
             await task.cancel()
             try:
                 await asyncio.wait_for(run, 5)
@@ -269,6 +289,9 @@ class AgentLine:
         self.voice = voice
         self.audio = CallAudio()
         self._next: AgentCall | None = None
+        self.inbound_number = ""  # a call that dials this number is someone calling in
+        self.inbound: Callable[[IncomingInvite], AgentCall] | None = None
+        self.make_call = AgentCall  # what an outbound call is made of
         stack.on_invite = self._on_invite
 
     @property
@@ -277,7 +300,7 @@ class AgentLine:
 
     def expect(self, conversation: cv.Conversation, on_line, on_do_not_call) -> AgentCall:
         """The dialer places one call at a time, so the next INVITE on this line belongs to the lead being dialled."""
-        self._next = AgentCall(self, conversation, on_line, on_do_not_call)
+        self._next = self.make_call(self, conversation, on_line, on_do_not_call)
         return self._next
 
     def forget(self, call: AgentCall) -> None:
@@ -285,8 +308,11 @@ class AgentLine:
             self._next = None
 
     async def _on_invite(self, inv: IncomingInvite) -> None:
+        if self.inbound and sm.number_in_uri(inv.req.request_uri) == self.inbound_number:
+            await self.inbound(inv).answer(inv)
+            return
         call, self._next = self._next, None
-        if call is None:  # nobody is being dialled: this line takes no other calls
+        if call is None:  # nobody is being dialled and nobody dialled the inbound number
             inv.reject(486, "Busy Here")
             return
         await call.answer(inv)

@@ -1,4 +1,4 @@
-"""The lead list as uploaded: a CSV with name, company and phone, and optionally a time zone and consent. Every row is accepted or refused with a
+"""The lead list as uploaded: a CSV with name, company and phone, and optionally an email, a time zone and consent. Every row is accepted or refused with a
 reason. With a consent column only a yes is called, and a no on any row covers every row with that number."""
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import io
 import re
 from dataclasses import dataclass, field
 
+from sipclerk.intake.parsers import EMAIL_RE
 from sipclerk.outbound import zones
 from sipclerk.sip import message as sm
 
@@ -26,6 +27,7 @@ class NewLead:
     phone: str
     suppressed: bool = False  # on the do-not-call list: kept on record, never dialled
     tz: str = ""
+    email: str = ""  # optional column, used by the appointment setter for its confirmation
 
 
 @dataclass
@@ -93,5 +95,6 @@ def parse_csv(text: str, *, dnc: set[str], known: set[str]) -> Upload:
             out.rejected.append({"row": number, "name": name or "(blank)", "reason": reason})
             continue
         seen.add(phone)
-        out.accepted.append(NewLead(name, company, phone, suppressed=phone in dnc, tz=tz))
+        email = (row.get(headers.get("email", ""), "") or "").strip().lower()[:120]
+        out.accepted.append(NewLead(name, company, phone, suppressed=phone in dnc, tz=tz, email=email if EMAIL_RE.match(email) else ""))
     return out

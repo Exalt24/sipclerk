@@ -86,6 +86,10 @@ class Conversation:
         out: list = [Say(self.line(closing, **extra))] if closing else []
         return [*out, Hangup(disposition)]
 
+    def prewarm(self) -> list[str]:
+        """The lines worth rendering before the phone rings."""
+        return [f"{self.line('intro')} {self.line('ask_minute')}", self.line("ask_decider"), self.line("voicemail_message")]
+
     # ---- events
 
     def opening(self) -> list:

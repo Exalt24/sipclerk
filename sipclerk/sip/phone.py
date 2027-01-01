@@ -159,6 +159,8 @@ class StaffEndpoint:
         self.calls: list[PhoneCall] = []
         self.invites: list[IncomingInvite] = []
         self.hello_pcm: bytes = b""
+        self.hello_after_whisper = False  # greet once the transferring agent has finished speaking, so the bridged caller hears it
+        self._greeting: asyncio.Task | None = None
         stack.on_invite = self.handle
 
     async def handle(self, inv: IncomingInvite) -> None:
@@ -186,5 +188,12 @@ class StaffEndpoint:
         rtp.start()
         call = PhoneCall(d, rtp, codec, inv.offer)
         self.calls.append(call)
-        if self.hello_pcm:
+        if self.hello_pcm and self.hello_after_whisper:
+            self._greeting = asyncio.get_running_loop().create_task(self._greet_after_whisper(call))
+        elif self.hello_pcm:
             call.say(self.hello_pcm)
+
+    async def _greet_after_whisper(self, call: PhoneCall) -> None:
+        if await call.wait_for_speech(10, since=call.started) is not None:
+            await call.wait_for_quiet(1.0, 30)
+        call.say(self.hello_pcm)

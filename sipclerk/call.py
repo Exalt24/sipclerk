@@ -45,74 +45,19 @@ class Faults:
     llm_fail: bool = False
 
 
-class CallSession:
-    def __init__(self, *, server, tenant: LoadedTenant, dialog: Dialog, rtp: RtpSession, codec: str, caller: str, call_id: str,
-                 now_utc: datetime, models: Models, llm: Llm, stack: SipStack, faults: Faults):
-        self.server = server
-        self.tenant = tenant
-        self.cfg = tenant.config
-        self.dialog = dialog
-        self.rtp = rtp
-        self.codec = codec
-        self.caller = caller
-        self.call_id = call_id
-        self.models = models
-        self.llm = llm
-        self.stack = stack
-        self.faults = faults
-        self.started = time.monotonic()
-        self.started_wall = time.time()
-        self.machine = IntakeMachine(tenant, call_id, caller, now_utc, now_fn=getattr(server, "now_fn", None))
-        self.ctx = vp.CallContext(call_id, self.cfg, self.machine, models, llm, rtp, self.cfg.voice, self.machine.today)
-        self.ctx.stt_fail_calls = set(faults.stt_fail_calls)
-        self.ctx.on_submit = self._on_submit
-        self.ctx.on_hangup = lambda reason: asyncio.get_running_loop().create_task(self._hang_up(reason))
-        self.ctx.on_transfer = self._transfer
-        self.finished = asyncio.Event()
-        self.ended_by = ""
-        self.task: PipelineTask | None = None
-        self._rec_in: list[bytes] = []
-        self._rec_out: list[bytes] = []
+class WarmTransfer:
+    """The warm transfer, shared by the intake line and the appointment setter: ring the desk, whisper who is coming, bridge the two calls.
+
+    The class using it has `cfg` (`transfer.destination`, `.ring_timeout_s`, `.whisper`, and `did`, `tenant_id`, `voice`), `stack`, `rtp`, `dialog`,
+    `models`, `task`, `finished`, the fields `begin_transfer_state` sets, and `_whisper_summary(reason)`.
+    """
+
+    def begin_transfer_state(self) -> None:
         self.staff: tuple[Dialog, RtpSession] | None = None
         self._transfer_task: asyncio.Task | None = None
         self._leg_rtp: RtpSession | None = None  # the desk leg's media socket from the moment it is opened
         self.transfer_info: dict = {}
         self.bridged_at: float | None = None
-        self.submitted_key: str | None = None
-        rtp.on_frame = self._tap_in
-        rtp.on_tx = self._tap_out
-
-    # ---- recording taps (only while consent allows)
-
-    def _tap_in(self, pcm: bytes) -> None:
-        if self.machine.recording:
-            self._rec_in.append(pcm)
-
-    def _tap_out(self, payload: bytes) -> None:
-        if self.machine.recording:
-            self._rec_out.append(audio.decode(payload, self.rtp.codec))
-
-    def recording_pcm(self) -> bytes | None:
-        if not (self._rec_in or self._rec_out) or not self.machine.recording:
-            return None
-        n = max(len(self._rec_in), len(self._rec_out))
-        zero = bytes(audio.FRAME_SAMPLES * 2)
-        a = np.frombuffer(b"".join(self._rec_in + [zero] * (n - len(self._rec_in))), dtype=np.int16).astype(np.int32)
-        b = np.frombuffer(b"".join(self._rec_out + [zero] * (n - len(self._rec_out))), dtype=np.int16).astype(np.int32)
-        return np.clip(a + b, -32768, 32767).astype(np.int16).tobytes()
-
-    # ---- machine callbacks
-
-    def _on_submit(self, record: dict) -> None:
-        """The intake is complete: queue the case-management delivery now, while the closing line is still being spoken."""
-        self.submitted_key = record["idempotency_key"]
-        if delivery.queue_call(self.server.outbox, self.cfg, record, [], 0, only="bridge"):
-            asyncio.get_running_loop().create_task(self.server.outbox.deliver_due())
-
-    async def _hang_up(self, reason: str) -> None:
-        self.ended_by = self.ended_by or f"agent:{reason}"
-        await self.dialog.bye()
-        self.finished.set()
 
     async def _transfer(self, reason: str) -> tuple[bool, str]:
         """The desk leg runs as its own task, so ending the call can cancel it wherever it is: ringing, being whispered to or bridged."""
@@ -192,22 +137,6 @@ class CallSession:
         loop.create_task(self._watch_bridge())
         return True, "answered"
 
-    def _whisper_summary(self, reason: str) -> str:
-        f = self.machine.fields
-        name = f["full_name"].value
-        area = f["practice_area"].value
-        if self.cfg.language == "nl":  # spoken to staff by the Dutch voice, so it is Dutch
-            bits = [f"Beller {name}." if name else "Naam van de beller niet vastgelegd."]
-            if area:
-                bits.append(f"Soort zaak {self.cfg.area(str(area)).label if self.cfg.area(str(area)) else area}.")
-            bits.append("Reden van doorverbinden: " + reason.replace("_", " ").split(":")[0] + ".")
-            return " ".join(bits)
-        bits = [f"Caller {name}." if name else "Caller name not captured."]
-        if area:
-            bits.append(f"Matter type {self.cfg.area(str(area)).label if self.cfg.area(str(area)) else area}.")
-        bits.append("Reason for transfer: " + reason.replace("_", " ").split(":")[0] + ".")
-        return " ".join(bits)
-
     async def _ringback(self, stop: asyncio.Event) -> None:
         while not stop.is_set():
             self.rtp.send_linear(tone(440, RINGBACK_ON_S, amp=3000))
@@ -234,6 +163,87 @@ class CallSession:
             self.ended_by = "staff"
             await self.dialog.bye()
         self.finished.set()
+
+class CallSession(WarmTransfer):
+    def __init__(self, *, server, tenant: LoadedTenant, dialog: Dialog, rtp: RtpSession, codec: str, caller: str, call_id: str,
+                 now_utc: datetime, models: Models, llm: Llm, stack: SipStack, faults: Faults):
+        self.server = server
+        self.tenant = tenant
+        self.cfg = tenant.config
+        self.dialog = dialog
+        self.rtp = rtp
+        self.codec = codec
+        self.caller = caller
+        self.call_id = call_id
+        self.models = models
+        self.llm = llm
+        self.stack = stack
+        self.faults = faults
+        self.started = time.monotonic()
+        self.started_wall = time.time()
+        self.machine = IntakeMachine(tenant, call_id, caller, now_utc, now_fn=getattr(server, "now_fn", None))
+        self.ctx = vp.CallContext(call_id, self.cfg, self.machine, models, llm, rtp, self.cfg.voice, self.machine.today)
+        self.ctx.stt_fail_calls = set(faults.stt_fail_calls)
+        self.ctx.on_submit = self._on_submit
+        self.ctx.on_hangup = lambda reason: asyncio.get_running_loop().create_task(self._hang_up(reason))
+        self.ctx.on_transfer = self._transfer
+        self.finished = asyncio.Event()
+        self.ended_by = ""
+        self.task: PipelineTask | None = None
+        self._rec_in: list[bytes] = []
+        self._rec_out: list[bytes] = []
+        self.begin_transfer_state()
+        self.submitted_key: str | None = None
+        rtp.on_frame = self._tap_in
+        rtp.on_tx = self._tap_out
+
+    # ---- recording taps (only while consent allows)
+
+    def _tap_in(self, pcm: bytes) -> None:
+        if self.machine.recording:
+            self._rec_in.append(pcm)
+
+    def _tap_out(self, payload: bytes) -> None:
+        if self.machine.recording:
+            self._rec_out.append(audio.decode(payload, self.rtp.codec))
+
+    def recording_pcm(self) -> bytes | None:
+        if not (self._rec_in or self._rec_out) or not self.machine.recording:
+            return None
+        n = max(len(self._rec_in), len(self._rec_out))
+        zero = bytes(audio.FRAME_SAMPLES * 2)
+        a = np.frombuffer(b"".join(self._rec_in + [zero] * (n - len(self._rec_in))), dtype=np.int16).astype(np.int32)
+        b = np.frombuffer(b"".join(self._rec_out + [zero] * (n - len(self._rec_out))), dtype=np.int16).astype(np.int32)
+        return np.clip(a + b, -32768, 32767).astype(np.int16).tobytes()
+
+    # ---- machine callbacks
+
+    def _on_submit(self, record: dict) -> None:
+        """The intake is complete: queue the case-management delivery now, while the closing line is still being spoken."""
+        self.submitted_key = record["idempotency_key"]
+        if delivery.queue_call(self.server.outbox, self.cfg, record, [], 0, only="bridge"):
+            asyncio.get_running_loop().create_task(self.server.outbox.deliver_due())
+
+    async def _hang_up(self, reason: str) -> None:
+        self.ended_by = self.ended_by or f"agent:{reason}"
+        await self.dialog.bye()
+        self.finished.set()
+
+    def _whisper_summary(self, reason: str) -> str:
+        f = self.machine.fields
+        name = f["full_name"].value
+        area = f["practice_area"].value
+        if self.cfg.language == "nl":  # spoken to staff by the Dutch voice, so it is Dutch
+            bits = [f"Beller {name}." if name else "Naam van de beller niet vastgelegd."]
+            if area:
+                bits.append(f"Soort zaak {self.cfg.area(str(area)).label if self.cfg.area(str(area)) else area}.")
+            bits.append("Reden van doorverbinden: " + reason.replace("_", " ").split(":")[0] + ".")
+            return " ".join(bits)
+        bits = [f"Caller {name}." if name else "Caller name not captured."]
+        if area:
+            bits.append(f"Matter type {self.cfg.area(str(area)).label if self.cfg.area(str(area)) else area}.")
+        bits.append("Reason for transfer: " + reason.replace("_", " ").split(":")[0] + ".")
+        return " ".join(bits)
 
     # ---- run
 

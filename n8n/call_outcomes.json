@@ -25,7 +25,9 @@
             { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c1", "leftValue": "={{ $json.body.disposition }}", "rightValue": "interested", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "interested" },
             { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c2", "leftValue": "={{ $json.body.disposition }}", "rightValue": "callback", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "callback" },
             { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c3", "leftValue": "={{ $json.body.disposition }}", "rightValue": "referral", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "referral" },
-            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c4", "leftValue": "={{ $json.body.disposition }}", "rightValue": "do_not_call", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "do not call" }
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c4", "leftValue": "={{ $json.body.disposition }}", "rightValue": "do_not_call", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "do not call" },
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c5", "leftValue": "={{ $json.body.disposition }}", "rightValue": "booked", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "booked" },
+            { "conditions": { "options": { "caseSensitive": true, "typeValidation": "strict", "version": 2 }, "combinator": "and", "conditions": [ { "id": "c6", "leftValue": "={{ $json.body.disposition }}", "rightValue": "booking_failed", "operator": { "type": "string", "operation": "equals" } } ] }, "renameOutput": true, "outputKey": "booking failed" }
           ]
         },
         "options": { "fallbackOutput": "extra", "renameFallbackOutput": "no task" }
@@ -87,6 +89,46 @@
           { "id": "s6", "name": "due", "value": "next business day", "type": "string" },
           { "id": "s7", "name": "detail", "value": "=Ask for the person they named: {{ $json.body.fields.referred_to }}.", "type": "string" },
           { "id": "s8", "name": "draft", "value": "", "type": "string" }
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Booked: prepare strategy call",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 1100],
+      "parameters": {
+        "assignments": { "assignments": [
+          {"id": "s1", "name": "lead_id", "value": "={{ $json.body.lead_id }}", "type": "number"},
+          {"id": "s2", "name": "call_id", "value": "={{ $json.body.call_id }}", "type": "string"},
+          {"id": "s3", "name": "name", "value": "={{ $json.body.name }}", "type": "string"},
+          {"id": "s4", "name": "company", "value": "={{ $json.body.company }}", "type": "string"},
+          {"id": "s5", "name": "kind", "value": "prepare_call", "type": "string"},
+          {"id": "s6", "name": "due", "value": "={{ $json.body.when_spoken }}", "type": "string"},
+          {"id": "s7", "name": "detail", "value": "=Strategy call booked {{ $json.body.when_spoken }}. {{ $json.body.note }}", "type": "string"},
+          {"id": "s8", "name": "draft", "value": "", "type": "string"}
+        ] },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "Booking failed: set a time",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [520, 1300],
+      "parameters": {
+        "assignments": { "assignments": [
+          {"id": "s1", "name": "lead_id", "value": "={{ $json.body.lead_id }}", "type": "number"},
+          {"id": "s2", "name": "call_id", "value": "={{ $json.body.call_id }}", "type": "string"},
+          {"id": "s3", "name": "name", "value": "={{ $json.body.name }}", "type": "string"},
+          {"id": "s4", "name": "company", "value": "={{ $json.body.company }}", "type": "string"},
+          {"id": "s5", "name": "kind", "value": "set_time", "type": "string"},
+          {"id": "s6", "name": "due", "value": "next business day", "type": "string"},
+          {"id": "s7", "name": "detail", "value": "=The calendar did not take the booking. Call them to set a time. {{ $json.body.note }}", "type": "string"},
+          {"id": "s8", "name": "draft", "value": "", "type": "string"}
         ] },
         "options": {}
       }
@@ -154,10 +196,14 @@
       [ { "node": "Callback: schedule", "type": "main", "index": 0 } ],
       [ { "node": "Referral: find contact", "type": "main", "index": 0 } ],
       [ { "node": "Append to DoNotCall tab", "type": "main", "index": 0 } ],
+      [ { "node": "Booked: prepare strategy call", "type": "main", "index": 0 } ],
+      [ { "node": "Booking failed: set a time", "type": "main", "index": 0 } ],
       [ { "node": "No task: dialer retries or closes", "type": "main", "index": 0 } ]
     ] },
     "Interested: send quote": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] },
     "Callback: schedule": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] },
-    "Referral: find contact": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] }
+    "Referral: find contact": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] },
+    "Booked: prepare strategy call": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] },
+    "Booking failed: set a time": { "main": [ [ { "node": "Create follow-up task", "type": "main", "index": 0 }, { "node": "Append to FollowUps tab", "type": "main", "index": 0 } ] ] }
   }
 }

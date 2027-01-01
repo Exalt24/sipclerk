@@ -18,6 +18,7 @@ from sipclerk.sip.rtp import RtpSession
 from sipclerk.sip.stack import IncomingInvite, SipStack
 
 log = logging.getLogger("sipclerk.standin.prospects")
+HANG_UP = "<hang up>"  # a scripted reply that ends the call instead of saying anything
 
 # which question was asked, read from what the prospect heard; the first that matches wins
 CUES = [
@@ -34,9 +35,9 @@ CUES = [
 ]
 
 
-def cue_in(heard: str) -> str:
+def cue_in(heard: str, cues: list[tuple[str, str]] = CUES) -> str:
     t = heard.lower()
-    return next((name for name, pattern in CUES if re.search(pattern, t)), "")
+    return next((name for name, pattern in cues if re.search(pattern, t)), "")
 
 
 @dataclass
@@ -51,7 +52,7 @@ class Persona:
 
     def lines(self) -> list[str]:
         said = [x for r in (*self.replies.values(), *self.later.values()) for x in r]
-        return [self.greeting, *said, *([self.voicemail] if self.voicemail else [])]
+        return [x for x in (self.greeting, *said, self.voicemail) if x and x != HANG_UP]
 
 
 PERSONAS: dict[str, Persona] = {
@@ -78,7 +79,8 @@ PERSONAS: dict[str, Persona] = {
 
 
 class ProspectPhones:
-    def __init__(self, stack: SipStack, models, personas: dict[str, Persona] | None = None):
+    def __init__(self, stack: SipStack, models, personas: dict[str, Persona] | None = None, cues: list[tuple[str, str]] = CUES):
+        self.cues = cues
         self.stack = stack
         self.models = models
         self.personas = PERSONAS if personas is None else personas
@@ -128,7 +130,7 @@ class ProspectPhones:
                 await call.say_and_wait(tone(1000, 0.5, amp=6000))
                 await asyncio.wait_for(dialog.terminated.wait(), 45)
             else:
-                await self._converse(call, person, replies)
+                await self.converse(call, person, replies)
         except asyncio.TimeoutError:
             pass
         finally:
@@ -141,8 +143,10 @@ class ProspectPhones:
         pcm, _ = await self.models.synthesize(text, person.voice)
         await call.say_and_wait(pcm)
 
-    async def _converse(self, call: PhoneCall, person: Persona, replies: dict[str, list[str]]) -> None:
-        await self._say(call, person, person.greeting)
+    async def converse(self, call: PhoneCall, person: Persona, replies: dict[str, list[str]]) -> None:
+        """Hold up one side of a call that is already open, whoever placed it."""
+        if person.greeting:  # someone who was rung speaks first; someone who rang waits for the greeting
+            await self._say(call, person, person.greeting)
         used: Counter = Counter()
         last, heard, mark = person.greeting, "", time.monotonic()
         while not call.ended:
@@ -157,7 +161,7 @@ class ProspectPhones:
             text = (await self.models.transcribe(audio.resample(pcm, audio.TELEPHONE_RATE, audio.STT_RATE))).text
             mark = end
             heard = f"{heard} {text}".strip()
-            cue = cue_in(heard)
+            cue = cue_in(heard, self.cues)
             log.info("prospect heard a line of %d characters, cue %r", len(text), cue)
             if not cue:
                 continue
@@ -172,6 +176,8 @@ class ProspectPhones:
                     continue
                 reply = options[min(used[cue], len(options) - 1)]
                 used[cue] += 1
+            if reply == HANG_UP:
+                return
             last = reply
             await asyncio.sleep(0.3)
             await self._say(call, person, reply)

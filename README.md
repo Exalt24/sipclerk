@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Exalt24/sipclerk/actions/workflows/ci.yml/badge.svg)](https://github.com/Exalt24/sipclerk/actions/workflows/ci.yml)
 
-A voice intake line for sample law firms: a real SIP call comes in, the dialled number picks the firm, and the intake rules run in code.
+A voice intake line for sample law firms: a real SIP call comes in, the dialled number picks the firm, and the intake rules run in code. On the same SIP stack: an [outbound dialer](#outbound-dialer) and an [appointment setter](#appointment-setter) that books on a calendar during the call.
 
 ![A SIPp container places an INVITE with G.711 audio and keypad digits at the line, which answers, takes the intake and saves the record](docs/demo.gif)
 
@@ -88,6 +88,30 @@ The list needs `name`, `company` and `phone` columns, and every refused row says
 
 The Google Sheet row is found by phone number before each write, so sorting the sheet is safe.
 
+## Appointment setter
+
+One agent for a sample marketing agency, Fernway Growth, that answers the agency's number and dials uploaded leads. Whole calls, transcribed: [outbound with a price objection](docs/setter/outbound.md), [inbound with two objections](docs/setter/objections.md), [a booking moved](docs/setter/reschedule.md), [a handoff to a person](docs/setter/handoff.md) and [one booked on Google Calendar](docs/setter/google.md).
+
+- **Inbound and outbound:** one conversation for the published number and for dialled leads, with calling hours, retries and a do-not-call list.
+- **Qualification:** need, budget, timeline and decision maker. A lead that does not fit is offered a starter guide instead of a call.
+- **Objections:** price, not interested, send me information, we already have someone, and bad time, each tested for a match and for a near miss.
+- **Live booking:** free times are read from a GoHighLevel calendar, Google Calendar or Calendly during the call, booked, and read back.
+- **Confirmation:** an email with a calendar file.
+- **CRM:** a HighLevel contact, the recording, a note with the outcome, summary, transcript and recording link, and custom fields, read back.
+- **Handoff:** a warm transfer to a desk phone with a spoken whisper, or a callback time when nobody can take it.
+- **Backend:** the rules are code, each caller is remembered in SQLite and answers come from a full text index. No prompt decides what happens next.
+
+**What it was tested against:** real services: a HighLevel developer sandbox (calendar, appointments read back, contacts, notes, media library, custom fields) and Google Calendar (a temporary calendar, deleted afterwards). Real on this machine: SIP and RTP audio, Silero VAD, Whisper, Kokoro and n8n. Stand-ins: the phone carrier (RingCentral RingOut), Calendly (written from its developer docs), the mail server (a local SMTP catcher, nothing delivered) and the desk phone. The people on every call are scripted and speak in synthetic voices on 555-02xx numbers.
+
+```
+pip install -r requirements-voice.txt && python scripts/fetch_models.py   # once, for the speech models
+python -m sipclerk setter                          # HighLevel stand-in, dashboard on http://127.0.0.1:8800
+python -m sipclerk setter --calendar highlevel     # a HighLevel sub-account, token and location id from the environment
+python scripts/setter_run.py                       # four whole calls with scripted callers, one markdown file each
+```
+
+Settings, the objection table and the limits: [`docs/setter.md`](docs/setter.md).
+
 ## Run it
 
 Needs Python 3.13, Docker Desktop for the SIPp caller (needs `host.docker.internal`, seen on Windows only), and [Ollama](https://ollama.com) with `qwen3.5:4b` (`ollama pull qwen3.5:4b`). Timings are on an RTX 5070 Ti, Whisper in float16. No GPU is required: it falls back to CPU int8 by itself (`SIPCLERK_DEVICE` forces one). The timings here are from the GPU run.
@@ -135,6 +159,7 @@ python -m sipclerk after-hours --out docs/after-hours-run.txt  # six scripted ca
 | Unit and property, with stand-in models for the line | `python -m pytest` | 4,008 in October; the full run of 2026-12-13: 4,612 passed, with the 44 spoken, Dutch spoken and Docker tests left out of a plain run |
 | QA scoring | `python -m pytest tests/test_qa.py` | 34 |
 | After hours | `python -m pytest tests/test_after_hours.py` | 36 |
+| Appointment setter | `python -m pytest tests/test_setter_*.py` | 78 |
 | QA and after hours, deliberate breaks | `python scripts/mutation_check.py --only <the 12 ids added 2026-12-13 in scripts/mutants.py>` | 12 of 12 killed, [report](docs/mutation_report_qa.json) |
 | Spoken scenarios | `python -m pytest -m voice` (about 25 minutes) | 25 |
 | Mutation check | `python scripts/mutation_check.py --layer all` (about 45 minutes) | 255 breaks, each must fail a named test |

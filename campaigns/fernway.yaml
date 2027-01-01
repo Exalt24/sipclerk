@@ -1,0 +1,136 @@
+# An appointment setter campaign for a made-up marketing agency. One agent takes the calls that ring `inbound_line` and dials the leads that are
+# uploaded. Every line the agent can say is here; the branching is in sipclerk/setter/conversation.py.
+campaign: fernway-appointment-setter
+business: Fernway Growth
+voice: af_heart
+caller_id: "+13125550200"   # 555-01xx and 555-02xx numbers here are reserved for fiction
+agent_line: "+13125550201"  # outbound: the carrier rings this first (RingOut), then the lead
+inbound_line: "+13125550202"  # inbound: the number the agency publishes
+
+do_not_call:
+  - "+13125550218"
+
+calling_hours:
+  timezone: America/Chicago
+  opens: "09:00"
+  closes: "17:00"
+  days: [mon, tue, wed, thu, fri]
+
+max_attempts: 3
+retry_seconds:
+  busy: 600
+  no_answer: 7200
+  voicemail: 14400
+  no_response: 7200
+  hung_up: 7200
+  failed: 600
+
+demo:
+  max_attempts: 2
+  retry_seconds:
+    busy: 45
+    no_answer: 60
+    voicemail: 75
+    no_response: 60
+    hung_up: 60
+    failed: 30
+
+# Who is booked and when a person can take a handed-over call
+booking:
+  title: "Strategy call with Fernway Growth"
+  minutes: 30
+  days_ahead: 14
+  notice_minutes: 120   # the earliest slot offered is this far from now
+
+qualification:
+  min_budget_usd_month: 1000   # under this a strategy call is not offered
+  max_months_to_start: 6       # starting later than this is filed as not ready yet
+
+transfer:
+  destination: "sip:setter-desk@127.0.0.1:5099"   # the desk phone of the person on duty
+  ring_timeout_s: 15
+  whisper: "Handing you a caller from the appointment setter. {summary}"
+
+# What the "send me information" email says
+information:
+  - "We run Google and Meta ads, build landing pages and follow up new leads, mostly for local service businesses."
+  - "We work with dental practices, other local clinics and home service companies such as roofers and plumbers."
+  - "The first term is three months, and after that it runs month to month."
+  - "The ad account and the website stay in your name."
+
+# Answers to questions, looked up by full text search (sipclerk/setter/memory.py). `ask` is how people word it.
+knowledge:
+  - ask: "What services do you offer? What does your agency do?"
+    answer: "We run Google and Meta ads, build landing pages and follow up new leads, mostly for local service businesses."
+  - ask: "Do you work with dentists, dental practices and clinics?"
+    answer: "Yes, we work with dental practices and other local clinics."
+  - ask: "Do you work with roofers, plumbers, contractors and home services?"
+    answer: "Yes, home service companies such as roofers and plumbers are a large part of what we do."
+  - ask: "Is there a long contract? Can I cancel? What is the minimum term?"
+    answer: "The first term is three months, and after that it runs month to month."
+  - ask: "Where are you based? Where is your office?"
+    answer: "We are based in Chicago and work with businesses across the United States."
+  - ask: "How long does it take to see results or get the first leads?"
+    answer: "Ads usually bring the first leads within two weeks, and search ranking takes a few months."
+  - ask: "Who owns the ad account and the website?"
+    answer: "You do. The ad account and the website stay in your name."
+
+lines:
+  intro: "Hi {first_name}, this is the automated assistant calling for {business}. We help local businesses get more customers from online marketing."
+  ask_minute: "Do you have two minutes for a few quick questions?"
+  greeting_inbound: "Thank you for calling {business}. This is the automated assistant."
+  ask_reason: "What can I help you with today?"
+  welcome_back: "Welcome back, {first_name}."
+  ask_existing: "I have you down for {when}. Do you want to keep that time, move it, or is it something else?"
+  ask_name: "Can I get your first and last name?"
+  got_name: "Thanks, {first_name}."
+  ask_company: "What is the name of your business?"
+  ask_need: "What would you like more of from your marketing right now?"
+  ask_budget: "About how much can you put into marketing in a month, including ad spend?"
+  ask_timeline: "When would you like to get started?"
+  ask_decider: "Are you the person who makes the decision on marketing?"
+  ask_join: "Can the person who decides join the call with you?"
+  ask_book: "Would you like a free thirty minute strategy call with our team lead?"
+  checking: "Let me check the calendar."
+  ask_slot_two: "I have {first} or {second}. Which one works for you?"
+  ask_slot_one: "I have {first}. Does that work for you?"
+  ask_day: "What day and time would suit you?"
+  nothing_then: "I have nothing open then."
+  slot_taken: "That time was just taken."
+  ask_email: "What email address should I send the details to?"
+  ask_email_check: "I have {email}. Is that right?"
+  email_unclear: "Sorry, I did not get that email address."
+  booking_now: "One moment while I book that."
+  booked: "You are booked for {when}. I sent a confirmation to your email. Talk to you then."
+  booked_no_email: "You are booked for {when}. Someone from {business} will send you the details. Talk to you then."
+  moved: "Done. Your call is now {when}. I sent a new confirmation. Talk to you then."
+  kept: "Great, we will talk then. Have a good day."
+  cancelled: "I have cancelled that time. Call us whenever you want another. Have a good day."
+  calendar_down: "I cannot reach the calendar right now. Someone from {business} will call you to set the time. Have a good day."
+  info_sent: "I just sent it to you."
+  info_failed: "Someone from {business} will email it to you."
+  nurture: "Thanks for telling me. From what you said, a strategy call is not the right step yet. Would an email with our starter guide help?"
+  nurture_close: "No problem. Thanks for your time, and have a good day."
+  nurture_sent: "I just sent the guide. Thanks for your time, and have a good day."
+  objection_price: "That is fair. The call is free, and the monthly fee depends on your area and your goal, so you get a number in writing before you decide anything."
+  objection_not_interested: "I understand. Most owners say that before they see what a new customer costs them online, and the call shows you that number."
+  objection_send_info: "Happy to."
+  objection_have_someone: "Good to hear you have help already. The call is a second look at what each lead costs you today, and you keep your agency if the numbers are good."
+  objection_no_book: "No pressure. It is thirty minutes, and you leave with your cost per lead whether or not we work together."
+  connecting: "One moment, I will connect you with a person."
+  closed_desk: "Our team is not at the desk right now."
+  nobody_free: "Nobody is free just now."
+  not_caught: "Sorry, I did not catch that."
+  still_there: "Are you still there?"
+  thanks: "Thanks."
+  ask_callback: "When is a good time to call you back?"
+  callback_set: "Sure. We will call you back {when}. Talk to you then."
+  callback_unset: "No problem. We will try you again on another day. Goodbye."
+  not_interested: "No problem at all. Thanks for your time, and have a good day."
+  removed: "Understood. I am taking your number off our list now and we will not call you again. Sorry to bother you."
+  wrong_number: "Sorry about that. I will correct our records. Goodbye."
+  goodbye_quiet: "I will let you go. Have a good day."
+  voicemail_message: "Hi, this is the automated assistant for {business}, calling for {first_name} about getting more customers. We will try again another time. Thank you."
+  faq_robot: "I am an automated assistant, not a person."
+  faq_source: "Your number is on the lead list for this campaign. I can take it off if you like."
+  faq_unknown: "I do not have that to hand. The strategy call is a good place for it."

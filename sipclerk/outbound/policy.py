@@ -21,7 +21,8 @@ from zoneinfo import ZoneInfo
 from sipclerk.outbound import zones
 
 OPEN_STATUSES = ("new", "retry", "callback")
-FINAL_DISPOSITIONS = ("interested", "referral", "not_interested", "do_not_call", "wrong_number")
+FINAL_DISPOSITIONS = ("interested", "referral", "not_interested", "do_not_call", "wrong_number",
+                      "booked", "rescheduled", "kept", "cancelled", "not_qualified", "info_sent", "handed_off", "booking_failed")  # the setter's
 RETRY_DISPOSITIONS = ("busy", "no_answer", "voicemail", "no_response", "hung_up", "failed")
 
 

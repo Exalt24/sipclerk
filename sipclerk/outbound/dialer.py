@@ -55,9 +55,13 @@ def fallback_note(name: str, disposition: str, fields: dict, when: str) -> str:
 
 class Dialer:
     def __init__(self, *, campaign: Campaign, crm: Crm, carrier: RingCentral, agent, clock: Clock, sheet=None, outbox=None, groq=None,
-                 poll_s: float = POLL_S, pause_s: float = PAUSE_S, ring_limit_s: float = RING_LIMIT_S):
+                 poll_s: float = POLL_S, pause_s: float = PAUSE_S, ring_limit_s: float = RING_LIMIT_S, conversation=None, on_lead=None,
+                 on_finished=None, fallback=None):
         self.campaign, self.crm, self.carrier, self.agent, self.clock = campaign, crm, carrier, agent, clock
         self.sheet, self.outbox, self.groq = sheet, outbox, groq
+        # another campaign type (the appointment setter) supplies its own conversation, and hears about each accepted lead and finished call
+        self.conversation, self.on_lead, self.on_finished = conversation, on_lead, on_finished
+        self.fallback = fallback or fallback_note
         self.poll_s, self.pause_s, self.ring_limit_s = poll_s, pause_s, ring_limit_s
         self.running = False
         self.state = "idle"  # idle, calling, waiting, finished, paused
@@ -95,6 +99,9 @@ class Dialer:
     async def upload(self, text: str) -> dict:
         result = leadfile.parse_csv(text, dnc=self.crm.dnc(), known=self.crm.phones())
         ids = self.crm.add_upload(result, self.clock.now())
+        if self.on_lead:
+            for x in result.accepted:
+                self.on_lead(x)
         for phone in result.withdrawn:  # already on the list, so refusing the row alone would leave it to be called
             self.crm.add_dnc(phone, "consent is no in an uploaded list", self.clock.now())
         ids_withdrawn = [x.id for x in self.crm.leads() if x.phone in result.withdrawn]
@@ -144,7 +151,8 @@ class Dialer:
         self.state = "calling"
         call_id = secrets.token_hex(6)
         self.crm.start_call(call_id, lead, now)
-        conv = cv.Conversation(self.campaign.script, lead.name, lead.company, now.astimezone(lead_zones(self.policy, lead)[0]))  # "at ten" is their ten
+        theirs = now.astimezone(lead_zones(self.policy, lead)[0])  # "at ten" is their ten
+        conv = self.conversation(lead, theirs) if self.conversation else cv.Conversation(self.campaign.script, lead.name, lead.company, theirs)
         self.current = {"call_id": call_id, "lead_id": lead.id, "name": lead.name, "company": lead.company, "phone": lead.phone,
                         "attempt": lead.attempts, "stage": "preparing", "transcript": [], "started": time.time(), "ringout": None}
         await self.sync_sheet(lead.id)
@@ -188,7 +196,7 @@ class Dialer:
         models = getattr(self.agent, "models", None)
         if models is None:
             return
-        for text in (f"{conv.line('intro')} {conv.line('ask_minute')}", conv.line("ask_decider"), conv.line("voicemail_message")):
+        for text in conv.prewarm():
             await models.synthesize(text, self.campaign.voice)
 
     async def _place(self, lead: Lead, handle) -> tuple[str, str]:
@@ -232,7 +240,7 @@ class Dialer:
         note = None
         if self.groq is not None and handle.transcript:
             note = await self.groq.note({**facts, "conversation": [f"{t['speaker']}: {t['text']}" for t in handle.transcript]})
-        note = note or fallback_note(lead.name, disposition, outcome.fields, when)
+        note = note or self.fallback(lead.name, disposition, outcome.fields, when)
         self.crm.apply(lead.id, decision, disposition, now)
         if asked:
             self.crm.add_dnc(lead.phone, "asked not to be called", now)
@@ -241,6 +249,8 @@ class Dialer:
         self.event("outcome", f"{lead.name}: {disposition.replace('_', ' ')} ({decision.why})")
         self.current = None
         await self.sync_sheet(lead.id)
+        if self.on_finished:
+            await self.on_finished(call_id, lead, conv, handle, disposition, note)
         if self.outbox is not None:
             payload = {"event": "call.finished", "call_id": call_id, "business": self.campaign.business, "lead_id": lead.id,
                        "name": lead.name, "company": lead.company, "phone": lead.phone, "disposition": disposition,

@@ -31,9 +31,9 @@
   th { text-align:left; color:var(--dim); font-weight:600; font-size:11.5px; text-transform:uppercase; padding:4px 6px; border-bottom:1px solid var(--line); }
   td { padding:4px 6px; border-bottom:1px solid #202834; vertical-align:top; }
   .pill { display:inline-block; border-radius:10px; padding:1px 9px; font-size:12px; background:#263141; white-space:nowrap; }
-  .interested, .referral, .delivered, .connected { background:#153a2a; color:var(--good); }
+  .interested, .booked, .rescheduled, .kept, .handed_off, .info_sent, .referral, .delivered, .connected { background:#153a2a; color:var(--good); }
   .callback, .retry, .voicemail, .no_answer, .busy, .ringing, .hung_up, .no_response, .pending { background:#3a3014; color:var(--warn); }
-  .do_not_call, .wrong_number, .exhausted, .failed, .not_interested, .dead { background:#3d1c22; color:var(--bad); }
+  .do_not_call, .wrong_number, .exhausted, .failed, .not_interested, .not_qualified, .cancelled, .booking_failed, .dead { background:#3d1c22; color:var(--bad); }
   .calling { background:#163152; color:var(--accent); }
   #transcript { height:520px; overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding-right:4px; }
   .bubble { max-width:86%; padding:7px 11px; border-radius:10px; font-size:14.5px; }
@@ -155,7 +155,7 @@ function render(s) {
   }
 
   const t = s.totals;
-  $('tiles').replaceChildren(...[['leads', t.leads], ['calls made', t.calls], ['conversations', t.conversations], ['interested', t.interested],
+  $('tiles').replaceChildren(...[['leads', t.leads], ['calls made', t.calls], ['conversations', t.conversations], ['interested', t.interested], ...(t.booked ? [['booked', t.booked]] : []),
     ['callbacks', t.callback], ['to retry', t.retry], ['not interested', t.not_interested], ['do not call', t.do_not_call], ['gave up', t.exhausted]]
     .map(([k, v]) => el('div', { class: 'tile' }, el('b', {}, v || 0), el('span', {}, k))));
   table($('history'), ['Lead', 'Try', 'Outcome'], s.calls.slice().reverse().map(x => [x.name, x.attempt, pill(x.disposition)]), 'No finished calls');
