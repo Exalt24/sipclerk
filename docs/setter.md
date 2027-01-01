@@ -62,7 +62,8 @@ python scripts/setter_run.py --only handoff --desk-pbx         # starts the cont
 
 `--calendar calendly` with a personal access token (scopes `event_types:read`, `availability:read`, `scheduled_events:read`,
 `scheduled_events:write`, `users:read`) and the event type's URI. [A call run on a real account](setter/calendly.md): free times read, booked through
-`POST /invitees`, read back and cancelled, and Calendly sent its own invitation. The account was free and inside its 14 day Teams Plus trial.
+`POST /invitees`, read back and cancelled, and Calendly sent its own invitation. The account was free and inside its 14 day Teams Plus trial;
+Calendly's [release notes](https://developer.calendly.com/release-notes) of November 3, 2026 put the Scheduling API on all plans.
 Calendly offers the times of the event type's own schedule, so set that schedule to the hours and time zone the campaign books in.
 
 ## A hosted model
@@ -175,6 +176,5 @@ Setter qualification and Setter call recording. A recording link from the media 
   and any words are still taken as a business name.
 - English only.
 - The confirmation is email only.
-- Calendly was run on a free account during its trial. Booking through its Scheduling API needs a paid plan once the trial ends.
 - HighLevel appointments are made with notifications off, so no HighLevel workflow or reminder fires from this code.
 - The phone side is the repo's own SIP stack. The calls here ran on one machine, against stand-in carriers and scripted callers.
