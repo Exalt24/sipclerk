@@ -159,7 +159,7 @@ python -m sipclerk after-hours --out docs/after-hours-run.txt  # six scripted ca
 | Unit and property, with stand-in models for the line | `python -m pytest` | 4,008 in October; the full run of 2026-12-13: 4,612 passed, with the 44 spoken, Dutch spoken and Docker tests left out of a plain run |
 | QA scoring | `python -m pytest tests/test_qa.py` | 34 |
 | After hours | `python -m pytest tests/test_after_hours.py` | 36 |
-| Appointment setter | `python -m pytest tests/test_setter_*.py` | 78 |
+| Appointment setter | `python -m pytest tests/test_setter_*.py` | 80 |
 | QA and after hours, deliberate breaks | `python scripts/mutation_check.py --only <the 12 ids added 2026-12-13 in scripts/mutants.py>` | 12 of 12 killed, [report](docs/mutation_report_qa.json) |
 | Spoken scenarios | `python -m pytest -m voice` (about 25 minutes) | 25 |
 | Mutation check | `python scripts/mutation_check.py --layer all` (about 45 minutes) | 255 breaks, each must fail a named test |
