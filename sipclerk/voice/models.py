@@ -22,6 +22,7 @@ import numpy as np
 
 from sipclerk import audio
 from sipclerk.intake import lines
+from sipclerk.voice import elevenlabs
 
 log = logging.getLogger("sipclerk.models")
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -32,6 +33,7 @@ PIPER_DIR = MODEL_DIR / "piper"
 KOKORO_ONNX = MODEL_DIR / "kokoro-v1.0.onnx"
 KOKORO_VOICES = MODEL_DIR / "voices-v1.0.bin"
 SENTENCE_END = re.compile(r"(?<=[.?!])\s+")
+STAND_BY_VOICE = "af_heart"  # the local voice that says a line a hosted voice could not
 
 
 def quiet_pipecat_logs(level: str = "WARNING") -> None:
@@ -68,6 +70,8 @@ class Models:
     tts_cache: OrderedDict = field(default_factory=OrderedDict)
     cache_hits: int = 0
     cache_misses: int = 0
+    eleven: object | None = None  # the ElevenLabs client, made the first time a call asks for an `elevenlabs` voice
+    stood_in: int = 0  # sentences the local voice said because ElevenLabs did not
 
     # ---- speech to text
 
@@ -98,6 +102,10 @@ class Models:
             yield self.tts_cache[key], True
             return
         self.cache_misses += 1
+        if elevenlabs.is_voice(voice):
+            async for item in self._eleven_sentence(sentence, voice):
+                yield item
+            return
         parts = []
         if lines.voice_language(voice):
             async for chunk in self._piper_sentence(sentence, voice):
@@ -111,6 +119,26 @@ class Models:
             parts.append(chunk)
             yield chunk, False
         self._remember(key, parts)
+
+    async def _eleven_sentence(self, sentence: str, voice: str):
+        """One sentence from ElevenLabs, or from the local voice when it cannot be had: a call does not go quiet because a service is down."""
+        if self.eleven is None:
+            self.eleven = elevenlabs.ElevenLabs.from_env()
+        parts, on_disk = [], self.eleven.cached(sentence, voice)
+        try:
+            async for chunk in self.eleven.stream(sentence, voice):
+                parts.append(chunk)
+                yield chunk, on_disk
+        except elevenlabs.ElevenLabsError as e:
+            if parts:  # half of it has been heard: saying it again in another voice would be worse
+                log.warning("ElevenLabs cut a sentence short (%s)", e)
+                return
+            log.warning("ElevenLabs not used (%s): the local voice says this sentence", e)
+            self.stood_in += 1
+            async for item in self._sentence(sentence, STAND_BY_VOICE):
+                yield item
+            return
+        self._remember((voice, sentence), parts)
 
     def _remember(self, key: tuple, parts: list) -> None:
         self.tts_cache[key] = b"".join(parts)

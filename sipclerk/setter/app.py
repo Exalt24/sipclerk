@@ -13,7 +13,7 @@ import hashlib
 import logging
 import os
 import secrets
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -50,6 +50,7 @@ from sipclerk.setter.standin.services import HighLevelStandIn
 from sipclerk.sip import message as sm
 from sipclerk.sip.phone import StaffEndpoint
 from sipclerk.sip.stack import SipStack
+from sipclerk.voice import elevenlabs
 from sipclerk.voice import models as vm
 
 log = logging.getLogger("sipclerk.setter")
@@ -308,9 +309,14 @@ class Running:
 @contextlib.asynccontextmanager
 async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: Path = DEFAULT_CAMPAIGN, demo: bool = False,
                   clock: datetime | None = None, n8n_url: str = "", ports: dict | None = None, models=None, dashboard: bool = True,
-                  catch_mail: bool = True, people_models=None):
+                  catch_mail: bool = True, people_models=None, voice: str = ""):
     ports = {**dialer_app.PORTS, **(ports or {})}
     campaign = settings.load(campaign_file, demo=demo)
+    if voice:
+        campaign = replace(campaign, voice=voice)
+    hosted_voice = elevenlabs.is_voice(campaign.voice)
+    if hosted_voice:
+        _need("ELEVENLABS_API_KEY")  # said now, not on the first call
     raw = yaml.safe_load(Path(campaign_file).read_text(encoding="utf-8"))
     if clock is not None and clock.tzinfo is None:
         clock = clock.replace(tzinfo=campaign.policy.zone)
@@ -332,8 +338,9 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
     desk.hello_pcm, _ = await models.synthesize(DESK_HELLO, DESK_VOICE)
     log.info("rendering the fixed lines")
     await people.warm()
-    for line in settings.all_fixed_lines(campaign):
-        await models.synthesize(line, campaign.voice)
+    if not hosted_voice:  # a hosted voice bills every character, so it renders a line when a call first says it
+        for line in settings.all_fixed_lines(campaign):
+            await models.synthesize(line, campaign.voice)
 
     mail = None
     mailer = Mailer.from_env()
@@ -416,6 +423,9 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
         await ringcentral.close()
         await sheets.close()
         await groq.close()
+        if getattr(models, "eleven", None) is not None:
+            await models.eleven.close()
+            models.eleven = None
         crm.close()
 
 

@@ -106,7 +106,7 @@ def cmd_setter(a: argparse.Namespace) -> int:
         stop = asyncio.Event()
         for sig in (signal.SIGINT, getattr(signal, "SIGBREAK", signal.SIGTERM)):
             signal.signal(sig, lambda *_: stop.set())
-        await app.run(stop=stop, data_dir=Path(a.data_dir), calendar=a.calendar, demo=a.demo, n8n_url=a.n8n_url,
+        await app.run(stop=stop, data_dir=Path(a.data_dir), calendar=a.calendar, demo=a.demo, n8n_url=a.n8n_url, voice=a.voice,
                       clock=datetime.fromisoformat(a.clock) if a.clock else None)
 
     asyncio.run(go())
@@ -130,6 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--demo", action="store_true", help="short retry delays, so retries happen within one run")
     s.add_argument("--clock", help="start the campaign clock at this local time, e.g. 2026-12-29T10:00")
     s.add_argument("--n8n-url", default="", help="send each finished call to this n8n webhook")
+    s.add_argument("--voice", default="", help="the agent's voice: a Kokoro name, or elevenlabs[:voice id] with ELEVENLABS_API_KEY set")
     s.set_defaults(fn=cmd_setter)
     qa_p = sub.add_parser("qa", help="QA scoring of stored calls").add_subparsers(dest="cmd", required=True)
     for name, fn in (("fixtures", cmd_fixtures), ("score", cmd_score)):

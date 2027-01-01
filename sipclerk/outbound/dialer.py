@@ -19,6 +19,7 @@ from sipclerk.outbound.policy import Lead, decide, lead_zones, next_wake, pick_n
 from sipclerk.outbound.ringcentral import CarrierError, RingCentral
 from sipclerk.outbound.settings import Campaign
 from sipclerk.outbound.when import spoken
+from sipclerk.voice import elevenlabs
 
 log = logging.getLogger("sipclerk.outbound.dialer")
 
@@ -196,7 +197,10 @@ class Dialer:
         models = getattr(self.agent, "models", None)
         if models is None:
             return
-        for text in conv.prewarm():
+        texts = conv.prewarm()
+        if elevenlabs.is_voice(self.campaign.voice):
+            texts = texts[:1]  # billed by the character: only the opening, which an answered call says for certain
+        for text in texts:
             await models.synthesize(text, self.campaign.voice)
 
     async def _place(self, lead: Lead, handle) -> tuple[str, str]:
