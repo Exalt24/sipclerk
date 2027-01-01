@@ -47,6 +47,23 @@ One run with every service that can be real at once: [HighLevel, ElevenLabs, a m
 confirmation arrived at my own address, n8n recorded a successful execution and appended the follow-up row to the sheet, and HighLevel returned the
 appointment, the note and the custom fields when read back.
 
+## The desk phone as a PBX
+
+The warm transfer was run against an Asterisk 22 in Docker (`pbx/desk`) in place of the repo's own desk phone: [the run](setter/handoff-pbx.md).
+Asterisk answered, recorded what reached it, and Whisper on that recording reads the agent's briefing followed by the caller's own words once the
+two legs were joined. Both ends are on one machine; no telephone network is involved.
+
+```
+docker build -t sipclerk-pbx-asterisk pbx/docker/asterisk      # once, about ten minutes
+python scripts/setter_run.py --only handoff --desk-pbx         # starts the container, runs the call, reads the recording, removes it
+```
+
+## A hosted model
+
+`--llm groq` (with `GROQ_API_KEY`) sends the same question to Groq in place of the local model. It also picks which of the agency's stored answers a
+reworded question is asking for; the words spoken are still the stored answer. [A call run with it](setter/questions.md) and
+[both models on the same hard sentences](setter/reader-groq.md). The free tier allows 8,000 tokens a minute; past that a reply is left to the rules.
+
 ## A Google Sheet, a mail server and n8n
 
 ```

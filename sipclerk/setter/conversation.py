@@ -6,7 +6,8 @@ It never touches a calendar, a mail server or a phone line itself. It returns an
 network.
 
 With `reader` on, a sentence the rules cannot read is handed out as `ReadReply`: a model picks one label from the short list that state allows, and
-`on_reading` decides what that label does. The model never words a reply, never picks a state and cannot cancel a booking.
+`on_reading` decides what that label does. A question the text index did not match also offers the model the agency's stored questions, so it can
+say which one is being asked; the words spoken are the stored answer. The model never words a reply, never picks a state and cannot cancel a booking.
 """
 from __future__ import annotations
 
@@ -65,6 +66,7 @@ class ReadReply:
     question: str
     reply: str
     labels: tuple[str, ...]
+    asks: tuple[tuple[str, str], ...] = ()  # (label, stored question) for each of the agency's answers the reply might be asking for
 
 
 _ANY = ("person", "do_not_call", "unclear")
@@ -89,12 +91,13 @@ def say_email(address: str) -> str:
 class SetterConversation(cv.Conversation):
     def __init__(self, script: dict, lead_name: str, company: str, now_local: datetime, *, rules: dict, direction: str = "outbound",
                  known: dict | None = None, lookup: Callable[[str], str | None] | None = None, desk_open: Callable[[], bool] | None = None,
-                 phone: str = "", reader: bool = False):
+                 phone: str = "", reader: bool = False, answers: list[tuple[str, str]] | None = None):
         super().__init__(script, lead_name, company, now_local)
         self.reader = reader  # whether a model may be asked about a sentence the rules cannot read
         self._heard = ""
         self._pending: tuple[str, Callable[[], list]] | None = None  # the state that asked, and what the rules would have done
         self._asked = False  # this sentence has had its one reading
+        self.answers = {f"answer_{n}": (ask, said) for n, (ask, said) in enumerate(answers or [], 1)}
         known = known or {}
         self.direction, self.rules = direction, rules
         self.lookup = lookup or (lambda text: None)
@@ -259,9 +262,10 @@ class SetterConversation(cv.Conversation):
 
     def _ask_model(self, otherwise: Callable[[], list]) -> list:
         labels, question = self._labels(), self._question()
+        asks = tuple((label, ask) for label, (ask, _) in self.answers.items()) if intents.looks_like_question(self._heard) else ()
         self._pending = (self.state, otherwise)
         self.state = BUSY
-        return [ReadReply(question, self._heard, labels)]
+        return [ReadReply(question, self._heard, labels, asks)]
 
     def _miss(self, on_second) -> list:
         if self._can_ask():
@@ -275,6 +279,8 @@ class SetterConversation(cv.Conversation):
         (self.state, otherwise), self._pending = self._pending, None
         self._asked = True
         try:
+            if label in self.answers:
+                return self._again(self.answers[label][1])
             actions = self._apply(label) if label in self._labels() else None
             return otherwise() if actions is None else actions
         finally:

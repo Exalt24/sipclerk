@@ -6,6 +6,7 @@
     python scripts/setter_run.py --only outbound,handoff      # a subset: outbound, objections, reschedule, handoff
     python scripts/setter_run.py --calendar highlevel --only outbound --email-to you@yours.example   # the confirmation to your own address
     python scripts/setter_run.py --only outbound --n8n-url http://127.0.0.1:5678/webhook/call-outcome   # after scripts/n8n_local.py
+    python scripts/setter_run.py --only handoff --desk-pbx                # the warm transfer rings an Asterisk in Docker (scripts/desk_pbx.py)
     python scripts/setter_run.py --only plain --llm       # a caller the rules cannot follow, read with a local model (Ollama)
     python scripts/setter_run.py --only outbound --voice elevenlabs     # the agent speaks with ElevenLabs (ELEVENLABS_API_KEY)
     python scripts/setter_run.py --only outbound,objections --twilio-standin     # the calls go through the Twilio stand-in's Media Streams
@@ -32,8 +33,11 @@ from aiohttp import web
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(1, str(ROOT / "scripts"))  # desk_pbx, also when this file is run by another script
 
 from sipclerk import audio  # noqa: E402
+import desk_pbx  # noqa: E402
+from sipclerk.outbound.groq import Groq  # noqa: E402
 from sipclerk.outbound.standin.twilio import TwilioStandIn  # noqa: E402
 from sipclerk.setter import app  # noqa: E402
 from sipclerk.setter.standin import callers  # noqa: E402
@@ -41,7 +45,7 @@ from sipclerk.sip.stack import SipStack  # noqa: E402
 from sipclerk.voice import elevenlabs  # noqa: E402
 from sipclerk.voice.llm import Llm  # noqa: E402
 
-MARIA, DEVON, PERSON, PRIYA = "+13125550211", "+13125550231", "+13125550232", "+13125550233"
+MARIA, DEVON, PERSON, PRIYA, NORA = "+13125550211", "+13125550231", "+13125550232", "+13125550233", "+13125550234"
 TWILIO_NUMBER = "+13125550299"  # the stand-in account's number
 LEADS = "name,company,phone,email,consent\nMaria Lopez,Harbor Dental,+13125550211,maria.lopez@example.com,yes\n"
 TITLES = {
@@ -50,6 +54,7 @@ TITLES = {
     "reschedule": "Inbound call from someone already booked: moved to another time",
     "handoff": "Inbound call: handed to a person with a warm transfer",
     "plain": "Inbound call from someone who answers in their own words",
+    "questions": "Inbound call from someone who asks her own questions and pushes back",
 }
 CALENDARS = {"standin": "a local stand-in for HighLevel, which is also the CRM", "highlevel": "a real HighLevel developer sandbox, which is also the CRM",
              "google": "a real Google Calendar (the CRM is HighLevel when its token is set)", "calendly": "Calendly"}
@@ -151,8 +156,8 @@ def reader_note(reader) -> str:
     """What the write-up says about the local model, when one was asked about replies the rules cannot read."""
     if reader is None:
         return ""
-    return (f"Replies the rules cannot read were labelled by `{reader.model}` under Ollama on this machine ({reader.usage.calls} replies so far, "
-            f"{reader.usage.failures} requests failed); the code decided what each label does. ")
+    where = "by Groq" if isinstance(reader, Groq) else "under Ollama on this machine"
+    return f"Replies the rules cannot read were labelled by `{reader.model}` {where}; the code decided what each label does. "
 
 
 def outside_note(a: argparse.Namespace, real_mail: bool) -> str:
@@ -168,7 +173,7 @@ def outside_note(a: argparse.Namespace, real_mail: bool) -> str:
 
 
 async def main(a: argparse.Namespace) -> int:
-    wanted = a.only.split(",") if a.only else [name for name in TITLES if name != "plain" or a.llm]
+    wanted = a.only.split(",") if a.only else [name for name in TITLES if name not in ("plain", "questions") or a.llm]
     unknown = [w for w in wanted if w not in TITLES]
     if unknown:
         print(f"no such call: {', '.join(unknown)}; choose from {', '.join(TITLES)}")
@@ -182,15 +187,20 @@ async def main(a: argparse.Namespace) -> int:
     if a.email_to:
         os.environ["SIPCLERK_MAIL_ONLY_TO"] = a.email_to
     failed = []
+    if a.desk_pbx:
+        os.environ["SIPCLERK_DESK_URI"] = desk_pbx.URI
     ports = {"carrier": 0, "sheets": 0, "dashboard": 0}
     ports["twilio"] = a.twilio_port
     if a.n8n_url:
         ports["dashboard"] = 8800  # the workflow files its follow-up tasks there
     async with twilio_standin(a) as (standin, carrier), app.running(data_dir=data, calendar=a.calendar, clock=clock, ports=ports,
                                                                    dashboard=bool(a.n8n_url), voice=a.voice, n8n_url=a.n8n_url,
-                                                                   reader=Llm() if a.llm else None, **carrier) as line:
+                                                                   reader={"local": Llm, "groq": Groq, "": lambda: None}[a.llm](), **carrier) as line:
         if standin is not None:
             standin.gateway = line.people.uri
+        if a.desk_pbx:
+            desk_pbx.down()
+            await desk_pbx.up(data / "desk", line.models, app.DESK_HELLO, app.DESK_VOICE)
         for name in wanted:
             calls, mails, desk_calls = len(line.setter.records), len(line.mail.messages if line.mail else []), len(line.desk.calls)
             print(f"--- {name}", flush=True)
@@ -203,7 +213,7 @@ async def main(a: argparse.Namespace) -> int:
                     await asyncio.sleep(0.2)
                 line.dialer.pause()
             else:
-                number = {"objections": DEVON, "reschedule": MARIA, "handoff": PERSON, "plain": PRIYA}[name]
+                number = {"objections": DEVON, "reschedule": MARIA, "handoff": PERSON, "plain": PRIYA, "questions": NORA}[name]
                 if standin is None:
                     await asyncio.wait_for(line.ring_in(number, callers.CALLERS[number]), 240)
                 else:  # the caller rings the Twilio number, and the setter hears them over the media socket
@@ -227,11 +237,18 @@ async def main(a: argparse.Namespace) -> int:
                             voice_note(line.models, a.voice) + carrier_note(standin, a.public_url) + reader_note(line.setter.reader)
                             + outside_note(a, real_mail),
                             (", with an ElevenLabs voice" if elevenlabs.is_voice(a.voice) else "")
-                            + (", read with a local language model" if a.llm else "")
+                            + ({"local": ", read with a local language model", "groq": ", read with a hosted language model"}.get(a.llm, ""))
                             + (", carried over Media Streams by the Twilio stand-in" if standin else ""))
+            if a.desk_pbx and call["disposition"] == "handed_off":
+                text, seconds = await desk_pbx.heard(data / "desk", line.models)
+                path.write_text(path.read_text(encoding="utf-8") + "\n".join([
+                    "", "## What the desk phone heard", "",
+                    f"The desk was Asterisk 22 in Docker (`pbx/desk`), not this repo's own SIP code. It answered the transfer and recorded {seconds:.0f} "
+                    "seconds of what reached it. Whisper `small.en` on that recording:", "", f"> {text}", ""]), encoding="utf-8")
+                print(f"  desk heard ({seconds:.0f} s): {text}", flush=True)
             if a.email_to:  # the saved record does not carry the address the mail went to
                 path.write_text(path.read_text(encoding="utf-8").replace(a.email_to, "<my own address>"), encoding="utf-8")
-            expected = {"outbound": "booked", "objections": "booked", "reschedule": "rescheduled", "handoff": "handed_off", "plain": "booked"}[name]
+            expected = {"outbound": "booked", "objections": "booked", "reschedule": "rescheduled", "handoff": "handed_off", "plain": "booked", "questions": "booked"}[name]
             print(f"{call['disposition']} -> {path}", flush=True)
             for t in call["transcript"]:
                 print(f"  {t['speaker']:8} {t['text']}")
@@ -248,9 +265,11 @@ if __name__ == "__main__":
     p.add_argument("--calendar", default="standin", choices=sorted(CALENDARS))
     p.add_argument("--only", default="")
     p.add_argument("--voice", default="", help="the agent's voice, e.g. elevenlabs")
+    p.add_argument("--desk-pbx", action="store_true", help="transfer to an Asterisk in Docker (image sipclerk-pbx-asterisk) and read its recording")
     p.add_argument("--email-to", default="", help="the outbound lead's address, and the only one mail may go to")
     p.add_argument("--n8n-url", default="", help="send each finished call to this n8n webhook (scripts/n8n_local.py)")
-    p.add_argument("--llm", action="store_true", help="ask a local Ollama model (SIPCLERK_LLM) about replies the rules cannot read")
+    p.add_argument("--llm", nargs="?", const="local", default="", choices=["local", "groq"],
+                   help="a language model for replies the rules cannot read: local (Ollama) or groq (GROQ_API_KEY)")
     p.add_argument("--twilio-standin", action="store_true", help="carry the calls through the Twilio stand-in instead of the direct SIP leg")
     p.add_argument("--public-url", default="", help="with --twilio-standin: a public address that reaches --twilio-port, for the media socket")
     p.add_argument("--twilio-port", type=int, default=8803)
@@ -258,4 +277,9 @@ if __name__ == "__main__":
     p.add_argument("--data-dir", default=str(ROOT / "scratch" / "setter-run"))
     p.add_argument("--clock", default="")
     logging.basicConfig(level=logging.WARNING, format="%(name)s %(message)s")
-    sys.exit(asyncio.run(main(p.parse_args())))
+    args = p.parse_args()
+    try:
+        sys.exit(asyncio.run(main(args)))
+    finally:
+        if args.desk_pbx:
+            desk_pbx.down()

@@ -1,4 +1,4 @@
-"""Two small jobs for a hosted language model (Groq), each with a rule-based fallback: read a reply the rules could not, and write the CRM note.
+"""Small jobs for a hosted language model (Groq), each with a rule-based fallback: read a reply the rules could not, and write the CRM note.
 
 Nothing the model returns is spoken. It can only pick one of a fixed set of intents, or write a note for staff. The key comes from `GROQ_API_KEY`;
 without it both jobs use the fallback.
@@ -61,6 +61,20 @@ class Groq:
             "If the reply answers neither way, use unclear.", f"Question: {question}\nReply: {reply}")
         kind = (out or {}).get("intent")
         return Intent(kind) if kind in KINDS else None
+
+    async def load(self) -> bool:
+        """Nothing to bring into memory: a hosted model only needs its key."""
+        return self.enabled
+
+    async def classify_reply(self, question: str, reply: str, meanings: dict[str, str]) -> str | None:
+        """Which of `meanings` a caller's reply is, for the appointment setter (`sipclerk.voice.llm.Llm.classify_reply` is the local one)."""
+        listed = "\n".join(f"- {label}: {meaning}" for label, meaning in meanings.items())
+        out = await self._json(
+            "classify reply", "An automated sales agent on the phone asked a question and the caller replied. Pick the one label that says what "
+            "the reply means. Answer as JSON {\"label\": \"...\"}. Use 'unclear' when no other label clearly fits.\nLabels:\n" + listed,
+            f"Agent asked: {question}\nCaller replied: {reply}")
+        label = (out or {}).get("label")
+        return label if isinstance(label, str) and label in meanings else None
 
     async def note(self, facts: dict) -> str | None:
         out = await self._json(

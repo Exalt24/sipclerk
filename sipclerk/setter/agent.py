@@ -32,7 +32,9 @@ class Tools:
         self.cancelled: list[str] = []
 
     async def read(self, asked: sc.ReadReply) -> str | None:
-        meanings = {label: intents.MEANINGS[label] for label in asked.labels}
+        meanings = {label: intents.MEANINGS[label] for label in asked.labels if label != "unclear"}
+        meanings.update({label: f"they are asking: {ask}" for label, ask in asked.asks})
+        meanings["unclear"] = intents.MEANINGS["unclear"]  # last, as the way out
         label = await self.reader.classify_reply(asked.question, asked.reply, meanings) if self.reader is not None else None
         self.log.append(f"language model, on a reply the rules could not read: {label or 'no answer'}")
         return label

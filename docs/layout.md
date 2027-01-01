@@ -27,7 +27,7 @@ demo/, brand/        the demo recording builds (record_dialer.cjs records a dial
 .github/             CI and Dependabot
 requirements.txt, requirements-voice.txt, requirements-dutch.txt   what CI installs, what the spoken suite adds, and the optional Dutch voice (piper-tts, GPL-3.0-or-later)
 voice_scripts/       the spoken scenarios and the rendered WAV clips; scenarios_nl.py is the Dutch four, spoken by Piper at run time
-scripts/             replay, setter_run.py (whole setter calls), setter_reader_check.py (the local model on hard replies), setter_sheet.py, mutation check, SIPp media, integration checks, requeue of dead deliveries, pbx_lab.py and pbx_mutation_check.py
+scripts/             replay, setter_run.py (whole setter calls), setter_reader_check.py (the local model on hard replies), setter_sheet.py, desk_pbx.py (the warm transfer's Asterisk desk), mutation check, SIPp media, integration checks, requeue of dead deliveries, pbx_lab.py and pbx_mutation_check.py
 tools/               SIPp in Docker, the bridge receiver
 pbx/                 the PBX lab slice: Asterisk in Docker, generated configuration, SIPp softphones, the review tool, the runbook (pbx/README.md)
 docs/                PROOF.md, DECISIONS.md, LIMITS.md, the run logs; setter.md and the setter call transcripts in setter/

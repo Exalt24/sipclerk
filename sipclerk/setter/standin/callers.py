@@ -71,6 +71,17 @@ CALLERS: dict[str, Persona] = {
         "slot": ["Let us do the sooner of the two.", "Spot on."],
         "email": ["info at example dot com"],
         "email_check": ["Spot on."]}),
+    "+13125550234": Persona("bf_emma", "", replies={  # asks in her own words and pushes back (needs --llm)
+        "reason": ["We need the phone to ring more at my physio practice."],
+        "name": ["Nora Walsh."],
+        "company": ["Walsh Physio."],
+        "budget": ["Am I going to be locked in if I sign up with you?", "About fifteen hundred dollars a month."],
+        "timeline": ["How soon would the phone actually start ringing?", "Right away."],
+        "decider": ["Yes, that is me."],
+        "book": ["Honestly, that is more than we could ever swing.", "Go on then, shoot."],
+        "slot": ["The first one works."],
+        "email": ["info at example dot com"],
+        "email_check": ["Yes, that is right."]}),
     "+13125550232": Persona("bm_lewis", "", replies={  # wants a person
         "reason": ["Do you work with dentists?", "Can I talk to a real person, please?"],
         "desk": ["Thanks. I have a question about my invoice.", HANG_UP]}),

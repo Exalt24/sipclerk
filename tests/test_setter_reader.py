@@ -63,6 +63,7 @@ def test_every_label_a_question_allows_is_explained_to_the_model():
 def test_the_model_is_only_asked_when_it_is_on_and_the_rules_cannot_read(state, text, right):
     assert not any(isinstance(a, sc.ReadReply) for a in at(state, reader=False).on_text(text)), "off means off"
     asked = missed(state, text)
+    assert asked is None or bool(asked.asks) == intents.looks_like_question(text), "stored answers are offered for questions only"
     if asked is not None:
         assert asked.labels == sc.LABELS[state] and right <= set(asked.labels) and asked.reply == text
 
@@ -125,6 +126,18 @@ def test_no_reading_can_cancel_pick_a_time_or_break_a_state(state):
 def test_a_summary_quotes_a_need_that_is_the_callers_own_sentence():
     assert intents.need_sentence("more leads and bookings, website") == "Wants more leads and bookings, website."
     assert intents.need_sentence("the chairs are half empty") == 'In their words: "the chairs are half empty".'
+
+
+async def test_a_question_the_text_index_missed_is_answered_from_the_stored_answers():
+    seen: list = []
+    c = at("budget", reader=True)
+    text = "Am I going to be locked in if I sign up with you?"
+    asked = only(c.on_text(text), sc.ReadReply)
+    contract = next(label for label, ask in asked.asks if ask.startswith("Is there a long contract"))
+    assert await tools(stand_in({text: contract}, seen), c).read(asked) == contract
+    assert seen[0][0]["format"]["properties"]["label"]["enum"][-1] == "unclear"
+    answer = said(c.on_reading(contract))
+    assert answer.startswith("The first term is three months") and answer.endswith(c.line("ask_budget")) and c.state == sc.BUDGET
 
 
 def test_what_a_label_does():

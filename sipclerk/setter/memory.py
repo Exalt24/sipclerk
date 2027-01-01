@@ -38,6 +38,10 @@ class Memory:
         row = self.db.execute("SELECT answer FROM knowledge WHERE knowledge MATCH ? ORDER BY bm25(knowledge) LIMIT 1", (query,)).fetchone()
         return row[0] if row else None
 
+    def answers(self) -> list[tuple[str, str]]:
+        """Every (question as people word it, answer) the agency has."""
+        return [(r[0], r[1]) for r in self.db.execute("SELECT ask, answer FROM knowledge ORDER BY rowid")]
+
     def recall(self, phone: str) -> dict:
         row = self.db.execute("SELECT data FROM callers WHERE phone=?", (phone,)).fetchone()
         return json.loads(row[0]) if row else {}

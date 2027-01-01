@@ -112,7 +112,7 @@ class Setter:
         known = self.memory.recall(phone)
         return SetterConversation(self.campaign.script, name or known.get("name", ""), company or known.get("company", ""), now_local,
                                   rules=self.raw["qualification"], direction=direction, known=known, lookup=self.memory.lookup,
-                                  desk_open=self.desk_open, phone=phone, reader=self.reader is not None)
+                                  desk_open=self.desk_open, phone=phone, reader=self.reader is not None, answers=self.memory.answers())
 
     def for_lead(self, lead, now_local: datetime) -> SetterConversation:
         return self.conversation(phone=lead.phone, direction="outbound", now_local=now_local, name=lead.name, company=lead.company)

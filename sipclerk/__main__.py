@@ -98,6 +98,7 @@ def cmd_setter(a: argparse.Namespace) -> int:
     import signal
     from datetime import datetime
 
+    from sipclerk.outbound.groq import Groq
     from sipclerk.setter import app
     from sipclerk.voice.llm import Llm
 
@@ -109,7 +110,7 @@ def cmd_setter(a: argparse.Namespace) -> int:
         for sig in (signal.SIGINT, getattr(signal, "SIGBREAK", signal.SIGTERM)):
             signal.signal(sig, lambda *_: stop.set())
         await app.run(stop=stop, data_dir=Path(a.data_dir), calendar=a.calendar, demo=a.demo, n8n_url=a.n8n_url, voice=a.voice,
-                      carrier=a.carrier, public_url=a.public_url, reader=Llm() if a.llm else None,
+                      carrier=a.carrier, public_url=a.public_url, reader={"local": Llm, "groq": Groq, "": lambda: None}[a.llm](),
                       clock=datetime.fromisoformat(a.clock) if a.clock else None)
 
     asyncio.run(go())
@@ -136,7 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--carrier", default="standin", choices=["standin", "twilio"],
                    help="twilio needs TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_NUMBER and --public-url")
     s.add_argument("--public-url", default="", help="the https address that reaches port 8803 of this machine")
-    s.add_argument("--llm", action="store_true", help="ask a local Ollama model (SIPCLERK_LLM) about replies the rules cannot read")
+    s.add_argument("--llm", nargs="?", const="local", default="", choices=["local", "groq"],
+                   help="ask a language model about replies the rules cannot read: local (Ollama, SIPCLERK_LLM) or groq (GROQ_API_KEY)")
     s.add_argument("--voice", default="", help="the agent's voice: a Kokoro name, or elevenlabs[:voice id] with ELEVENLABS_API_KEY set")
     s.set_defaults(fn=cmd_setter)
     qa_p = sub.add_parser("qa", help="QA scoring of stored calls").add_subparsers(dest="cmd", required=True)

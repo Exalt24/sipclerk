@@ -90,7 +90,7 @@ The Google Sheet row is found by phone number before each write, so sorting the 
 
 ## Appointment setter
 
-One agent for a sample marketing agency, Fernway Growth, that answers the agency's number and dials uploaded leads. Whole calls, transcribed: [outbound with a price objection](docs/setter/outbound.md), [inbound with two objections](docs/setter/objections.md), [a booking moved](docs/setter/reschedule.md), [a handoff to a person](docs/setter/handoff.md), [one booked on Google Calendar](docs/setter/google.md), [one spoken by an ElevenLabs voice](docs/setter/elevenlabs.md), [one carried by the Twilio stand-in](docs/setter/twilio-standin-inbound.md), [one read with a local model](docs/setter/local-model.md) and [one with HighLevel, ElevenLabs, a mail server, a Google Sheet and n8n all real](docs/setter/real-services.md).
+One agent for a sample marketing agency, Fernway Growth, that answers the agency's number and dials uploaded leads. Whole calls, transcribed: [outbound with a price objection](docs/setter/outbound.md), [inbound with two objections](docs/setter/objections.md), [a booking moved](docs/setter/reschedule.md), [a handoff to a person](docs/setter/handoff.md), [one booked on Google Calendar](docs/setter/google.md), [one spoken by an ElevenLabs voice](docs/setter/elevenlabs.md), [one carried by the Twilio stand-in](docs/setter/twilio-standin-inbound.md), [one read with a local model](docs/setter/local-model.md), [one with HighLevel, ElevenLabs, a mail server, a Google Sheet and n8n all real](docs/setter/real-services.md), [one with a hosted model answering reworded questions](docs/setter/questions.md) and [one warm transfer to an Asterisk desk](docs/setter/handoff-pbx.md).
 
 - **Inbound and outbound:** one conversation for the published number and for dialled leads, with calling hours, retries and a do-not-call list.
 - **Qualification:** need, budget, timeline and decision maker. A lead that does not fit is offered a starter guide instead of a call.
@@ -162,7 +162,7 @@ python -m sipclerk after-hours --out docs/after-hours-run.txt  # six scripted ca
 | Unit and property, with stand-in models for the line | `python -m pytest` | 4,008 in October; the full run of 2026-12-13: 4,612 passed, with the 44 spoken, Dutch spoken and Docker tests left out of a plain run |
 | QA scoring | `python -m pytest tests/test_qa.py` | 34 |
 | After hours | `python -m pytest tests/test_after_hours.py` | 36 |
-| Appointment setter | `python -m pytest tests/test_setter_*.py` | 152, one of them skipped without Ollama |
+| Appointment setter | `python -m pytest tests/test_setter_*.py` | 158, one of them skipped without Ollama |
 | Setter on Twilio and ElevenLabs stand-ins | `python -m pytest tests/test_twilio_carrier.py tests/test_elevenlabs_voice.py` | 15 |
 | QA and after hours, deliberate breaks | `python scripts/mutation_check.py --only <the 12 ids added 2026-12-13 in scripts/mutants.py>` | 12 of 12 killed, [report](docs/mutation_report_qa.json) |
 | Spoken scenarios | `python -m pytest -m voice` (about 25 minutes) | 25 |
