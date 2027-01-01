@@ -41,7 +41,7 @@ from sipclerk.outbound.twilio import API_URL as TWILIO_API_URL
 from sipclerk.outbound.twilio import VOICE_PATH, TwilioBridge, TwilioCarrier
 from sipclerk.outbound.when import spoken
 from sipclerk.server import master_key_from_env
-from sipclerk.setter import calendars, crmlog
+from sipclerk.setter import calendars, crmlog, intents
 from sipclerk.setter.agent import SetterCall, Tools
 from sipclerk.setter.confirm import Mailer
 from sipclerk.setter.conversation import SetterConversation
@@ -55,6 +55,7 @@ from sipclerk.sip.phone import StaffEndpoint
 from sipclerk.sip.stack import SipStack
 from sipclerk.voice import elevenlabs
 from sipclerk.voice import models as vm
+from sipclerk.voice.llm import Llm
 
 log = logging.getLogger("sipclerk.setter")
 
@@ -69,7 +70,7 @@ def summary_line(name: str, disposition: str, fields: dict, when: str) -> str:
     """The note written without a language model: what happened and what the caller said, nothing else."""
     parts = [f"{name or 'Caller'}: {disposition.replace('_', ' ')}."]
     if fields.get("need") and fields["need"] not in ("none", "unsure"):
-        parts.append(f"Wants {fields['need']}.")
+        parts.append(intents.need_sentence(fields["need"]))
     if isinstance(fields.get("budget_usd_month"), int):
         parts.append(f"Budget ${fields['budget_usd_month']} a month.")
     if isinstance(fields.get("timeline_months"), int):
@@ -88,7 +89,10 @@ class Setter:
     """What the two directions share: how a conversation is built, how a call is made of it, and what is kept afterwards."""
 
     def __init__(self, *, campaign: settings.Campaign, raw: dict, calendar, crm: Crm, memory: Memory, mailer: Mailer, line: AgentLine,
-                 clock: Clock, data_dir: Path, transfer: dict, crm_api: HighLevel | None = None, groq: Groq | None = None, outbox=None):
+                 clock: Clock, data_dir: Path, transfer: dict, crm_api: HighLevel | None = None, groq: Groq | None = None, outbox=None,
+                 reader: Llm | None = None):
+        self.reader = reader
+        self._loading: asyncio.Task | None = None
         self.campaign, self.raw, self.calendar, self.crm, self.memory, self.mailer = campaign, raw, calendar, crm, memory, mailer
         self.line, self.clock, self.data_dir, self.transfer, self.crm_api, self.groq, self.outbox = (
             line, clock, data_dir, transfer, crm_api, groq, outbox)
@@ -107,7 +111,7 @@ class Setter:
         known = self.memory.recall(phone)
         return SetterConversation(self.campaign.script, name or known.get("name", ""), company or known.get("company", ""), now_local,
                                   rules=self.raw["qualification"], direction=direction, known=known, lookup=self.memory.lookup,
-                                  desk_open=self.desk_open, phone=phone)
+                                  desk_open=self.desk_open, phone=phone, reader=self.reader is not None)
 
     def for_lead(self, lead, now_local: datetime) -> SetterConversation:
         return self.conversation(phone=lead.phone, direction="outbound", now_local=now_local, name=lead.name, company=lead.company)
@@ -116,8 +120,10 @@ class Setter:
         self.memory.remember(lead.phone, name=lead.name, company=lead.company, email=lead.email)
 
     def make_call(self, line: AgentLine, conversation: SetterConversation, on_line, on_do_not_call) -> SetterCall:
+        if self.reader is not None:  # an idle model is dropped from memory: have it back before the first sentence the rules miss
+            self._loading = asyncio.get_running_loop().create_task(self.reader.load())
         tools = Tools(calendar=self.calendar, mailer=self.mailer, information=self.raw["information"], business=self.campaign.business,
-                      booking=self.raw["booking"], call_key=secrets.token_hex(8), conversation=conversation)
+                      booking=self.raw["booking"], call_key=secrets.token_hex(8), conversation=conversation, reader=self.reader)
 
         def heard_or_said(speaker: str, text: str) -> None:
             on_line(speaker, text)
@@ -313,7 +319,8 @@ class Running:
 @contextlib.asynccontextmanager
 async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: Path = DEFAULT_CAMPAIGN, demo: bool = False,
                   clock: datetime | None = None, n8n_url: str = "", ports: dict | None = None, models=None, dashboard: bool = True,
-                  catch_mail: bool = True, people_models=None, voice: str = "", carrier: str = "standin", public_url: str = "", twilio_api: str = ""):
+                  catch_mail: bool = True, people_models=None, voice: str = "", carrier: str = "standin", public_url: str = "", twilio_api: str = "",
+                  reader: Llm | None = None):
     ports = {**dialer_app.PORTS, **(ports or {})}
     campaign = settings.load(campaign_file, demo=demo)
     if voice:
@@ -336,6 +343,8 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
         models = vm.load("cpu")
         await models.transcribe(bytes(32000))
     groq = Groq()
+    if reader is not None and not await reader.load():
+        log.warning("the language model %s did not load: calls are read by the rules alone until it does", reader.model)
     names = ("agent", "carrier", "people", "desk", "twilio")
     stacks = {n: SipStack("127.0.0.1", 0) for n in names}
     for s in stacks.values():
@@ -396,7 +405,7 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
     if os.environ.get("SIPCLERK_DESK_URI"):
         transfer["destination"] = os.environ["SIPCLERK_DESK_URI"]
     setter = Setter(campaign=campaign, raw=raw, calendar=calendar_api, crm=crm, memory=memory, mailer=mailer, line=agent, clock=run_clock,
-                    data_dir=data_dir, transfer=transfer, crm_api=crm_api, groq=groq, outbox=outbox)
+                    data_dir=data_dir, transfer=transfer, crm_api=crm_api, groq=groq, outbox=outbox, reader=reader)
     dialer = Dialer(campaign=campaign, crm=crm, carrier=phone_carrier, agent=agent, clock=run_clock, sheet=LeadSheet(sheets), outbox=outbox,
                     groq=groq, conversation=setter.for_lead, on_lead=setter.lead_accepted, on_finished=setter.dialled, fallback=summary_line)
     setter.on_event = dialer.event
@@ -442,6 +451,8 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
         await phone_carrier.close()
         await sheets.close()
         await groq.close()
+        if reader is not None:
+            await reader.close()
         if getattr(models, "eleven", None) is not None:
             await models.eleven.close()
             models.eleven = None
@@ -451,6 +462,9 @@ async def running(*, data_dir: Path, calendar: str = "standin", campaign_file: P
 async def run(*, stop: asyncio.Event, **kw) -> None:
     async with running(**kw) as line:
         port = (kw.get("ports") or {}).get("dashboard", dialer_app.PORTS["dashboard"])
+        reader = line.setter.reader
+        models = [*(["Groq for the CRM note"] if line.dialer.groq.enabled else []),
+                  *([f"{reader.model} for replies the rules cannot read"] if reader else [])]
         print(f"setter ready: calls to {line.inbound_uri} are answered; dashboard on http://127.0.0.1:{port} "
-              f"(language model: {'Groq' if line.dialer.groq.enabled else 'off, rules only'})", flush=True)
+              f"(language model: {', '.join(models) or 'off, rules only'})", flush=True)
         await stop.wait()

@@ -2,7 +2,11 @@
 five objections, offer two free times, take the email and book, or hand the call to a person.
 
 It never touches a calendar, a mail server or a phone line itself. It returns an action (`FindSlots`, `BookSlot`, `CancelBooking`, `SendInfo`,
-`Handoff`), waits in the `busy` state, and is told the result (`on_slots`, `on_booked`, ...). So every branch is testable without a network.
+`Handoff`, `ReadReply`), waits in the `busy` state, and is told the result (`on_slots`, `on_booked`, ...). So every branch is testable without a
+network.
+
+With `reader` on, a sentence the rules cannot read is handed out as `ReadReply`: a model picks one label from the short list that state allows, and
+`on_reading` decides what that label does. The model never words a reply, never picks a state and cannot cancel a booking.
 """
 from __future__ import annotations
 
@@ -55,6 +59,27 @@ class Handoff:
     reason: str
 
 
+@dataclass(frozen=True)
+class ReadReply:
+    """The rules could not read `reply`, the answer to `question`. Which of `labels` is it?"""
+    question: str
+    reply: str
+    labels: tuple[str, ...]
+
+
+_ANY = ("person", "do_not_call", "unclear")
+_PUSHBACK = (*intents.OBJECTIONS, *_ANY)
+_YES_NO = ("yes", "no", *_PUSHBACK)
+# what a model may answer in each state; a state that is not here is read by the rules alone
+LABELS = {
+    cv.OPEN: _YES_NO, REASON: ("answer", "unsure", *_PUSHBACK), NAME: ("answer", *_PUSHBACK), COMPANY: ("answer", *_PUSHBACK),
+    NEED: ("answer", "unsure", "nothing", *_PUSHBACK), BUDGET: ("answer", "unsure", "nothing", *_PUSHBACK),
+    TIMELINE: ("now", "within_months", "much_later", "unsure", *_PUSHBACK), DECIDER: ("shared", "unsure", *_YES_NO), JOIN: _YES_NO,
+    NURTURE: _YES_NO, OFFER: _YES_NO, SLOT: ("first", "second", "neither", *_PUSHBACK), DAY: ("answer", "no", *_PUSHBACK),
+    EMAIL: ("answer", "refuses", *_ANY), EMAIL_CHECK: ("yes", "no", *_ANY), EXISTING: ("keep", "move", "cancel", *_ANY),
+}
+
+
 def say_email(address: str) -> str:
     """An address as a person reads it out: "sam dot reed at example dot com"."""
     local, _, domain = address.partition("@")
@@ -64,8 +89,12 @@ def say_email(address: str) -> str:
 class SetterConversation(cv.Conversation):
     def __init__(self, script: dict, lead_name: str, company: str, now_local: datetime, *, rules: dict, direction: str = "outbound",
                  known: dict | None = None, lookup: Callable[[str], str | None] | None = None, desk_open: Callable[[], bool] | None = None,
-                 phone: str = ""):
+                 phone: str = "", reader: bool = False):
         super().__init__(script, lead_name, company, now_local)
+        self.reader = reader  # whether a model may be asked about a sentence the rules cannot read
+        self._heard = ""
+        self._pending: tuple[str, Callable[[], list]] | None = None  # the state that asked, and what the rules would have done
+        self._asked = False  # this sentence has had its one reading
         known = known or {}
         self.direction, self.rules = direction, rules
         self.lookup = lookup or (lambda text: None)
@@ -141,6 +170,7 @@ class SetterConversation(cv.Conversation):
             return []
         self.heard_anything = True
         self._silences = 0
+        self._heard = text
         heard = base.read(text)
         if heard.kind == "do_not_call":
             self.asked_not_to_call = True
@@ -184,6 +214,8 @@ class SetterConversation(cv.Conversation):
         if found:
             return self._again(found)
         if text.strip().endswith("?"):
+            if self._can_ask():
+                return self._ask_model(lambda: self._again(self.line("faq_unknown")))
             return self._again(self.line("faq_unknown"))
         return None
 
@@ -214,6 +246,95 @@ class SetterConversation(cv.Conversation):
         if self.state == cv.OPEN:
             return self._next(rebuttal)
         return self._again(rebuttal)
+
+    # ---- a sentence the rules cannot read
+
+    def _can_ask(self) -> bool:
+        return self.reader and not self._asked and self.state in LABELS
+
+    def _labels(self) -> tuple[str, ...]:
+        if self.state == SLOT and len(self.offered) == 1:  # "does that work for you?" is a yes or no question
+            return _YES_NO
+        return LABELS[self.state]
+
+    def _ask_model(self, otherwise: Callable[[], list]) -> list:
+        labels, question = self._labels(), self._question()
+        self._pending = (self.state, otherwise)
+        self.state = BUSY
+        return [ReadReply(question, self._heard, labels)]
+
+    def _miss(self, on_second) -> list:
+        if self._can_ask():
+            return self._ask_model(lambda: cv.Conversation._miss(self, on_second))
+        return super()._miss(on_second)
+
+    def on_reading(self, label: str | None) -> list:
+        """What the model made of the sentence. No label, "unclear" or one this state did not offer leaves it to the rules."""
+        if self.state != BUSY or self._pending is None:
+            return []
+        (self.state, otherwise), self._pending = self._pending, None
+        self._asked = True
+        try:
+            actions = self._apply(label) if label in self._labels() else None
+            return otherwise() if actions is None else actions
+        finally:
+            self._asked = False
+
+    def _apply(self, label: str) -> list | None:
+        state, text = self.state, self._heard
+        if label == "do_not_call":
+            self.asked_not_to_call = True
+            return [cv.MarkDoNotCall(), *self._finish("do_not_call", "removed")]
+        if label == "person":
+            return self._handoff("asked for a person")
+        if label in intents.OBJECTIONS:
+            return self._objection(label, text)
+        if label in ("yes", "no"):
+            if state == cv.OPEN:
+                if label == "yes":
+                    return self._next(self.line("thanks"))
+                return self._callback(text) if parse_when(text, self.now) else self._go(cv.CALLBACK_WHEN)
+            if state == DAY:
+                return self._declined()
+            if state == SLOT:
+                if label == "no":
+                    return self._go(DAY)
+                self.chosen = self.offered[0]
+                return self._book()
+            return getattr(self, f"_in_{state}")(label)  # the word itself, which the rules do read
+        if label == "shared":
+            self.fields["decision_maker"] = "shared"
+            return self._next(self.line("thanks"))
+        if label == "unsure":
+            key = {REASON: "need", NEED: "need", BUDGET: "budget_usd_month", TIMELINE: "timeline_months", DECIDER: "decision_maker"}[state]
+            return self._skip(key, "unsure")
+        if label == "nothing":
+            if state == NEED:
+                self.fields["need"] = "none"
+                return self._verdict()
+            self.fields["budget_usd_month"] = 0
+            return self._next(self.line("thanks"))
+        if label in ("now", "within_months", "much_later"):
+            self.fields["timeline_months"] = {"now": 0, "within_months": 3, "much_later": 12}[label]
+            return self._next(self.line("thanks"))
+        if label in ("first", "second"):
+            index = 0 if label == "first" else 1
+            if index >= len(self.offered):
+                return None
+            self.offered = [self.offered[index]]  # booking on a model's reading alone would be a guess: the time is said back first
+            return self._go(SLOT)
+        if label == "neither":
+            return self._go(DAY)
+        if label == "keep":
+            return self._finish("kept", "kept")
+        if label == "move":
+            self.rescheduling = self.held["id"]
+            return self._find(parse_when(text, self.now), said=text)
+        if label == "cancel":  # a model's reading is not enough to cancel an appointment
+            return self._handoff("seems to want their booking cancelled")
+        if label == "refuses":
+            return self._no_email()
+        return None  # "answer" and "unclear": the rules' own way with the sentence
 
     # ---- qualification
 
@@ -271,6 +392,8 @@ class SetterConversation(cv.Conversation):
     def _in_reason(self, text: str) -> list:
         if intents.wants_reschedule(text) or intents.wants_cancel(text):
             return self._handoff("asked about a booking this line does not hold")
+        if not intents.parse_need(text) and self._can_ask():  # free text would be stored as the need, whatever it was
+            return self._ask_model(lambda: self._in_reason(text))
         if self._need_from(text):
             return self._next(self.line("thanks"))
         return self._miss(lambda: self._next())
@@ -281,6 +404,8 @@ class SetterConversation(cv.Conversation):
         if re.search(r"\b(?:nothing|no need)\b", intents.norm(text)) or (intents.yes_no(text) == "no" and not intents.parse_need(text)):
             self.fields["need"] = "none"
             return self._verdict()
+        if not intents.parse_need(text) and self._can_ask():
+            return self._ask_model(lambda: self._in_need(text))
         if self._need_from(text):
             return self._next(self.line("thanks"))
         return self._miss(lambda: self._skip("need", "unsure"))
@@ -436,6 +561,8 @@ class SetterConversation(cv.Conversation):
             return self._go(EMAIL_CHECK)
         if re.search(r"\b(?:no email|do not have|don't have|rather not|skip)\b", intents.norm(text)):
             return self._no_email()
+        if self._can_ask():
+            return self._ask_model(lambda: self._in_email(text))
         self._misses += 1
         if self._misses >= 2:
             return self._no_email()
@@ -531,6 +658,8 @@ class SetterConversation(cv.Conversation):
         return super().on_silence()
 
     def _if_cut_off(self) -> str:
+        if self._pending is not None:  # hung up while a sentence was still being read
+            self.state = self._pending[0]
         if self.state == TRANSFER:
             return "handed_off"
         if self.booking:

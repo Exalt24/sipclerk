@@ -39,6 +39,44 @@ nobody answers, the agent takes a callback time.
 Four calls on a HighLevel developer sandbox: [outbound, price objection, booked](setter/outbound.md), [inbound, two objections, booked](setter/objections.md),
 [booking moved](setter/reschedule.md) and [handed to a person](setter/handoff.md). One on Google Calendar: [inbound, booked](setter/google.md).
 
+The next four ran against the local HighLevel stand-in: [outbound with an ElevenLabs voice](setter/elevenlabs.md),
+[outbound](setter/twilio-standin-outbound.md) and [inbound](setter/twilio-standin-inbound.md) carried by the Twilio stand-in through a public tunnel, and
+[a caller who answers in her own words](setter/local-model.md), read with the local model.
+
+## An ElevenLabs voice
+
+`--voice elevenlabs` (or `elevenlabs:<voice id>`, also as `voice:` in the campaign file) has ElevenLabs say the agent's lines, as 8 kHz PCM. Each
+sentence is rendered once and kept in `models/tts-cache/elevenlabs`, and a budget of characters caps what one run can spend. When the service is down,
+refuses or the budget is used up, the local voice says the line and the call goes on. The sentences sent there include what the agent reads back, such
+as a name or an email address.
+
+## Twilio as the carrier
+
+`--carrier twilio --public-url https://<address that reaches port 8803>` dials leads through Twilio's Calls API and answers a Twilio number over
+Media Streams. Set the number's voice webhook to `<public url>/twilio/voice`. Only port 8803 needs to be reachable. The webhook is refused without a
+valid `X-Twilio-Signature`, and the media socket without a one time token. The bridge places a SIP call to the setter's own line and relays audio both
+ways, so the conversation and the warm transfer are the same as on SIP.
+
+It is written from Twilio's documentation and tested against a stand-in of the Calls API and Media Streams
+([`sipclerk/outbound/standin/twilio.py`](../sipclerk/outbound/standin/twilio.py)). The signature code gives the same result as Twilio's Python library.
+No call has gone through a Twilio account or the telephone network, and there is no SMS confirmation.
+
+## A local model for what the rules cannot read
+
+`--llm` asks `qwen3.5:4b` (or `SIPCLERK_LLM`) under Ollama about a reply the rules could not read. The model is given the question, the reply and the
+few labels that question allows, and answers with one of them. It never words a line or picks the next step:
+
+- A sentence the rules do read never reaches it, including a request to stop calling.
+- The model is loaded when the setter starts and again as a call begins, since Ollama drops an idle one.
+- No answer, "unclear" or a label the question does not offer leaves the sentence to the rules, which ask again.
+- A time it picked out is said back ("I have today at 12:30 PM. Does that work for you?") before anything is booked.
+- If it reads a wish to cancel, the call goes to a person. Only the rules cancel an appointment.
+
+On 26 sentences written to get past the rules it gave an acceptable label to 21, in a median 131 ms each on one desktop GPU:
+[the sentences and what it said](setter/reader.md). `python scripts/setter_reader_check.py` measures another model the same way.
+In [the whole call](setter/local-model.md) it was asked seven times and the call ended booked; without `--llm` the same scripted caller is handed to a
+person at the offer.
+
 ## Settings
 
 The campaign (wording, hours, thresholds, booking length, answers to questions) is [`campaigns/fernway.yaml`](../campaigns/fernway.yaml). Keys come
@@ -52,6 +90,9 @@ from the environment and are never printed.
 | `SIPCLERK_SMTP_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_FROM` | A mail server. Unset, mail goes to a catcher on this machine and is not delivered |
 | `SIPCLERK_DESK_URI` | The SIP address of the desk phone. Unset, a stand-in desk phone answers |
 | `GROQ_API_KEY` | Optional: a hosted model writes the CRM summary. Unset, it is built from the answers |
+| `ELEVENLABS_API_KEY` | For `--voice elevenlabs`. `SIPCLERK_ELEVENLABS_MAX_CHARS` (3000), `SIPCLERK_ELEVENLABS_MODEL`, `SIPCLERK_TTS_CACHE` |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_NUMBER` | For `--carrier twilio` |
+| `OLLAMA_URL`, `SIPCLERK_LLM` | For `--llm`: where Ollama listens and which model |
 
 The HighLevel token needs: contacts, contact notes, calendars, calendar events, users (read), custom fields and medias.
 
@@ -62,7 +103,10 @@ pip install -r requirements-voice.txt
 python scripts/fetch_models.py
 python -m sipclerk setter                          # HighLevel stand-in, dashboard on http://127.0.0.1:8800
 python -m sipclerk setter --calendar highlevel     # a real HighLevel sub-account
+python -m sipclerk setter --voice elevenlabs --llm # an ElevenLabs voice, and a local model for what the rules miss
 python scripts/setter_run.py                       # four whole calls with scripted callers, one markdown file each
+python scripts/setter_run.py --only plain --llm    # a caller the rules alone cannot follow
+python scripts/setter_run.py --only outbound --twilio-standin     # carried over Media Streams by the Twilio stand-in
 ```
 
 Upload [`campaigns/setter_leads.csv`](../campaigns/setter_leads.csv) on the dashboard and press Start, or ring the inbound address the command prints.
@@ -79,9 +123,11 @@ Setter qualification and Setter call recording. A recording link from the media 
 
 ## Limits
 
-- Reading what a caller said is rules, not a model. A rewording the rules do not know gets "Sorry, I did not catch that", then a person or a callback.
+- Caller speech is read by rules. Without `--llm`, a rewording they do not know gets "Sorry, I did not catch that", then a person or a callback.
+- The model is asked only when no rule has an answer, so it cannot correct a rule that reads a sentence wrongly ("Wednesday is out" offers Wednesday),
+  and any words are still taken as a business name.
 - English only.
 - The confirmation is email only.
 - Calendly is written from its developer docs and tested against a stand-in. Booking through its Scheduling API needs a paid plan.
 - HighLevel appointments are made with notifications off, so no HighLevel workflow or reminder fires from this code.
-- The phone side is the repo's own SIP stack. The calls here ran on one machine, against a stand-in carrier and scripted callers.
+- The phone side is the repo's own SIP stack. The calls here ran on one machine, against stand-in carriers and scripted callers.

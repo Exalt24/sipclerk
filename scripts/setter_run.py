@@ -4,6 +4,7 @@
     python scripts/setter_run.py --calendar highlevel         # the same, on a real HighLevel sub-account (SIPCLERK_GHL_TOKEN, SIPCLERK_GHL_LOCATION)
     python scripts/setter_run.py --calendar google --only objections --out scratch/google
     python scripts/setter_run.py --only outbound,handoff      # a subset: outbound, objections, reschedule, handoff
+    python scripts/setter_run.py --only plain --llm       # a caller the rules cannot follow, read with a local model (Ollama)
     python scripts/setter_run.py --only outbound --voice elevenlabs     # the agent speaks with ElevenLabs (ELEVENLABS_API_KEY)
     python scripts/setter_run.py --only outbound,objections --twilio-standin     # the calls go through the Twilio stand-in's Media Streams
     python scripts/setter_run.py --only outbound --twilio-standin --public-url https://<tunnel to port 8803>     # the socket through a tunnel
@@ -36,8 +37,9 @@ from sipclerk.setter import app  # noqa: E402
 from sipclerk.setter.standin import callers  # noqa: E402
 from sipclerk.sip.stack import SipStack  # noqa: E402
 from sipclerk.voice import elevenlabs  # noqa: E402
+from sipclerk.voice.llm import Llm  # noqa: E402
 
-MARIA, DEVON, PERSON = "+13125550211", "+13125550231", "+13125550232"
+MARIA, DEVON, PERSON, PRIYA = "+13125550211", "+13125550231", "+13125550232", "+13125550233"
 TWILIO_NUMBER = "+13125550299"  # the stand-in account's number
 LEADS = "name,company,phone,email,consent\nMaria Lopez,Harbor Dental,+13125550211,maria.lopez@example.com,yes\n"
 TITLES = {
@@ -45,6 +47,7 @@ TITLES = {
     "objections": "Inbound call: two objections, information by email, then booked",
     "reschedule": "Inbound call from someone already booked: moved to another time",
     "handoff": "Inbound call: handed to a person with a warm transfer",
+    "plain": "Inbound call from someone who answers in their own words",
 }
 CALENDARS = {"standin": "a local stand-in for HighLevel, which is also the CRM", "highlevel": "a real HighLevel developer sandbox, which is also the CRM",
              "google": "a real Google Calendar (the CRM is HighLevel when its token is set)", "calendly": "Calendly"}
@@ -142,8 +145,16 @@ def carrier_note(standin, public_url: str) -> str:
             f"({standin.media_in} media messages received from the setter so far). No Twilio account and no telephone network was used. ")
 
 
+def reader_note(reader) -> str:
+    """What the write-up says about the local model, when one was asked about replies the rules cannot read."""
+    if reader is None:
+        return ""
+    return (f"Replies the rules cannot read were labelled by `{reader.model}` under Ollama on this machine ({reader.usage.calls} replies so far, "
+            f"{reader.usage.failures} requests failed); the code decided what each label does. ")
+
+
 async def main(a: argparse.Namespace) -> int:
-    wanted = a.only.split(",") if a.only else list(TITLES)
+    wanted = a.only.split(",") if a.only else [name for name in TITLES if name != "plain" or a.llm]
     unknown = [w for w in wanted if w not in TITLES]
     if unknown:
         print(f"no such call: {', '.join(unknown)}; choose from {', '.join(TITLES)}")
@@ -154,7 +165,8 @@ async def main(a: argparse.Namespace) -> int:
     ports = {"carrier": 0, "sheets": 0, "dashboard": 0}
     ports["twilio"] = a.twilio_port
     async with twilio_standin(a) as (standin, carrier), app.running(data_dir=data, calendar=a.calendar, clock=clock, ports=ports,
-                                                                   dashboard=False, voice=a.voice, **carrier) as line:
+                                                                   dashboard=False, voice=a.voice,
+                                                                   reader=Llm() if a.llm else None, **carrier) as line:
         if standin is not None:
             standin.gateway = line.people.uri
         for name in wanted:
@@ -169,7 +181,7 @@ async def main(a: argparse.Namespace) -> int:
                     await asyncio.sleep(0.2)
                 line.dialer.pause()
             else:
-                number = {"objections": DEVON, "reschedule": MARIA, "handoff": PERSON}[name]
+                number = {"objections": DEVON, "reschedule": MARIA, "handoff": PERSON, "plain": PRIYA}[name]
                 if standin is None:
                     await asyncio.wait_for(line.ring_in(number, callers.CALLERS[number]), 240)
                 else:  # the caller rings the Twilio number, and the setter hears them over the media socket
@@ -188,10 +200,11 @@ async def main(a: argparse.Namespace) -> int:
                 if pcm:
                     desk_heard = (await line.models.transcribe(audio.resample(pcm, audio.TELEPHONE_RATE, audio.STT_RATE))).text
             path = write_up(name, call, Path(a.out), a.calendar, line.mail.messages[mails:] if line.mail else [], desk_heard, clock,
-                            voice_note(line.models, a.voice) + carrier_note(standin, a.public_url),
+                            voice_note(line.models, a.voice) + carrier_note(standin, a.public_url) + reader_note(line.setter.reader),
                             (", with an ElevenLabs voice" if elevenlabs.is_voice(a.voice) else "")
+                            + (", read with a local language model" if a.llm else "")
                             + (", carried over Media Streams by the Twilio stand-in" if standin else ""))
-            expected = {"outbound": "booked", "objections": "booked", "reschedule": "rescheduled", "handoff": "handed_off"}[name]
+            expected = {"outbound": "booked", "objections": "booked", "reschedule": "rescheduled", "handoff": "handed_off", "plain": "booked"}[name]
             print(f"{call['disposition']} -> {path}", flush=True)
             for t in call["transcript"]:
                 print(f"  {t['speaker']:8} {t['text']}")
@@ -208,6 +221,7 @@ if __name__ == "__main__":
     p.add_argument("--calendar", default="standin", choices=sorted(CALENDARS))
     p.add_argument("--only", default="")
     p.add_argument("--voice", default="", help="the agent's voice, e.g. elevenlabs")
+    p.add_argument("--llm", action="store_true", help="ask a local Ollama model (SIPCLERK_LLM) about replies the rules cannot read")
     p.add_argument("--twilio-standin", action="store_true", help="carry the calls through the Twilio stand-in instead of the direct SIP leg")
     p.add_argument("--public-url", default="", help="with --twilio-standin: a public address that reaches --twilio-port, for the media socket")
     p.add_argument("--twilio-port", type=int, default=8803)

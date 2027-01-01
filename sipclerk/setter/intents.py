@@ -14,6 +14,34 @@ from sipclerk.outbound.when import DAYS, _clock_time
 
 OBJECTIONS = ("price", "not_interested", "send_info", "have_someone", "bad_time")
 
+# what each label means, for the model that reads a sentence the rules cannot (sipclerk.setter.conversation.LABELS says which a state allows)
+MEANINGS = {
+    "yes": "they agree, accept or confirm",
+    "no": "they decline or disagree",
+    "answer": "they give a direct answer to the question, in their own words",
+    "shared": "they decide together with another person",
+    "unsure": "they do not know or have not made up their mind",
+    "nothing": "they want nothing, or have no money for it at all",
+    "now": "they want to start immediately or within a few weeks",
+    "within_months": "they want to start in one to six months",
+    "much_later": "they want to start more than six months from now, or are only looking",
+    "first": "they choose the first of the two times offered",
+    "second": "they choose the second, later of the two times offered",
+    "neither": "neither of the offered times suits them",
+    "keep": "they want to keep the time they already have",
+    "move": "they want a different time for their existing booking",
+    "cancel": "they want to drop their existing booking altogether",
+    "refuses": "they will not give an email address",
+    "price": "they worry that it costs too much, or ask what it costs",
+    "not_interested": "they are turning the whole offer down, now and in general",
+    "send_info": "they want something in writing or by email to look at first",
+    "have_someone": "somebody else already does their marketing",
+    "bad_time": "they are busy and cannot talk at this moment",
+    "person": "they want to speak with a human being instead",
+    "do_not_call": "they ask never to be contacted again",
+    "unclear": "none of the other labels clearly fits",
+}
+
 _PRICE = [
     r"\btoo (?:expensive|pricey|much(?: money)?|costly)\b",
     r"\b(?:cannot|can't|can not) (?:really )?afford\b",
@@ -119,6 +147,8 @@ def looks_like_question(text: str) -> bool:
 
 def yes_no(text: str) -> str:
     """'yes', 'no' or ''."""
+    if re.match(r"(?:(?:yeah|yes|sure|okay|ok|well|oh)[, ]+)*why not(?:[.!,]|$)", norm(text)):  # agreement, despite the "not"
+        return "yes"
     p = parse_yesno(text)
     if not p.ok:
         return ""
@@ -233,6 +263,13 @@ NEEDS = {
 def parse_need(text: str) -> list[str]:
     t = norm(text)
     return [name for name, pattern in NEEDS.items() if re.search(pattern, t)]
+
+
+def need_sentence(need: str) -> str:
+    """The need as it goes into a summary: the categories above read as what they want, anything else as the caller's own words."""
+    if all(part in NEEDS for part in need.split(", ")):
+        return f"Wants {need}."
+    return f'In their words: "{need}".'
 
 
 def parse_decider(text: str) -> str:

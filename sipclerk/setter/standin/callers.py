@@ -60,6 +60,17 @@ CALLERS: dict[str, Persona] = {
         "email": ["jordan at example dot com"],
         "email_check": ["Yes, that is right."],
         "slot": ["The second one, please."]}),
+    "+13125550233": Persona("af_sarah", "", replies={  # answers in her own words, which the rules alone cannot follow (needs --llm)
+        "reason": ["I run a dental practice and the chairs are half empty."],
+        "name": ["Priya Shah."],
+        "company": ["Shah Dental."],
+        "budget": ["Not a single cent over two thousand dollars a month."],
+        "timeline": ["The sooner the better."],
+        "decider": ["Buck stops here."],
+        "book": ["Go on then, shoot."],
+        "slot": ["Let us do the sooner of the two.", "Spot on."],
+        "email": ["info at example dot com"],
+        "email_check": ["Spot on."]}),
     "+13125550232": Persona("bm_lewis", "", replies={  # wants a person
         "reason": ["Do you work with dentists?", "Can I talk to a real person, please?"],
         "desk": ["Thanks. I have a question about my invoice.", HANG_UP]}),

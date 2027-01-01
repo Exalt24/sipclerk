@@ -1,12 +1,13 @@
 """The language model's small, fenced jobs.
 
-It never drives the call. It does four things, each with a deterministic fallback, a time limit, and a
+It never drives the call. It does five things, each with a deterministic fallback, a time limit, and a
 validator that the answer must pass before the state machine sees it:
 
 * classify what a caller said into one of the tenant's practice areas (or "other"),
 * pull a name or a date out of a sentence the plain parsers could not read,
 * write one short acknowledgement sentence before the closing line (screened by the output guard),
-* write the staff summary after the call (screened by the output guard).
+* write the staff summary after the call (screened by the output guard),
+* for the appointment setter, pick which of a few fixed labels a reply is when its rules could not read it.
 
 Tokens and seconds are counted per call, so a call's model cost is a measurement, not a guess.
 """
@@ -50,6 +51,19 @@ class Llm:
     usage: Usage = field(default_factory=Usage)
     _client: httpx.AsyncClient | None = None
 
+    async def load(self, timeout_s: float = 90.0) -> bool:
+        """Bring the model into memory, which takes far longer than a caller can wait, and keep it there. False when that fails."""
+        if self.fail:
+            return False
+        if self._client is None:
+            self._client = httpx.AsyncClient(base_url=self.base_url)
+        try:  # a request with a model and no prompt only loads it
+            r = await self._client.post("/api/generate", json={"model": self.model, "keep_alive": "30m"}, timeout=timeout_s)
+            r.raise_for_status()
+        except (httpx.HTTPError, RuntimeError):  # RuntimeError: closed while a load was still under way
+            return False
+        return True
+
     async def _chat(self, system: str, user: str, schema: dict | None, max_tokens: int) -> str:
         self.usage.calls += 1
         t0 = time.perf_counter()
@@ -63,7 +77,8 @@ class Llm:
                     "options": {"temperature": 0, "seed": 7, "num_predict": max_tokens}}
             if schema:
                 body["format"] = schema
-            r = await asyncio.wait_for(self._client.post("/api/chat", json=body), self.timeout_s)
+            # the client's own limit is 5 s unless told otherwise, and Ollama drops a model load when the request that asked for it goes away
+            r = await asyncio.wait_for(self._client.post("/api/chat", json=body, timeout=self.timeout_s), self.timeout_s)
             r.raise_for_status()
             j = r.json()
             self.usage.prompt_tokens += int(j.get("prompt_eval_count", 0))
@@ -87,6 +102,25 @@ class Llm:
         except (LlmUnavailable, ValueError):
             return None
         return area if area in [*area_ids, "other"] else None
+
+    async def classify_reply(self, question: str, reply: str, meanings: dict[str, str]) -> str | None:
+        """Which of `meanings` a caller's reply is. None when the model is down or answers outside the list."""
+        schema = {"type": "object", "properties": {"label": {"type": "string", "enum": list(meanings)}}, "required": ["label"]}
+        listed = "\n".join(f"- {label}: {meaning}" for label, meaning in meanings.items())
+        try:
+            out = await self._chat(
+                "An automated sales agent on the phone asked a question and the caller replied. Pick the one label that says what the reply "
+                "means. Answer with JSON only. Use 'unclear' when no other label clearly fits.\nLabels:\n" + listed,
+                f"Agent asked: {question}\nCaller replied: {reply}", schema, 30)
+            label = json.loads(out).get("label")
+        except (LlmUnavailable, ValueError, AttributeError):
+            return None
+        return label if label in meanings else None
+
+    async def close(self) -> None:
+        if self._client is not None:
+            await self._client.aclose()
+            self._client = None
 
     async def extract_name(self, text: str) -> str | None:
         schema = {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}

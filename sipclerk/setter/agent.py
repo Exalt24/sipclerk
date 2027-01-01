@@ -13,7 +13,7 @@ from pipecat.processors.frame_processor import FrameDirection
 
 from sipclerk.call import WarmTransfer
 from sipclerk.outbound.agent import AgentCall, AgentLine, Qualifier
-from sipclerk.setter import calendars, confirm
+from sipclerk.setter import calendars, confirm, intents
 from sipclerk.setter import conversation as sc
 
 log = logging.getLogger("sipclerk.setter.agent")
@@ -23,12 +23,19 @@ class Tools:
     """What one call may do outside the conversation. `log` is the call's own account of it, for the record and the transcript."""
 
     def __init__(self, *, calendar, mailer: confirm.Mailer, information: list[str], business: str, booking: dict, call_key: str,
-                 conversation: sc.SetterConversation):
+                 conversation: sc.SetterConversation, reader=None):
+        self.reader = reader  # the model asked about a sentence the rules cannot read, or None
         self.calendar, self.mailer, self.information = calendar, mailer, information
         self.business, self.booking, self.key = business, booking, call_key
         self.conv = conversation
         self.log: list[str] = []
         self.cancelled: list[str] = []
+
+    async def read(self, asked: sc.ReadReply) -> str | None:
+        meanings = {label: intents.MEANINGS[label] for label in asked.labels}
+        label = await self.reader.classify_reply(asked.question, asked.reply, meanings) if self.reader is not None else None
+        self.log.append(f"language model, on a reply the rules could not read: {label or 'no answer'}")
+        return label
 
     async def find(self, preferred: datetime | None, exact: bool) -> list[datetime]:
         now = self.conv.now
@@ -119,6 +126,8 @@ class SetterQualifier(Qualifier):
                     self.call.appointment = booking
                     emailed = await tools.confirm(booking, moved=bool(self.conv.rescheduling))
                     await self.perform(self.conv.on_booked(booking.id, booking.start, emailed))
+            elif isinstance(a, sc.ReadReply):
+                await self.perform(self.conv.on_reading(await tools.read(a)))
             elif isinstance(a, sc.CancelBooking):
                 await self.perform(self.conv.on_cancelled(await tools.cancel(a.booking_id)))
             elif isinstance(a, sc.SendInfo):
@@ -167,4 +176,4 @@ class SetterCall(AgentCall, WarmTransfer):
         c = self.conversation
         who = f"{c.name or 'Name not given'}" + (f" from {c.company}" if c.company else "")
         need = c.fields.get("need")
-        return f"{who}." + (f" Wants {need}." if need and need not in ("none", "unsure") else "") + f" Reason: {reason}."
+        return f"{who}." + (f" {intents.need_sentence(need)}" if need and need not in ("none", "unsure") else "") + f" Reason: {reason}."

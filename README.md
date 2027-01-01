@@ -90,7 +90,7 @@ The Google Sheet row is found by phone number before each write, so sorting the 
 
 ## Appointment setter
 
-One agent for a sample marketing agency, Fernway Growth, that answers the agency's number and dials uploaded leads. Whole calls, transcribed: [outbound with a price objection](docs/setter/outbound.md), [inbound with two objections](docs/setter/objections.md), [a booking moved](docs/setter/reschedule.md), [a handoff to a person](docs/setter/handoff.md) and [one booked on Google Calendar](docs/setter/google.md).
+One agent for a sample marketing agency, Fernway Growth, that answers the agency's number and dials uploaded leads. Whole calls, transcribed: [outbound with a price objection](docs/setter/outbound.md), [inbound with two objections](docs/setter/objections.md), [a booking moved](docs/setter/reschedule.md), [a handoff to a person](docs/setter/handoff.md), [one booked on Google Calendar](docs/setter/google.md), [one spoken by an ElevenLabs voice](docs/setter/elevenlabs.md), [one carried by the Twilio stand-in](docs/setter/twilio-standin-inbound.md) and [one read with a local model](docs/setter/local-model.md).
 
 - **Inbound and outbound:** one conversation for the published number and for dialled leads, with calling hours, retries and a do-not-call list.
 - **Qualification:** need, budget, timeline and decision maker. A lead that does not fit is offered a starter guide instead of a call.
@@ -100,13 +100,16 @@ One agent for a sample marketing agency, Fernway Growth, that answers the agency
 - **CRM:** a HighLevel contact, the recording, a note with the outcome, summary, transcript and recording link, and custom fields, read back.
 - **Handoff:** a warm transfer to a desk phone with a spoken whisper, or a callback time when nobody can take it.
 - **Backend:** the rules are code, each caller is remembered in SQLite and answers come from a full text index. No prompt decides what happens next.
+- **Voice and carrier:** Kokoro or an ElevenLabs voice; the repo's SIP stack, or Twilio Media Streams with its Calls API.
+- **Optional local model:** `--llm` has `qwen3.5:4b` label a reply the rules cannot read, from the labels that question allows, and the code decides what the label does. [21 of 26 hard sentences](docs/setter/reader.md).
 
-**What it was tested against:** real services: a HighLevel developer sandbox (calendar, appointments read back, contacts, notes, media library, custom fields) and Google Calendar (a temporary calendar, deleted afterwards). Real on this machine: SIP and RTP audio, Silero VAD, Whisper, Kokoro and n8n. Stand-ins: the phone carrier (RingCentral RingOut), Calendly (written from its developer docs), the mail server (a local SMTP catcher, nothing delivered) and the desk phone. The people on every call are scripted and speak in synthetic voices on 555-02xx numbers.
+**What it was tested against:** real services: a HighLevel developer sandbox (calendar, appointments read back, contacts, notes, media library, custom fields), Google Calendar (a temporary calendar, deleted afterwards) and ElevenLabs (one whole call on a free account). Real on this machine: SIP and RTP audio, Silero VAD, Whisper, Kokoro, `qwen3.5:4b` under Ollama and n8n. Stand-ins: the phone carriers (RingCentral RingOut, and Twilio's Calls API and Media Streams, written from its docs; no call has gone through a Twilio account), Calendly (written from its developer docs), the mail server (a local SMTP catcher, nothing delivered) and the desk phone. The people on every call are scripted and speak in synthetic voices on 555-02xx numbers.
 
 ```
 pip install -r requirements-voice.txt && python scripts/fetch_models.py   # once, for the speech models
 python -m sipclerk setter                          # HighLevel stand-in, dashboard on http://127.0.0.1:8800
 python -m sipclerk setter --calendar highlevel     # a HighLevel sub-account, token and location id from the environment
+python -m sipclerk setter --voice elevenlabs --llm # ELEVENLABS_API_KEY, and Ollama for replies the rules cannot read
 python scripts/setter_run.py                       # four whole calls with scripted callers, one markdown file each
 ```
 
@@ -159,7 +162,8 @@ python -m sipclerk after-hours --out docs/after-hours-run.txt  # six scripted ca
 | Unit and property, with stand-in models for the line | `python -m pytest` | 4,008 in October; the full run of 2026-12-13: 4,612 passed, with the 44 spoken, Dutch spoken and Docker tests left out of a plain run |
 | QA scoring | `python -m pytest tests/test_qa.py` | 34 |
 | After hours | `python -m pytest tests/test_after_hours.py` | 36 |
-| Appointment setter | `python -m pytest tests/test_setter_*.py` | 80 |
+| Appointment setter | `python -m pytest tests/test_setter_*.py` | 152, one of them skipped without Ollama |
+| Setter on Twilio and ElevenLabs stand-ins | `python -m pytest tests/test_twilio_carrier.py tests/test_elevenlabs_voice.py` | 15 |
 | QA and after hours, deliberate breaks | `python scripts/mutation_check.py --only <the 12 ids added 2026-12-13 in scripts/mutants.py>` | 12 of 12 killed, [report](docs/mutation_report_qa.json) |
 | Spoken scenarios | `python -m pytest -m voice` (about 25 minutes) | 25 |
 | Mutation check | `python scripts/mutation_check.py --layer all` (about 45 minutes) | 255 breaks, each must fail a named test |
