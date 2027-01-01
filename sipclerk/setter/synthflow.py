@@ -9,19 +9,23 @@ Written from docs.synthflow.ai and tested against stand-ins; no call has gone th
 """
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import hmac
 import json
+import logging
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import httpx
+import yaml
 from aiohttp import web
 
 from sipclerk.setter import calendars, crmlog
 
+log = logging.getLogger("sipclerk.synthflow")
 API_URL = "https://api.synthflow.ai/v2"
 #: The header as Synthflow's security page names it, and as a server that strips the `HTTP_` prefix would pass it on.
 SIGNATURE_HEADERS = ("HTTP_SYNTHFLOW_SIGNATURE", "Synthflow-Signature")
@@ -100,6 +104,32 @@ class Calls:
         self._db.execute(f"insert into synthflow_call (call_id, {column}) values (?, ?) "
                          f"on conflict (call_id) do update set {column} = excluded.{column}", (call_id, json.dumps(value)))
         self._db.commit()
+
+
+async def run(*, calendar: str, port: int, data_dir: Path, secret: str, action_token: str, stop_file: Path | None = None) -> None:
+    """The server behind a Synthflow agent on 127.0.0.1, with the sample campaign's calendar. An https tunnel makes it reachable."""
+    from sipclerk.outbound import settings
+    from sipclerk.setter import app as setter_app
+
+    campaign = settings.load(setter_app.DEFAULT_CAMPAIGN)
+    raw = yaml.safe_load(setter_app.DEFAULT_CAMPAIGN.read_text(encoding="utf-8"))
+    diary, crm, runners = await setter_app.open_calendar(calendar, raw, campaign)
+    data_dir.mkdir(parents=True, exist_ok=True)
+    calls = Calls(data_dir / "synthflow.db")
+    runner = web.AppRunner(app(calendar=diary, crm=crm, calls=calls, secret=secret, action_token=action_token, title=raw["booking"]["title"],
+                               now=lambda: datetime.now(campaign.policy.zone)), access_log=None)
+    try:
+        await runner.setup()
+        await web.TCPSite(runner, "127.0.0.1", port).start()
+        log.info("synthflow backend on http://127.0.0.1:%d, calendar %s", port, diary.provider)
+        while not (stop_file and stop_file.exists()):
+            await asyncio.sleep(0.5)
+    finally:
+        await runner.cleanup()
+        calls.close()
+        await crm.close()
+        for other in runners:
+            await other.cleanup()
 
 
 def app(*, calendar, crm, calls: Calls, secret: str, action_token: str, title: str, now) -> web.Application:

@@ -7,6 +7,7 @@
     python -m sipclerk dialer [--demo] [--clock 2026-12-29T10:00]    run the outbound dialer and its dashboard against the local stand-ins
     python -m sipclerk setter [--calendar highlevel] [--clock ...]   run the appointment setter: answers the inbound number and dials leads
     python -m sipclerk setter --carrier twilio --public-url https://...     the same, with Twilio carrying the phone calls
+    python -m sipclerk synthflow [--calendar highlevel] [--port 8805]       serve a Synthflow agent's actions and post-call webhook
 
 The at-rest key is the lab key (`SIPCLERK_MASTER_KEY`, or the one in `.secrets/`); it is never printed.
 """
@@ -117,6 +118,24 @@ def cmd_setter(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_synthflow(a: argparse.Namespace) -> int:
+    import asyncio
+    import logging
+    import os
+
+    from sipclerk.setter import synthflow
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    secret, token = os.environ.get("SYNTHFLOW_WEBHOOK_SECRET", ""), os.environ.get("SYNTHFLOW_ACTION_TOKEN", "")
+    if not secret or not token:
+        print("SYNTHFLOW_WEBHOOK_SECRET and SYNTHFLOW_ACTION_TOKEN are needed", file=sys.stderr)
+        return 2
+    asyncio.run(synthflow.run(calendar=a.calendar, port=a.port, data_dir=Path(a.data_dir), secret=secret, action_token=token,
+                              stop_file=Path(a.stop_file) if a.stop_file else None))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="sipclerk")
     sub = ap.add_subparsers(dest="group", required=True)
@@ -142,6 +161,12 @@ def main(argv: list[str] | None = None) -> int:
                    help="ask a language model about replies the rules cannot read: local (Ollama, SIPCLERK_LLM) or groq (GROQ_API_KEY)")
     s.add_argument("--voice", default="", help="the agent's voice: a Kokoro name, or elevenlabs[:voice id] with ELEVENLABS_API_KEY set")
     s.set_defaults(fn=cmd_setter)
+    sf = sub.add_parser("synthflow", help="the setter's calendar and CRM behind a Synthflow agent")
+    sf.add_argument("--data-dir", default=str(ROOT / "scratch" / "synthflow"))
+    sf.add_argument("--calendar", default="standin", choices=["standin", "highlevel"])
+    sf.add_argument("--port", type=int, default=8805)
+    sf.add_argument("--stop-file", help=argparse.SUPPRESS)
+    sf.set_defaults(fn=cmd_synthflow)
     qa_p = sub.add_parser("qa", help="QA scoring of stored calls").add_subparsers(dest="cmd", required=True)
     for name, fn in (("fixtures", cmd_fixtures), ("score", cmd_score)):
         p = qa_p.add_parser(name)
